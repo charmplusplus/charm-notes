@@ -237,7 +237,7 @@ reconverse is `lcrun -n <procs> env DYLD_LIBRARY_PATH=<build>/lib ./app
   hung binary keeps spinning (2026-10-16: five hung 4-PE AMPI probes left the
   load average at 380). Run the test in the background, `sleep N`, then
   `pkill -9 -f <binary>`; and always `ps | grep <binary>` after a batch of
-  timed runs.
+  timed runs. A watcher subshell `( sleep N; kill -9 $pid ) &` started by a script whose output the caller captures with `$(...)` or a pipe keeps that pipe open until the sleep ends, so every run appears to take N seconds; redirect the watcher with `>/dev/null 2>&1` (found 2026-11-26).
 - SIP strips DYLD_LIBRARY_PATH under lldb; set it inside lldb via
   `settings set target.env-vars ...`.
 - Apple clang defaults to C++98; charm darwin arch files must add

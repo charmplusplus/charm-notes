@@ -3855,3 +3855,18 @@ and campi pup paths. Lesson: per-object state that a pup routine handles in
 one branch must be handled in every branch; tests/ampi/migration and
 tests/campi/migrate now check that `MPI_Wtime` does not go backwards across a
 move.
+
+## Collide on v8 and later: four defects behind Quinoa's v8 revert (2026-11-26)
+
+Quinoa reverted its Charm++ v8.0.1 update (2026-02-11) because overset mesh-to-mesh transfer, which uses the Collide library (`src/libs/ck-libs/collide`), stopped finding intersections, even on one PE. Causes, all new in v8 (v7.0.1 has none):
+
+- `collideMgr::totalLocalVoxels` was read in the first collision step only (#3591, 2022). Voxels are demand-created and never deleted, so a later step that creates a voxel reported collisions before all voxels had registered. Fails on one PE. Fixed in charm #4329 (recharm) / #4330 (classic).
+- A PE with no registered contributor never joined the per-step `collideMgr` reduction (#3591 removed v7's `syncReductionMgr` prods), so Collide hung. Same PRs: the first `addBoxes` of a step tells PE 0, which broadcasts `prod(step)`.
+- Classic's `CkArray::requestDemandCreation` (#3313) approved concurrent `[createhere]` requests for one index more than once, creating a copy of the element on every sending PE (1613 voxel elements for 508 indices at +p4). recharm fixed this in #4015 (`pendingDemandCreations`); classic backport #4328.
+- #3921's restart support built the aggregator on a placeholder grid `(2,100,2)` and never replaced it, so after a restart no collision was found unless the application's grid equals the placeholder (Quinoa's does). Also the serial client's callback and the distributed client were not checkpointed. Fixed in the second commit of #4329/#4330.
+
+Lesson: `tests/charm++/collide` (added with #4015) documented the first defect as a limitation ("later steps must not create voxels that did not exist in step 1") and shaped its input to avoid it. When a test has to be written around a library limitation, file the limitation as a defect; here it was the regression an application had hit.
+
+## Porting an MPI-layer application to reconverse: look for MPI calls the application makes itself (2026-11-26)
+
+On `mpi-linux-x86_64`, Charm++ initializes MPI and every Charm++ process is an MPI rank, so applications and their libraries may call MPI collectives from inside entry methods without saying so. Quinoa does: Zoltan2 RCB partitioning on the default Teuchos communicator (`MPI_COMM_WORLD`) from its Partitioner nodegroup, Omega_h input, and an `MPI_Allreduce` in its error check. Reconverse never calls `MPI_Init`. The supported route on recharm is MPI interop: the program's own `main()` calls `MPI_Init_thread` and `CharmLibInit(MPI_COMM_WORLD, ...)` (#4130), which makes MPI rank equal `CmiMyNode`; it was tested with library-style programs, not with a mainchare program that calls `CkExit`. Before porting, grep the application for `MPI_COMM_WORLD`, `MPI_`, Teuchos `DefaultComm`, Zoltan, and PETSc/hypre initialization.
