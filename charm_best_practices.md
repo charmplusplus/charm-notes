@@ -3878,3 +3878,14 @@ On `mpi-linux-x86_64`, Charm++ initializes MPI and every Charm++ process is an M
 - Make LB tests assert that elements moved (count `ckJustMigrated` into the step reduction), and run each configuration once with `+LBDebug 1` to read the migration count. A resume check built from max/min of a per-element resume counter cannot see a double resume, since the k-th contribution always carries k; count resumes per step instead.
 - An emptied PE is its own case: MetaBalancer's sample stream lost an index only when a PE with no elements received two (3 of 3 aborts), never when the receiving PE kept residents (0 of 46).
 - A race's rate depends on output buffering and print volume. #4343's abort ran 35/100 on Anvil with default buffering and 95/100 under `stdbuf -oL`; #4348 turned a per-`AddLoad` `CkPrintf` into a debug macro and the Anvil rate fell to 0/500, while the same PR still aborted 12/100 on a Mac. Do not call a race fixed from one machine's rate; look for the mechanism.
+
+## A race between zero-copy data and a message from a third process needs 3 processes to show (2026-11-28, review of charm #4351)
+
+Before #4351, a disk checkpoint counted an arriving element's migration as finished when the element was unpacked, before the zero-copy gets for its `pup_buffer` data had completed. Node 0 could then broadcast `Write`, and the destination PE wrote the element with partly filled buffers. A restart from that checkpoint returned zeros where the bytes had not yet arrived. The PR's author ran 20 runs in 2 processes with 32 MB in flight and none failed. On a Mac with LCI over libfabric's tcp provider:
+
+| Placement | Restarts with wrong data |
+|---|---|
+| 2 processes, either direction | 0 of 40 |
+| 3 processes: data from process 1 to process 2, node 0's count and `Write` from process 0 | 16 of 20 |
+
+Over TCP, all traffic between two processes is one ordered byte stream. The get request, the data it returns, the count contributions and `Write` are all ordered on it, so the data always lands before `Write` is decided or delivered. With three processes, the data and the deciding message travel on different connections, and nothing orders them. CI runs 1 and 2 processes only, so a race of the form "RDMA data from A to B against a message from C to B" cannot fail there. To test such a race, put the source and destination in two processes other than the one that sends the control message, and use large buffers (64 MB per element here). On real fabrics, where gets and messages are not delivered in one ordered stream, two processes may already be enough.
