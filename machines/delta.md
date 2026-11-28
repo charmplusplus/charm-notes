@@ -379,3 +379,48 @@ files of room and works for a throwaway build: set `WS` there and copy the
 environment file in. Lustre keeps atime here, so
 `find <dir> -type f -newerat <date>` tells whether a tree was read recently
 before deleting it.
+
+## About one CPU node in four sends 4x slower: check each node before timing (2026-11-27)
+
+In seven of eight 4-node CPU allocations between 2026-11-24 and 2026-11-27
+(partitions `cpu` and `cpu-interactive`, reconverse/LCI over cxi, 8 processes
+x 16 PEs per node), one node took about 4 times as long as the others to
+SEND the same messages: 9.4-9.6 s against 2.3-2.7 s for a run in which every
+PE sends 4 million 16-byte items in aggregated messages. The slow machine was
+a different one each time (cn104, cn063, cn082). Because a run ends when its
+slowest PE finishes, every whole-machine time from such an allocation is the
+slow node's time: we first read this as "Delta costs 2.3 us per item where
+Anvil costs 0.6", which was wrong; healthy Delta nodes match Anvil.
+
+What was established (one job, the node found at run time and then tested):
+- The node is slow when run ALONE (128 PEs, one node), so it is not the
+  network or a neighbour; same-node traffic between processes also goes
+  through the card.
+- It is slow only as a sender: with only its PEs sending, the run is slow;
+  with it only receiving, the run is at the normal rate.
+- It stays slow in any position in the rank order, with or without `+pemap`,
+  and with `--cpu-bind=cores`.
+- It is not multi-tenancy: the jobs had `--exclusive --mem=0`, Slurm granted
+  whole nodes, and `sacct -a -X -s R -N <nodes> -S <start> -E <end>` showed no
+  other job on them.
+- Nothing differs in what a user can read about the node (CPU MHz, memory,
+  load, THP, card model and firmware, PCIe link, link errors). The Slingshot
+  card's telemetry does differ across a run (`/sys/class/cxi/cxi0/device/telemetry/*`,
+  dump before and after and subtract): on the slow node
+  `cq_tx_waiting_on_read_0` is 5x and `oxe_stall_with_no_atu_tag` 14x the
+  healthy nodes' values (the card waits on host-memory reads and address
+  translation), while the healthy nodes show 60x more `cq_cq_oxe_num_stalls`
+  (waiting on network flow control). The cause on the node is unknown.
+
+What to do:
+- Start every timing job with a check that reports time PER NODE, not one
+  number for the run: have each PE print its own send time and host, and
+  compare the per-node means. A node above 1.5x the median makes the
+  allocation unusable for whole-machine times; either exclude it with
+  `srun -w <the other nodes>` (ask for one node more than needed) or resubmit.
+- Repeat the check at the end of the job; the state lasted the whole job each
+  time we looked (up to 12 minutes).
+- srun interleaves the processes' output, so a few per-PE lines get cut;
+  parse defensively.
+- Comparisons of two builds inside one allocation (same nodes, back to back)
+  remain valid as ratios.
