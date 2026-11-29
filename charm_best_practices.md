@@ -3889,3 +3889,19 @@ Before #4351, a disk checkpoint counted an arriving element's migration as finis
 | 3 processes: data from process 1 to process 2, node 0's count and `Write` from process 0 | 16 of 20 |
 
 Over TCP, all traffic between two processes is one ordered byte stream. The get request, the data it returns, the count contributions and `Write` are all ordered on it, so the data always lands before `Write` is decided or delivered. With three processes, the data and the deciding message travel on different connections, and nothing orders them. CI runs 1 and 2 processes only, so a race of the form "RDMA data from A to B against a message from C to B" cannot fail there. To test such a race, put the source and destination in two processes other than the one that sends the control message, and use large buffers (64 MB per element here). On real fabrics, where gets and messages are not delivered in one ordered stream, two processes may already be enough.
+
+## CTest patterns over multi-process output: only lines from one process's one stream are ordered (2026-11-29, reconverse#351)
+
+A CTest `PASS_REGULAR_EXPRESSION` of the form `"lineA.*lineB"` assumes lineA is printed before lineB. Under `mpirun -n 2`
+(Open MPI/PRRTE in GitHub CI) that holds only when both lines come from the same process AND the same stream. The launcher
+relays each process's stdout and stderr separately, so:
+- a line from process 1 and one from process 0 can arrive in either order. A 0.2 s case printed process 0's PASS line before
+  process 1's `+region_verbose` line, which had been printed first. On the Mac (lcrun) and Anvil the order had always held;
+- within one process, a stdout line (`CmiPrintf`) and the abort message (stderr) can also arrive in either order.
+
+The case passed both times and only the pattern failed, so CI went red on a correct program. CMake's regex has no lookahead,
+and a list of patterns in `PASS_REGULAR_EXPRESSION` means any one of them, not all. To require several lines in any order,
+build the alternation of their permutations, e.g. `(A.*B|B.*A)` (reconverse `tests/region_counter_mixed/CMakeLists.txt`,
+`region_any_order`, handles 2 or 3 parts). CMake's regex engine allows at most 9 groups per pattern, so count the groups in
+the parts before adding a fourth. Check the generated patterns with `string(REGEX MATCH ...)` in a `cmake -P` script: it
+uses the same engine as CTest. End a number with a non-digit (`QD balanced at 4[^0-9]`) or 44 also matches.
