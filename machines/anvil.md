@@ -573,6 +573,14 @@ queue rather than waiting interactively: `wholenode` has been seen at 643/643
 allocated with 22k jobs pending, yet a 2-node 20-minute job still landed in
 ~10 minutes (short jobs backfill well).
 
+**`debug` can be the slowest route to two nodes (2026-11-29).** Two
+exclusive `debug` nodes sat in the queue for 8 hours (estimated start two
+days out) while `highmem` had 14 idle nodes. The single-node part of the run
+went to `highmem` (node b013, same EPYC 7763, and it has `/dev/xpmem`), and
+the two-node part to `wholenode` with `-N 2 --ntasks-per-node=2 -c 4`, which
+started in about 15 minutes. Check `sinfo` and `squeue --start` before
+waiting on `debug`.
+
 On core-consumable partitions (`debug`, `shared`), an `sbatch` header that
 requests only `-N 1` allocates ONE core; an inner `srun -n 8
 --cpus-per-task=15` then blocks forever with "Job ... step creation
