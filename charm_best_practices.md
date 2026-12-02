@@ -3917,7 +3917,10 @@ on its own, and it outlives the ssh session or the agent that started it.
 
 - Wait for a remote job from the laptop, not on the login node: a local loop that
   makes a short call every few minutes (`ssh -o ConnectTimeout=30 <host> 'squeue
-  -h -j <id>'`), tolerating dropped connections.
+  -h -u $USER -o %i'` and look for the id), tolerating dropped connections. Do not
+  loop on the exit code of `squeue -j <id>`: once Slurm purges the finished job it
+  exits nonzero, and a loop that reads that as "ssh failed, retry" polls forever
+  (a quinoa-charm loop ran for 2 days that way, 2026-12-02).
 - If output has to be followed on the remote side, bound the follower:
   `timeout 2h tail -F ...`, or stop it in the same command that sees the job end.
 - When a job finishes, and before a session hands back, list what is still
