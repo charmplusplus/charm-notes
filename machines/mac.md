@@ -36,6 +36,11 @@ project status out of this file; it belongs in per-project memory.
   must be opened from a Terminal window, because the `!` shell in a Claude
   session has no TTY for the Duo prompt.
 - Frontier (OLCF): see `frontier.md`; this laptop has no alias for it.
+- Never leave a watcher (`tail -F`, a `while ... sleep` loop) running on a
+  login node: wait from the laptop with short ssh calls, and kill anything a
+  session started there when its job ends. NCSA killed a 7-day-old `tail -F`
+  on dt-login04 on 2026-12-01 (limits: 30 CPU minutes, 7 days). See the
+  2026-12-01 entry in `charm_best_practices.md`.
 
 ## Shells (surprising — checked 2026-07-26)
 

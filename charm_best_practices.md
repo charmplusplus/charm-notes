@@ -3905,3 +3905,24 @@ build the alternation of their permutations, e.g. `(A.*B|B.*A)` (reconverse `tes
 `region_any_order`, handles 2 or 3 parts). CMake's regex engine allows at most 9 groups per pattern, so count the groups in
 the parts before adding a fourth. Check the generated patterns with `string(REGEX MATCH ...)` in a `cmake -P` script: it
 uses the same engine as CTest. End a number with a non-digit (`QD balanced at 4[^0-9]`) or 44 also matches.
+
+## A watcher left on a login node is killed by the site; end every remote watcher with its job (2026-12-01)
+
+NCSA killed a process of ours on Delta's dt-login04 on 2026-12-01: `tail -n +1 -F
+<job>.out | grep --line-buffered ...`, started 2026-11-24 to follow a benchmark
+job's output and never stopped. It had run 7 days and used 11 CPU minutes. Delta
+allows a process outside the batch system at most 30 CPU minutes and 7 days of
+wall time; Anvil and OLCF have similar login-node rules. A `tail -F` never exits
+on its own, and it outlives the ssh session or the agent that started it.
+
+- Wait for a remote job from the laptop, not on the login node: a local loop that
+  makes a short call every few minutes (`ssh -o ConnectTimeout=30 <host> 'squeue
+  -h -j <id>'`), tolerating dropped connections.
+- If output has to be followed on the remote side, bound the follower:
+  `timeout 2h tail -F ...`, or stop it in the same command that sees the job end.
+- When a job finishes, and before a session hands back, list what is still
+  running on the login node (`ps -u $USER -o pid,etime,time,args --sort=-etime`)
+  and kill what this session started. Login hosts differ between connections
+  (`ssh anvil` lands on login03, login06, ...; Delta's `ssh delta` reuses the
+  login node its control master opened), so check the host the watcher was
+  started on.

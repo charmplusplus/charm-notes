@@ -743,6 +743,11 @@ on a login shell. All of it was hit in practice.
   SEPARATE node-local `/tmp`: never stage files through `/tmp` between an
   `scp` and a later `ssh` (they may land on different login nodes); use
   `$PROJECT` paths for anything a second command must see.
+- **No long-lived processes on a login node.** Wait for a job from the
+  laptop with short `ssh -o ConnectTimeout=30 anvil 'squeue -h -j <id>'`
+  calls, not with a remote loop or `tail -F`, and kill anything a session
+  started there once its job ends (NCSA killed such a watcher on Delta on
+  2026-12-01; see `charm_best_practices.md`).
 
 - **Shell state does not persist between commands.** Every command must
   `source $PROJECT/$USER/software/recharm/env.sh` for itself (modules,

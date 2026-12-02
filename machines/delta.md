@@ -29,6 +29,12 @@ pass an explicit `--mem` (e.g. `--mem=32g`) for anything that needs host memory.
 is the check worth doing before choosing A100 vs A40; build for the one you
 get (`CUDA_ARCH=sm_80` A100, `sm_86` A40).
 
+**Login-node limits (NCSA policy, 2026-12-01):** a process started outside
+the batch system is killed after 30 CPU minutes or 7 days of wall time; the
+admins email the account owner. A forgotten `tail -F` of a job's output was
+killed this way on dt-login04. Wait for jobs from the laptop with short ssh
+calls, and kill any watcher when its job ends.
+
 ## Access model (Duo two-factor)
 
 Every new connection to `login.delta.ncsa.illinois.edu` needs a Duo push, so an
