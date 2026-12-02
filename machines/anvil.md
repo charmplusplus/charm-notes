@@ -123,6 +123,17 @@ default), `LCI_PACKET_SIZE_DEFAULT=8192`, `RECONVERSE_ENABLE_CPU_AFFINITY=ON`,
 `LCI_USE_REG_CACHE=ON` (OFF only in `reconverse-tests-build`),
 `CMK_USE_SHMEM=OFF`.
 
+**LCI's ofi backend on Anvil is shared memory only (found 2026-12-02, jobs
+22519609 and 22526271).** With `LCI_ATTR_BACKEND=ofi`, LCI selects libfabric's
+`shm` provider (`Provider name: shm`, `FI_PROTO_SHM`): the spack
+`libfabric/1.12.0` registers no `ofi_rxm`, so no verbs RDM endpoint is offered.
+Every Anvil "ofi" result is therefore a one-node shared-memory result, and a
+two-node ofi job hangs at startup. On this provider, too: (1) reconverse's
+`persistent` test fails about 19 runs in 20, because payload bytes past offset
+48 of a put never arrive, which is not a put/notify ordering problem; (2) a job
+takes about 30 s to end after a `CmiAbort`, against 0.6 s on ibv. Use ibv for
+anything about the network on Anvil.
+
 `charm/reconverse-linux-x86_64` is an ordinary CMake tree (Unix Makefiles,
 source = `charm/`), so options can be changed in place without a full
 rebuild:
