@@ -1,0 +1,37 @@
+# Rules shared by the Charm++ review agents (charm-similar-sites, charm-ordering, charm-test-shapes, charm-perf, charm-finding-verifier)
+
+Read this file first, then your own notes file in this folder.
+
+## Access
+- The Charm++ clone at /Users/kale/software/recharm/charm is READ ONLY for you: use `git -C <clone> show <sha>:<path>`, `git -C <clone> grep -n <pattern> <sha> -- <paths>`, `git -C <clone> diff <base>...<head>`, `git log`. Never checkout, switch, stash, reset, commit, fetch into branches, or edit files there. If the orchestrator gave you a detached worktree path, you may read files there directly; do not modify it.
+- reconverse (the Converse layer of Charm++ 9) is the submodule at `contrib/reconverse` in the tree: get the pin with `git -C <clone> ls-tree <sha> contrib/reconverse` and read it with `git -C <clone>/contrib/reconverse show <pin>:<path>`. (`<clone>/reconverse` is a separate checkout at some other commit; do not read the pinned code from there.)
+- Do not post anything on GitHub (no comments, reviews, issues). Do not contact people.
+- Analyse the code as of the commit you were given. Do not read GitHub issues or PRs created after that commit's PR was opened (they may describe the answer); if you did read one, say so in the report.
+
+## Shell (zsh)
+- Write `"${SHA}:path"`, never `$SHA:path`: zsh reads `:p`, `:s`, `:t` after a variable as history modifiers and silently shows the wrong file.
+- `echo =====` fails (`=word` expansion); use `echo -----`. BSD grep: use `grep -E` for alternation.
+- Several agents share the scratchpad: write only inside your own subdirectory (e.g. scratchpad/<agent>-<pr>/).
+
+## Facts that narrow the search
+- Every arch directory on recharm sets CMK_SMP=1, so `#else` branches of `#if CMK_SMP` are dead code there.
+- `CommBackendLCI::issueAm` calls `progress()` on every send to another process; LCI completion callbacks run with the device progress lock held (comm_backend_lci.cpp). Anything a completion runs inline runs inside some unrelated send, and delays every PE sharing the device.
+- CI runs tests as 1x1, 1x4, 1x6, 2x2, 2x3 (processes x PEs); never 3 or more processes, never a GPU.
+
+## Running anything
+- NO builds and NO test runs on the Mac. Every build and run goes on Purdue Anvil (`ssh anvil`), and only if the orchestrator's prompt allows experiments.
+- Anvil: Slurm account `asc050025`, always an explicit `-p` partition (`shared` for small jobs, `wholenode` for exclusive timing). Never build or run on the login node: use `sbatch` or `srun`. Build in node-local `/tmp/$SLURM_JOB_ID`; copy logs back as a tarball to $HOME.
+- Never leave a watcher (`tail -F`, a sleep loop) on a login node. Wait from the Mac with short `ssh anvil 'squeue -h -u $USER -o %i'` calls (an empty list = the job is gone). Kill anything you started when the job ends.
+- Timing runs: exclusive node, PEs pinned one per core, speedup reported as baseline/new.
+
+## Report format (return this, nothing else)
+1. **Findings**, most severe first. Each one:
+   - title; file:line at the given commit; whether the line is in the diff or adjacent to it;
+   - concrete scenario: inputs and state -> wrong result (crash, hang, wrong data, slowdown with a number);
+   - evidence: the code lines, and any run (job id, command, output excerpt);
+   - confidence: confirmed (reproduced), likely (scenario traced through the code), possible.
+   A finding with no concrete scenario is not a finding; leave it out.
+2. **Checked and cleared**: what you examined and found correct (one line each), so the reader knows the coverage.
+3. **Technique notes**: any method, command or tool that worked and would help next time (for the orchestrator to add to your notes file). Do not edit charm-notes yourself.
+
+Write plainly. No metaphors: name the function, the message, the count.
