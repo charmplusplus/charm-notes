@@ -3929,3 +3929,17 @@ on its own, and it outlives the ssh session or the agent that started it.
   (`ssh anvil` lands on login03, login06, ...; Delta's `ssh delta` reuses the
   login node its control master opened), so check the host the watcher was
   started on.
+
+## A fix of one call site leaves its siblings; collective tests need uneven shapes and identity checks (2026-12-03, charm #4361-#4366)
+
+Six defects in the zerocopy Post API broadcast path (#4361-#4366) were filed by an outside contributor three weeks after three of our PRs had worked on adjacent code (#4148, #4167, #4273). Each of those PRs fixed the failure it was opened for, and the tests and reviews passed. Two habits would have caught most of the six.
+
+**Find every site of the pattern you fix, and fix or list each one.** #4167 made `enqueueNcpyMessage` queue a completed message instead of running the entry method inline with `CmiHandleMessage` (two call sites). `ckrdma.C` then had four more `CmiHandleMessage` calls that run an entry method inline the same way, in `handleMsgOnChildPostCompletionForRecvBcast` and in the `CMK_ZC_BCAST_RECV_DONE_MSG` branch of `CkPerformRget`. They were not mentioned, and #4363 is exactly those four. When a fix changes a pattern (a call, a locking order, an ownership rule), grep for the other places that follow it. Fix each one in the same PR, or list it in the PR body with the reason it is left. The independent reviewer's prompt should ask for that list as well.
+
+**Test collective paths with uneven shapes, and check identity, not only data.** Every Post API broadcast test created `CkNumPes() * k` array elements, so no PE was ever empty. That is the one shape that hides #4364, where an array broadcast is dropped when a PE of the process holds no element. In a broadcast every receiver holds the same data, so a test that checks the data passes even when a receiver was given another receiver's buffer (#4362). Only comparing the pointer received with the pointer posted catches it. `zc_post_modify_size` posted smaller buffers only point to point, and nothing looked past the posted size (#4361). For any collective or multi-receiver path, include:
+
+- a PE, and a process, that holds no elements;
+- several elements per PE, with uneven counts;
+- a check of identity: the pointer, the element, or the callback received is the one expected;
+- guard bytes after receive buffers, or an ASan run, wherever posted and sent sizes can differ;
+- a per-operation leak count, done in a single-process run as well (#4365 leaked only there).
