@@ -9,3 +9,7 @@
 - When code depends on an epoch-gated build, grep for callers of its reset function.
 - For an added QdCreate/QdProcess: on worker PEs it is one add; the only path that sends a message needs CMK_IMMEDIATE_MSG (0 on every reconverse arch).
 - Without a GPU, the GPU-trigger sample stream still runs point to point, so its O(P) cost can be measured on CPU nodes.
+
+## Many-to-one and one-to-many: name the collective (Kale, 2026-12-03)
+
+Every PE sending a message to PE 0, or PE 0 sending P (or E) point-to-point messages in a loop, is a known pattern with a known fix: a reduction for many-to-one, a broadcast (or section multicast for a subset) for one-to-many, and where neither is available a simple spanning tree over PEs that does the same thing by hand. The finding must name the replacement and its depth (O(log P) steps) against the serial O(P) on one PE. Look first for a reduction that already runs on the same schedule: adding a flag or a count to it costs nothing extra. Examples from #4348 and #4379 (MetaBalancer.C): empty-PE registrations to PE 0 (could ride on the statistics reduction every PE already contributes to), `TriggerNoObjPes` (E sends from PE 0 per iteration; a group broadcast or section multicast instead), `RequestEmptyReports` and the GPU-trigger vote counted to CkNumPes on PE 0 (a reduction).
