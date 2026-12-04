@@ -20,3 +20,8 @@
 - A probe build that prints when the PR's claimed invariant is false at its point of use (e.g. PROBE_BEHIND) tests the claim in every run, not only in runs that hang.
 - meta_lb_test cannot show stale-message orders across iterations: MetaBalancer messages count toward its quiescence wait, which drains them.
 - For "can this broadcast be stale?": find where the receiver's sequence counter is reset (ResumeClients resets lb_msg_recv_no); a per-step req_no check is useless across steps.
+
+## From the probe job on #4379 (2026-12-04)
+- period_selection contributes to `migrated` from `pup` on arrival, so it is valid only when every element migrates (RotateLB, as its header says). Cells with RecBipartLB aborted about half the time with "mis-matched client callbacks in reduction messages" on base and head alike: a test-program limit, not a runtime defect. Read a test's header for the strategies it supports before building cells on it.
+- Count a probe's firings with their conditions (in flight, objects present, resumed count) rather than just "the branch was taken": 600 firings of the new early return, every one with the step already in flight, no objects and no extra resume, settled the premise for the shapes run.
+- The job hit its 55-minute limit in round 12 of 12; a cell whose last seed shows "Unable to create step" is the time limit, not a failure.
