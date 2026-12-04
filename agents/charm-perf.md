@@ -20,3 +20,11 @@ Every PE sending a message to PE 0, or PE 0 sending P (or E) point-to-point mess
 - Reconverse CmiReduce and node broadcast are 4-ary trees, but a concatenating merge still sends O(P) bytes to the root.
 - Adding a field to a per-PE gathered struct: check padding (_procInfo 20 -> 32 bytes, not 28).
 - libstdc++ map::emplace allocates before the key lookup; libc++ (Mac) does not, so a Mac build hides the cost. Prefer try_emplace.
+
+## 2026-12-04, reconverse region-r (pre-PR)
+- Where completions run decides who pays per-completion work: on ibv with native put-signal, puts up to LCI's max_bcopy (8192-byte packet minus header) complete inside the post, on the issuer; larger puts and every RDMA get complete through progress, on whichever PE holds the device lock (one device per process by default).
+- To measure added per-completion cost: 8-byte RDMA get rate at 1, 8 and 32 PEs per process, base and head interleaved, 5 reps, pinned with `+pemap`. Spread is about ±1% at P=1 and P=8; at P=32 about one run in five is ~14% slow on either build, so compare medians. region-r's in-flight atomic pair measured within 2% (job 22551779); benchmark `region_rate_bench.cpp` kept in ~/software/commperf/angles-rcR/perf/.
+- 64 KB puts at P=32 are unfair across PEs (slowest PE 3.6-11x the fastest within a run); use the mean per-PE time and do not judge from that configuration alone.
+- Existing limit, not caused by region-r: one LCI device per process caps RDMA get completions at about 0.95 M/s for P=1..8 and 0.53 M/s at P=32. Worth a separate look with `+lci_ndevices`.
+- Small-message ping-pong moved 15% between two builds that differ only on an unrelated path (code placement). Before reading a 1-5% difference at small sizes, build the same code twice.
+- Compute cache-line layout of an alignas(64) record by hand from the static-asserted sizes; compute base and head separately (region-r: the growth from 256 to 384 B came from the embedded CmiTarget, not from the new field).

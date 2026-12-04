@@ -12,3 +12,9 @@
 - Compare the GPU and wall-time branches of each registration path line by line; a condition that gates one branch only (NoteDeparture's gpuTriggerOn()) is where a sibling is missed.
 - `git grep -nE "metabalancer->|getMetaBalancer\(\)->" <sha> -- src` lists every runtime call into MetaLB; check each element event (created, arrived, left, resumed) has its update.
 - For "is this mask/state the one the launcher set": list everything that can run before the read (libraries' constructors, MPI_Init in interop, OpenMP runtimes at load), not just the runtime's own earlier code.
+
+## 2026-12-04, reconverse region-r (pre-PR)
+- When a change exempts one source of contributions from a count (region-r: `landedBase` keeps migrated contributions out of the destroy's landed count), list every other new path that feeds the same word and check that it also feeds the matching expected count. That found the CmiCounterContribute defect (V1, later reproduced).
+- For a "a late X aborts" claim after an object ends, list every in-flight context that holds the raw record pointer (region-r: `PutCtx/GetCtx::local`), not only the lookups by index and generation.
+- For a create-from-state validity check, enumerate the reachable states for each flag combination (region-r: CMI_COUNTER_AUTO_REARM implies one round open).
+- reconverse's LCI backend calls a local completion in three places: `localCallback` for posted operations, and `op.localComp` for `PostResult::done` in both `submit` and `postPending`. Check all three when auditing "raised once, lowered once".

@@ -27,7 +27,7 @@ The skill launches all four angles on every core-runtime PR (Kale, 2026-12-03); 
 - Anvil: Slurm account `asc050025`, always an explicit `-p` partition (`shared` for small jobs, `wholenode` for exclusive timing). Never build or run on the login node: use `sbatch` or `srun`. Build in node-local `/tmp/$SLURM_JOB_ID`; copy logs back as a tarball to $HOME.
 - Never leave a watcher (`tail -F`, a sleep loop) on a login node. Wait from the Mac with short `ssh anvil 'squeue -h -u $USER -o %i'` calls (an empty list = the job is gone). Kill anything you started when the job ends.
 - Timing runs: exclusive node, PEs pinned one per core, speedup reported as baseline/new.
-- Reconverse test executables are named `reconverse_<target>` in the build tree. Before a job's run loop, `ls` every binary it calls and exit if one is missing; two agents on 2026-12-03 lost a whole job (every run exit 127) to this.
+- Reconverse test executables are named `reconverse_<target>` in the build tree (`add_reconverse_executable`, e.g. `reconverse_region_counter_mixed`). Before a job's run loop, `ls` every binary it calls and `exit 1` if one is missing or a lookup by name comes back empty; two agents on 2026-12-03 lost a whole job (every run exit 127) to this, and on 2026-12-04 three of four angle jobs on region-r ran nothing. Running through `ctest -R` with the configured launcher avoids the lookup.
 - Check `sbatch --test-only -p <partition>` for debug, wholenode and shared before submitting: on 2026-12-04 debug started within hours while wholenode estimated 4 days and shared 15.
 
 ## Report format (return this, nothing else)

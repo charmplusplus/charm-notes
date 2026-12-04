@@ -11,7 +11,7 @@
 - reconverse-cuda.yaml's path filter excludes src/ck-ldb and cklocation.C: CUDA-guarded LB code compiles in CI only when a PR also touches src/arch/cuda or cmake.
 
 ## From the live run on #4379 (2026-12-03)
-- Mutant builds (head with each new check turned off) separate "the test reaches the new code" from "the test passes": a line that passes on base, head and the mutant tests nothing. Build base, head and one mutant per fix in one job.
+- Mutant builds (head with each new check turned off) separate "the test reaches the new code" from "the test passes": a line that passes on base, head and the mutant tests nothing. Build base, head and one mutant per fix in one job. Recipe (region-r, 2026-12-04): copy the clone, `sed` the guard, build both trees, run the same ctest entry on each; also run the existing tests on the mutated tree to show they miss it.
 - meta_lb_test waits for quiescence between iterations and its -emptype start waits 100 ms, so registration races never occur there; free-running iterations with a step-count assert are needed.
 - Put the empty PE at PE 0: it is then the last contributor and its own registration sits next to ReceiveMinStats in its queue, which makes the order deterministic under FIFO.
 - Check that a test asserts the event happened (steps > 0, every PE the same count), not only that iterations completed.
@@ -24,3 +24,10 @@
 - For affinity tests, narrow the mask relative to the host (`--host-last-cpus`), not to the start mask, so every process gets the same mask whatever the launcher binds; pair the line with a WILL_FAIL variant that disables the feature (`+skip_cpu_topology`) to show the check detects a failure.
 - A wrapper that picks each rank's taskset mask from SLURM_PROCID under `srun --cpu-bind=none` gives each rank its own start mask (mixed, overlapping, distinct).
 - With LCI from a source tarball (`-DFETCHCONTENT_SOURCE_DIR_LCI`) reconverse builds on an Anvil compute node in about 26 s with no network.
+
+## 2026-12-04, reconverse region-r (pre-PR)
+- Deterministic "transfer in flight" on any backend: with `+nordma`, a CmiGet from another process is a request and reply, and the reply runs only after the issuing handler returns, so inside that handler the get is in flight. A second attachment to the same target keeps the registration alive, so attach/detach loops inside the handler send no messages (region-r reuse_inflight test, confirmed by mutation in job 22551460).
+- AddressSanitizer: global `CMAKE_C_FLAGS=-fsanitize=address` fails the configure of LCI's bundled UCX on Anvil with gcc 11.2 ("Please use compiler that supports __attribute__((constructor))"). Scope sanitizer flags to the reconverse and test targets (`target_compile_options`/`target_link_options`).
+- glibc 2.28 does not make a use-after-free deterministic: a read of a freed record gave silent passes or a recheck hang, never a crash. Do not count a mutation as "caught" from one passing run.
+- ctest without `-V` hides PASS lines; log with `-V` when the PASS content matters.
+- CI `-R` alternations: write out the literal prefix that must precede a short alternative. `region_counter_local_(...|early)_pe` does not match `region_counter_local_contribute_early_pe1`. Check new entries against each CI step's regex, especially steps with checks off.
