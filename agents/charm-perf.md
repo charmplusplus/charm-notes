@@ -13,3 +13,10 @@
 ## Many-to-one and one-to-many: name the collective (Kale, 2026-12-03)
 
 Every PE sending a message to PE 0, or PE 0 sending P (or E) point-to-point messages in a loop, is a known pattern with a known fix: a reduction for many-to-one, a broadcast (or section multicast for a subset) for one-to-many, and where neither is available a simple spanning tree over PEs that does the same thing by hand. The finding must name the replacement and its depth (O(log P) steps) against the serial O(P) on one PE. Look first for a reduction that already runs on the same schedule: adding a flag or a count to it costs nothing extra. Examples from #4348 and #4379 (MetaBalancer.C): empty-PE registrations to PE 0 (could ride on the statistics reduction every PE already contributes to), `TriggerNoObjPes` (E sends from PE 0 per iteration; a group broadcast or section multicast instead), `RequestEmptyReports` and the GPU-trigger vote counted to CkNumPes on PE 0 (a reduction).
+
+## From live runs 2026-12-03 (#4379, reconverse #360)
+- Count E (PEs with no objects), not P, for MetaLB's PE-0 loops; under TreeLB the no-object list is never cleared, so a per-registration scan is full length every step.
+- A stuck group reduction keeps buffering later contributions in futureMsgs/futureRemoteMsgs (ckreduction.C): follow ContributeStats there to cost a stalled MetaLB.
+- Reconverse CmiReduce and node broadcast are 4-ary trees, but a concatenating merge still sends O(P) bytes to the root.
+- Adding a field to a per-PE gathered struct: check padding (_procInfo 20 -> 32 bytes, not 28).
+- libstdc++ map::emplace allocates before the key lookup; libc++ (Mac) does not, so a Mac build hides the cost. Prefer try_emplace.

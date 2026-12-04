@@ -13,3 +13,10 @@
 - For a runtime flag that can change after startup (CkLBSetAsync), grep every read of the derived field inside constructors or init() (TreeLB.C:105 read syncResume once).
 - Barrier questions: write out LBClient::epoch, curEpoch, atCount per event; a client with epoch == curEpoch that never calls atBarrier blocks checkBarrier.
 - A per-process ledger of QdCreate sites against `ck->process()` passes, as a function of P, per posting mode, exposes a wrong delivery model at once.
+
+## From live runs 2026-12-03 (#4379, reconverse #360)
+- Reconverse test binaries are named reconverse_<target> in the build tree; check names with ls before scripting runs (a whole job's runs returned 127 from this).
+- Anvil queues can hold debug/wholenode jobs for 10+ hours: check `squeue --sort=-p` and `sinfo -N` before submitting; make jobs size themselves from SLURM_NTASKS so a pending job can be shrunk with scontrol; report and stop instead of polling for more than ~15 minutes.
+- A probe build that prints when the PR's claimed invariant is false at its point of use (e.g. PROBE_BEHIND) tests the claim in every run, not only in runs that hang.
+- meta_lb_test cannot show stale-message orders across iterations: MetaBalancer messages count toward its quiescence wait, which drains them.
+- For "can this broadcast be stale?": find where the receiver's sequence counter is reset (ResumeClients resets lb_msg_recv_no); a per-step req_no check is useless across steps.
