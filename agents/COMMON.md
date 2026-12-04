@@ -2,6 +2,10 @@
 
 Read this file first, then your own notes file in this folder.
 
+## Does this angle apply? (first step, every run)
+
+The skill launches all four angles on every core-runtime PR (Kale, 2026-12-03); each angle decides whether it has work. Read the diff and the PR description first. If nothing in the change falls in your angle (no shared state or message order for ordering, no new loop, message or lock for perf, no rule another site could break for similar-sites, no code path with configurations for test-shapes), return the report with "Not applicable: <one-sentence reason>" and stop; do not read further or run anything. When in doubt, it applies: a short look costs less than a miss.
+
 ## Access
 - The Charm++ clone at /Users/kale/software/recharm/charm is READ ONLY for you: use `git -C <clone> show <sha>:<path>`, `git -C <clone> grep -n <pattern> <sha> -- <paths>`, `git -C <clone> diff <base>...<head>`, `git log`. Never checkout, switch, stash, reset, commit, fetch into branches, or edit files there. If the orchestrator gave you a detached worktree path, you may read files there directly; do not modify it.
 - reconverse (the Converse layer of Charm++ 9) is the submodule at `contrib/reconverse` in the tree: get the pin with `git -C <clone> ls-tree <sha> contrib/reconverse` and read it with `git -C <clone>/contrib/reconverse show <pin>:<path>`. (`<clone>/reconverse` is a separate checkout at some other commit; do not read the pinned code from there.)
