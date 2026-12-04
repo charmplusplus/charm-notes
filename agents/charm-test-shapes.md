@@ -17,3 +17,10 @@
 - Check that a test asserts the event happened (steps > 0, every PE the same count), not only that iterations completed.
 - Run timed-out tests with `stdbuf -oL` (reconverse CmiPrintf does not flush): killed runs otherwise lose all output.
 - A test with two reductions whose results may arrive in either order gives spurious aborts; use one reduction.
+
+## From the live run on reconverse #360 (2026-12-04)
+- The job ran no shapes: wrong binary name (see COMMON.md). The lesson was already in charm-ordering.md from the same day; it now lives in COMMON.md.
+- A skipped test is not coverage: a ctest that exits 77 on small runners (4 vCPUs) never runs the path it was written for. Check the CI runner's CPU count and launcher binding against each test's skip condition.
+- For affinity tests, narrow the mask relative to the host (`--host-last-cpus`), not to the start mask, so every process gets the same mask whatever the launcher binds; pair the line with a WILL_FAIL variant that disables the feature (`+skip_cpu_topology`) to show the check detects a failure.
+- A wrapper that picks each rank's taskset mask from SLURM_PROCID under `srun --cpu-bind=none` gives each rank its own start mask (mixed, overlapping, distinct).
+- With LCI from a source tarball (`-DFETCHCONTENT_SOURCE_DIR_LCI`) reconverse builds on an Anvil compute node in about 26 s with no network.
