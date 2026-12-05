@@ -26,3 +26,7 @@
 - Running-object rules: `git grep -n CkCallstackPush` and `git grep -n -- "->call("` find code that runs an object without making it current (TRAM's `ArrayMeshStreamer::localDeliver`); then grep other readers of `CkActiveObj()` (ckdevicechannel.C `chanActiveRec`) to see whether a new scope mechanism should cover them.
 - Pack/unpack symmetry: grep `IS_MIGRATION|IS_CHECKPOINT` and pair each pack site with its unpack site (ckmemcheckpoint.C packs with no flag and unpacks with IS_CHECKPOINT).
 - For a "used only on PE X" check on a copyable object, list every path that writes the per-PE tables the object is in (Q11: `retire()`, called from `operator=` and the destructor), not only the API entry points; a missed erase on the wrong PE leaves a stale pointer in the right PE's table.
+
+## From the #4382 fix review (2026-12-05)
+- For a per-element count of a broadcast transfer, list every place an element joins the delivery set (primary localElemVec at preprocess, forwardZCMsgToOtherElems with epoch == k, peer ranks via CmiForwardMsgToPeers, ALL_DONE at localElemVec[0], bringUpToDate on creation or arrival) and check the counting set uses the same test.
+- A new deferral splits a store and its use that ran in one call: look for state stamped from the store inside that window (ckElementStamp) and for the delivery set shrinking inside it.

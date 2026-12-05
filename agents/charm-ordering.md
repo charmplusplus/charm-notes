@@ -42,3 +42,8 @@
 
 ## Near miss on #4348 (recorded 2026-12-05, from issue #4392)
 - #4392: an element that migrates in the middle of an iteration joins at the destination's index (cklocation.C:1975-2001, AdjustCountForNewContributor MetaBalancer.C:362), so its AtSync for the iteration it moved in counts one iteration ahead; the wall-time path can hang. Aditya found it in #4348 on 12-02. The blind trial on #4348 reported the creation form ("element created after barrier fired is one epoch ahead", F5) and a migrateMe window (F7), not the migration-arrival form. Step that would have found it: for every per-element counter or epoch, follow it through each way an element can appear on a PE (insertion, migration arrival, restart), not only insertion.
+
+## From the #4382 fix review (2026-12-05)
+- For "+1 at start, -1 at finish", list the PEs each side runs on, not only the code sites; a clamp `if (n > 0) n--` on a shared counter is the sign of an uncounted decrement that can cancel another transfer's count. Four reviewers found this one independently.
+- For any keep-and-push-back buffer, check every caller's messages already carry the Charm handler (`_prepareOutgoingArrayMsg`); inline deliveries do not. The handler field is not zeroed outside CMK_REPLAYSYSTEM builds (verifier correction).
+- Do not clear an item as "each starts once" without tracing callees that read the guard the loop just swapped out (missed D5 here).

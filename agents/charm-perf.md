@@ -37,3 +37,6 @@ Every PE sending a message to PE 0, or PE 0 sending P (or E) point-to-point mess
 - In teardown code, look for a loop over an owner's whole record set inside a per-region operation (O(R^2) over a full teardown), and for per-object messages where Converse already aggregates per process.
 - On recharm Linux, `CkMyPe()`/`CmiMyPe()` is a PLT call into the shared libreconverse with a general-dynamic TLS access: about 15-25 instructions, not one load.
 - Whether urgent messages can keep ordinary messages from ever running reduces to bounding the supply: what produces each urgent message, and whether a handler can produce another without ordinary work in between.
+
+## From the #4382 fix review (2026-12-05)
+- For a per-record container, ask its maximum length for one record: a many-to-one gather makes it N long, and front erase with FIFO completions is O(N^2) per gather. In the Post API the regular-entry message is the same envelope as the post message, so an envelope flag can replace a side table.

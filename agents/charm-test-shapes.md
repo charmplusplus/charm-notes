@@ -41,3 +41,8 @@
 - `make test` through srun inside an sbatch job: `TESTRUN_LAUNCHER="srun --mpi=pmi2 -N1 --exact -c 4 --mem=4G"` (testrun appends `-n <procs>`). A `-g` charm build on Anvil debug with 32 CPUs took 114 s; 68 test runs took 45 s in four streams.
 - An expected-abort mode is tested only if the harness greps the specific message: chantest -n's base build aborted on a different check depending on timing.
 - chantest's 2-element block map keeps both elements on PEs 0 and 1; wider layouts need a different map or element count, not a different launch line.
+
+## From the #4382 fix review (2026-12-05)
+- Check a new test's element count and message kinds against every code path in the diff before giving weight to its seed counts: one element and point-to-point only left the whole broadcast half unreached (implementer's 50/50 randomized runs proved nothing there).
+- Explicit insertion fixes localElemVec order; swap-removal moves a late arrival into slot 0, whose epoch may already be past a stored broadcast.
+- Every proposed hang-prone test gets a CcdCallFnAfter watchdog that aborts naming the phase.
