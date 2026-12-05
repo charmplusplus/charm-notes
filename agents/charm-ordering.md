@@ -31,3 +31,11 @@
 - A `+randomized_msgq` seed loop (seeds 1-15) over the new test modes, local `+pe 4` and mixed 2 processes, is 240 runs in a few minutes of one shared-partition job; cheap to add to any ordering job.
 
 - 2026-12-04 (#4389 port): for a guard-only commit, list the guards that remain vendor-specific in the changed files and check that nothing vendor-neutral waits on what the vendor half sends. For GPU paths, write down the stream of every copy in the chain (null stream for pup, per-thread stream for the transport) and what orders one after another; CUDA's legacy default stream gives that order implicitly, another vendor has to be confirmed by a run.
+
+## 2026-12-04, charm persistent-m1 and Q11 (pre-PR)
+- Over a Converse API with done callbacks, first establish whether done can run inside the call (reconverse's `postDone` always uses `CmiPushPE`); that one fact clears or confirms every "X(po); maybeFree(po)" pattern.
+- A three-valued state (Live/Destroying/Destroyed) over a lower-layer object freed in the middle state: grep every accessor that tests `== Destroyed` instead of `!= Live` (found persistent-m1's `value()` read of a freed counter).
+- "Mode off" check for inline delivery: list what the inline path guarantees implicitly (the drop at fire time, "round" meaning the action started) and re-read each guarantee for the queued path (found the queued priority action that survives destroy).
+- When safety rests on "replies come only after X", look for a second responder that can answer for the same key without X (an element re-inserted at the same index, with an empty record).
+- Urgent messages in reconverse: write down, per destination PE, which kinds are urgent and which ordinary. A cross-PE Converse message already runs ahead of CsdSchedQueue (the thread queue is drained first), so marking it urgent adds new orders only for self-sends (previously CsdEnqueue) and against other thread-queue messages. `+randomized_msgq` pools the urgent queue with everything (scheduler_randomized.cpp:93), so it cannot reproduce a defect that needs urgent-first.
+- For a check keyed on a lazily assigned token, ask what happens when two PEs both see the unassigned value.

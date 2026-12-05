@@ -30,3 +30,10 @@ Every PE sending a message to PE 0, or PE 0 sending P (or E) point-to-point mess
 - Compute cache-line layout of an alignas(64) record by hand from the static-asserted sizes; compute base and head separately (region-r: the growth from 256 to 384 B came from the embedded CmiTarget, not from the new field).
 
 - 2026-12-04 (#4389 port): for a change that turns a vendor guard into a neutral one, the code newly compiled in the target build is the old vendor guards now neutral PLUS every block that already tested the neutral macro (list with git grep -n -w CMK_GPU <base> -- src); those blocks are not in the diff but carry most of the new cost. In strategy code, look for a scan over all PEs nested inside the loop over objects and compare with the #else path, which may use a heap. A per-step device query can look cached when the cache is filled only by another path (props_initialized set only under CUPTI).
+
+## 2026-12-04, charm persistent-m1 and Q11 (pre-PR)
+- Before costing a hook "per message", grep the hooked function's callers: `CkLocMgr::callMethod` is a migration, LB and deletion path; ordinary entry methods go through `CkLocRec::invokeEntry`.
+- Converse caps counters and regions at 65,536 per PE (`kMaxCountersPerPe`/`kMaxRegionsPerPe`, `+counter_table`). Check any pool that holds Converse counters against the peak outstanding inside one entry method, since counter actions run from the scheduler, never inline (persistent-m1's `.done` pool).
+- In teardown code, look for a loop over an owner's whole record set inside a per-region operation (O(R^2) over a full teardown), and for per-object messages where Converse already aggregates per process.
+- On recharm Linux, `CkMyPe()`/`CmiMyPe()` is a PLT call into the shared libreconverse with a general-dynamic TLS access: about 15-25 instructions, not one load.
+- Whether urgent messages can keep ordinary messages from ever running reduces to bounding the supply: what produces each urgent message, and whether a handler can produce another without ordinary work in between.

@@ -34,3 +34,10 @@
 - CI `-R` alternations: write out the literal prefix that must precede a short alternative. `region_counter_local_(...|early)_pe` does not match `region_counter_local_contribute_early_pe1`. Check new entries against each CI step's regex, especially steps with checks off.
 
 - 2026-12-04 (#4389 port): before crediting a test with a build-flag fix, read its output on the base build of the same machine; a test that passes on base and head with the same output tests nothing for the change (memcontract printed "skipped" with exit 0 on base HIP). On a GPU build +LBTestDevices is ignored, so any test line using it becomes a different test decided by the GPU count ("HAPI> Config: ... device(s) per host"); this hid #4359's -leave line failing on CUDA builds with 2 PEs per GPU. Test Makefiles can read BUILD_CUDA/BUILD_HIP from include/conv-mach-opt.mak to gate GPU-only assertions.
+
+## 2026-12-04, charm persistent-m1 and Q11 (pre-PR)
+- reconverse's `CsdSchedulerRegistered` polls the urgent queue, then the Converse thread queue (CmiSyncSend messages, including a PE's own copy of a group broadcast), before the priority queue. A negative priority does not put a local Charm++ message ahead of the PE's own broadcast copy; to act before it, do it inside the same entry method (an `[inline]` entry on a local element).
+- Bound-array probe (deterministic 5/5, job 22561149): delete one bound element with its teardown held pending by a 3 s busy group entry on the origin's PE, then migrate the partner.
+- `make test` through srun inside an sbatch job: `TESTRUN_LAUNCHER="srun --mpi=pmi2 -N1 --exact -c 4 --mem=4G"` (testrun appends `-n <procs>`). A `-g` charm build on Anvil debug with 32 CPUs took 114 s; 68 test runs took 45 s in four streams.
+- An expected-abort mode is tested only if the harness greps the specific message: chantest -n's base build aborted on a different check depending on timing.
+- chantest's 2-element block map keeps both elements on PEs 0 and 1; wider layouts need a different map or element count, not a different launch line.

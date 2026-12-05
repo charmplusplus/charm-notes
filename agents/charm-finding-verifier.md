@@ -8,3 +8,10 @@
 ## 2026-12-04, reconverse region-r (pre-PR)
 - To check that a reproduction is not self-inflicted, compare the test program line by line with the header's protocol text and confirm the control run differs by one call (region-r ordtest: one CmiCounterContribute).
 - No findings were rejected on region-r. Perf F1/F2 (in-flight atomic cost) were cleared by the perf angle's own timing job, not by the verifier.
+
+## 2026-12-04, charm persistent-m1 and Q11 (pre-PR)
+- For "message to a destroyed array", read both ends: the receiver stores it without a QD process (ck.C:1357-1366), but a sender with no local manager defers without a QD create (ckarray.C:1371-1373); which PE has processed the ckDestroy broadcast decides the outcome, and a probe that delays the wrong side passes.
+- "Never registered" claims on a type with a `mutable` cache pointer: check PUP, copy constructor and byte copy separately.
+- Two-layer state: compare where each layer marks "started" or "destroyed" (Converse deleted the counter before posting the done that changes the Charm++ state).
+- For a "check in retire()/the destructor" proposal, list every way the guarded field becomes nonzero and every way an object changes PE; a per-process exit flag set before ConverseExit guards a destructor check if the guard wraps the `CkMyPe()` call. An id that embeds its minting PE is not the current owner PE once the object can be reopened elsewhere.
+- No findings rejected on persistent-m1 (20) or Q11 (5).
