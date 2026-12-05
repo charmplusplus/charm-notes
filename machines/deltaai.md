@@ -24,6 +24,12 @@ ControlMaster/ControlPersist 12h recipe as `delta.md`: the human runs
 and ask the human to reopen it rather than triggering a Duo prompt. The Delta
 master does not carry over (different login hosts).
 
+## Usage policy (Kale, 2026-12-04)
+
+The allocation is small: use it conservatively. Basic tests are fine; no long
+runs (such as hours of repeated runs to hunt races) and no many-node jobs. Long
+or wide campaigns go to Delta (A100/A40) or Anvil (CPU).
+
 ## Accounts, partitions, storage
 
 - `accounts` lists `<proj>-dtai-gh` (2026-12-04: `mzu-dtai-gh`, 150 hours).
