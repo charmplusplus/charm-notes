@@ -330,6 +330,7 @@ hit the Duo prompt and failed (one failed login counted). Fallback for a build
 tree: /work/nvme/mzu/lkale, or another login node. Always `ssh -O check delta`
 before a long remote step, and keep BatchMode=yes so a dropped master fails
 fast instead of prompting.
+Run a login-node build that takes more than a minute under `nohup` (`nohup env BUILD_ONLY=1 bash job.sbatch > build.log 2>&1 &`) and check its log with short ssh calls: on 2026-12-04 the master dropped during a foreground `BUILD_ONLY` build (`mux_client_request_session: read from master failed: Broken pipe`), which took the build with it, and the client then tried a fresh login that was refused (`Permission denied (gssapi-with-mic,password)`), possibly counted as a failed login.
 
 **cpu-interactive allows ONE submitted job per user (QOSMaxSubmitJobPerUserLimit,
 2026-10-21).** A second `sbatch` is refused outright, so sessions sharing the
