@@ -15,3 +15,7 @@
 - Two-layer state: compare where each layer marks "started" or "destroyed" (Converse deleted the counter before posting the done that changes the Charm++ state).
 - For a "check in retire()/the destructor" proposal, list every way the guarded field becomes nonzero and every way an object changes PE; a per-process exit flag set before ConverseExit guards a destructor check if the guard wraps the `CkMyPe()` call. An id that embeds its minting PE is not the current owner PE once the object can be reopened elsewhere.
 - No findings rejected on persistent-m1 (20) or Q11 (5).
+
+## 2026-12-05, reconverse #360 round 2 (4e833fe)
+- For a fit threshold that replaces unconditional behaviour, compare against the PR base and main separately: "introduced by the delta" and "left in place by the delta" are different answers (finding A was a regression against main already present at the base).
+- Read the launcher before judging signal pass-through: lcrun is a bash poll-and-kill loop that returns a status and ends peers.

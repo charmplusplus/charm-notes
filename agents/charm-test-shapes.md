@@ -46,3 +46,9 @@
 - Check a new test's element count and message kinds against every code path in the diff before giving weight to its seed counts: one element and point-to-point only left the whole broadcast half unreached (implementer's 50/50 randomized runs proved nothing there).
 - Explicit insertion fixes localElemVec order; swap-removal moves a late arrival into slot 0, whose epoch may already be past a stored broadcast.
 - Every proposed hang-prone test gets a CcdCallFnAfter watchdog that aborts naming the phase.
+
+## 2026-12-05, reconverse #360 round 2 (4e833fe)
+- Read the PR's own CI log first (`gh run list --commit <sha>`, `gh run view <id> --log`, grep test names): it answers ran/skipped, which runtime line printed, and the runner's CPU count (GitHub ubuntu-latest: 4) without a run of our own.
+- ctest: SKIP_RETURN_CODE wins over PASS_REGULAR_EXPRESSION; the regex ignores the exit code, but a signal abort may still fail the test. A pass-on-message test is safe only if the launcher turns abort into a plain exit (mpirun and lcrun do).
+- With several decision levels (group vs process), find a launch where they differ (here -n 2 --last-cpus 2 +pe 4); otherwise a per-process mutant passes everything. Checkers that verify each group alone miss collisions between groups.
+- A wait loop must check that ssh succeeded before reading an empty squeue as "job gone" (#4379 FIFO rerun, 2026-12-04).

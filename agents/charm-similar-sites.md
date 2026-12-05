@@ -30,3 +30,8 @@
 ## From the #4382 fix review (2026-12-05)
 - For a per-element count of a broadcast transfer, list every place an element joins the delivery set (primary localElemVec at preprocess, forwardZCMsgToOtherElems with epoch == k, peer ranks via CmiForwardMsgToPeers, ALL_DONE at localElemVec[0], bringUpToDate on creation or arrival) and check the counting set uses the same test.
 - A new deferral splits a store and its use that ran in one call: look for state stamped from the store inside that window (ckElementStamp) and for the delivery set shrinking inside it.
+
+## 2026-12-05, reconverse #360 round 2 (4e833fe)
+- When each group chooses between its own placement and the host-wide placement, check whether the host-wide branch counts processes of groups that kept their own. Work two groups with masks of different sizes on one host by hand.
+- When a notice moves from "every affected process prints" to "PE 0 prints", list launches where PE 0's process is unaffected but another is.
+- reconverse's CmiNodeSize(n) is CmiMyNodeSize(): per-process sizes are uniform, so group decisions can differ only through masks.

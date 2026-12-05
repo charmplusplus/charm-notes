@@ -47,3 +47,9 @@
 - For "+1 at start, -1 at finish", list the PEs each side runs on, not only the code sites; a clamp `if (n > 0) n--` on a shared counter is the sign of an uncounted decrement that can cancel another transfer's count. Four reviewers found this one independently.
 - For any keep-and-push-back buffer, check every caller's messages already carry the Charm handler (`_prepareOutgoingArrayMsg`); inline deliveries do not. The handler field is not zeroed outside CMK_REPLAYSYSTEM builds (verifier correction).
 - Do not clear an item as "each starts once" without tracing callees that read the guard the loop just swapped out (missed D5 here).
+
+## 2026-12-05, reconverse #360 round 2 (4e833fe)
+- For "every member of a group decides alike", also ask what members of other groups sharing the resource (the host) do.
+- "Exit on failure reaches every process": reconverse CmiExitHandler with status 1 goes runAbortFlush() -> abort() with no backend drain; a queued or just-accepted exit message may never leave.
+- CsdSchedulePoll runs until all queues are empty, node queue included (scheduler_registered.cpp:189): settles whether a self-node broadcast is handled before a barrier.
+- After a signature change, `git grep -n <symbol> <sha> -- .` clears stale callers in one command.

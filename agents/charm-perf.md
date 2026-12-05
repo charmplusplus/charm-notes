@@ -40,3 +40,8 @@ Every PE sending a message to PE 0, or PE 0 sending P (or E) point-to-point mess
 
 ## From the #4382 fix review (2026-12-05)
 - For a per-record container, ask its maximum length for one record: a many-to-one gather makes it N long, and front erase with FIFO completions is O(N^2) per gather. In the Post API the regular-entry message is the same envelope as the post message, so an envelope flag can replace a side table.
+
+## 2026-12-05, reconverse #360 round 2 (4e833fe)
+- An affinity "does the mask fit" test must say whether it counts PUs (hwloc_bitmap_weight) or cores. On SMT hosts a one-core mask passes a PU count with 2 PEs and puts both on sibling threads. Anvil has no SMT and cannot show it; use frontier.md's SMT table for the cost.
+- Struct size of a gathered entry: compute offsets at base, the previous round and head separately (an 8-byte field at offset 20 pads 20 -> 32 bytes).
+- A per-PE loop on PE 0 whose key is per process: a "skip if already filled" check cuts work by PEs per process.
