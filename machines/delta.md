@@ -431,3 +431,25 @@ What to do:
   parse defensively.
 - Comparisons of two builds inside one allocation (same nodes, back to back)
   remain valid as ratios.
+
+## The MI100 node (gpud01): HIP builds, and GPU-to-GPU copies crash it (2026-12-05)
+
+Delta has one AMD node, `gpud01` (8x MI100 gfx908 plus one MI210), in partitions `gpuMI100x8` and
+`gpuMI100x8-interactive`; allocation `mzu-delta-gpu` can submit there.
+
+Building charm for HIP from a login node (ROCm `/opt/rocm` = 7.14 there):
+- Unload the NVIDIA environment first: `module unload craype-accel-nvidia80 cudatoolkit`, and strip `/opt/nvidia` and
+  `cuda` entries from PATH, CPATH, LIBRARY_PATH and LD_LIBRARY_PATH. The login default loads `cudatoolkit`, and the
+  Cray `CC` wrapper then quietly adds `-lcuda -lcudart -lcupti`. The HIP build links `libcuda.so.1` (LCT, LCI's UCX,
+  reconverse), and every program fails to start on gpud01 with exit 127.
+- Load `craype-accel-amd-gfx908`, set `ROCM_PATH=/opt/rocm`, and set `CMAKE_PREFIX_PATH=$ROCM_PATH:$ROCM_PATH/lib/cmake`,
+  or reconverse's `find_package(hip)` fails at configure time.
+- Gate: `readelf -d <build>/lib/*.so | grep libcuda` must find nothing.
+
+DO NOT run GPU-to-GPU copies there. Two jobs (24998264, 25007474) made one GPU read the other's memory: a same-process
+`hipMemcpyAsync` device-to-device copy with peer access on, and a copy out of `hipIpcOpenMemHandle` memory between
+processes. Both jobs hung, reported `hipErrorLaunchFailure` (719), and the node went NODE_FAIL minutes later.
+NCSA (2026-12-05): the node crashes with what is reported as a hardware error; do not run that test on the node until
+they have analysed it. An earlier HIP job (23104951) on gpud01 stalled the same way and the node was drained.
+Single-GPU HIP work and one GPU per process passed there. The same tests and a standalone peer-copy program pass on
+Frontier MI250X (ROCm 6.2.4), so use Frontier for AMD multi-GPU tests.
