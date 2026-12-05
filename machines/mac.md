@@ -36,6 +36,8 @@ project status out of this file; it belongs in per-project memory.
   must be opened from a Terminal window, because the `!` shell in a Claude
   session has no TTY for the Duo prompt.
 - Frontier (OLCF): see `frontier.md`; this laptop has no alias for it.
+- `deltaai` (NCSA DeltaAI, user lkale, added 2026-12-04): same Duo + master recipe as Delta, pinned to gh-login01; see `deltaai.md`.
+- `stampede3` (TACC, user lkale assumed, added 2026-12-04, not yet logged in): TACC password plus token code, same master recipe, pinned to login1.
 - Never leave a watcher (`tail -F`, a `while ... sleep` loop) running on a
   login node: wait from the laptop with short ssh calls, and kill anything a
   session started there when its job ends. NCSA killed a 7-day-old `tail -F`
