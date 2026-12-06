@@ -73,3 +73,7 @@
 - A single-step test cannot see whether a dropped move's balancer was told: CentralLB keeps the sync barrier off until `lbdone == 2` (CentralLB.C:488, :1628-1647), so a second AtSync step with a `CcdCallFnAfter` watchdog turns a silent drop into a deterministic hang.
 - On a CPU node, `PUP::er` defaults can be tested through disk restart: every kind restores through `PUP::fromDisk`, which has no override; a sentinel set in the migration constructor, with n = 0, works on host and CUDA builds.
 - To test a reserve-by-allocating check, write the stated need and what the unpack really allocates, then pick one element per device and one-way moves so reach stays fixed. Redo the allocator's arithmetic block by block: here the stall's cause was the granule term, not the over-stated need (verifier correction).
+- 2026-12-06 #4402: `bin/testrun` skips a line silently when the PE count does not divide by `TESTRUN_PROCS`, and a test that exits on `CkNumNodes() != 1` passes; count the CI steps that really run each new line before calling a shape covered.
+- 2026-12-06 #4402: a new message type lands in charmxi's generated "final" branch (xi-Entry.C ~1940-2015) and runs every hook placed there; trace which branch each new type takes.
+- Overreads without ASan: end the buffer at a PROT_NONE page (mmap + mprotect) for a deterministic SIGSEGV.
+- REJECTED 2026-12-06 (#4402 shapes 1): a peer's `delete msg` on a nokeep message drops one reference, not the block; check the reference count before claiming a use after free.

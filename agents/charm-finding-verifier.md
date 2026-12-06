@@ -42,3 +42,4 @@
 - For a misuse finding, find the manual sentence that forbids the call and the one that recommends it; if both exist, the finding is the contradiction, not the crash (`hapiFreeAsync` vs `hapiFreeMigratable`).
 - For a perf "skip when X" suggestion, list every way the skipped quantity is nonzero while X holds.
 - For "state left behind", read the setter's first lines before trusting the reported precondition.
+- 2026-12-06 #4402: grep the macro (`CMI_MSG_NOKEEP`) as well as the setter function; a function-only grep gave a false "never set". When reports disagree on base behaviour, read the base function's count argument. A fix that counts a behind element must be checked against the held-slot stop in `bringUpToDate`.

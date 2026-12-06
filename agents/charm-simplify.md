@@ -48,3 +48,5 @@ Angle added 2026-12-05 at Kale's request: keep the runtime from growing a branch
 - For a no-grow-then-grow pair, read whether the growing path already prefers existing free blocks; if so the first pass is dead.
 - Before proposing `CkCallstackPush` in place of a scope stack, check sites where the element is still under construction (`ckInitialized` false) and what the push and pop do besides tracking (LB timing, device-channel flush).
 - A proposal that widens an existing path (drop for every balancer move) inherits every open defect on that path; list them as its preconditions (verifier note).
+- 2026-12-06 #4402: for each element put on a waiting list, ask which existing loop already visits elements in that state when the list is replayed (here `forwardZCMsgToOtherElems`); but check inline completion modes (MEMCPY, CMA), where the others may still be behind (verifier rejected the claim that this removes the split).
+- A value set at one site and overwritten at another before any reader runs marks the second site as the real registration point; make every participant register there (first PE like a peer: confirmed).
