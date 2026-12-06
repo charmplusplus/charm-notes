@@ -58,3 +58,8 @@ Every PE sending a message to PE 0, or PE 0 sending P (or E) point-to-point mess
 - `[inline]` group entries (`insertElement`) are called directly by `CkSendMsgBranchInline` when the destination is local, so code that re-issues held inserts runs element constructors inside its own handler; include them when bounding how long that handler runs.
 - For held work that changes from "re-queued at the back" to "re-issued in the handler", the total work is unchanged. State the cost as the per-PE bound E x per-item cost added to the wait of messages already in the queue, and check that E per PE does not grow with P.
 - `sbatch --test-only -p debug` answering `QOSMaxSubmitJobPerUserLimit` means the account's own pending debug jobs fill its quota (two on 2026-12-05), not that the partition is unusable. `--test-only` creates no job (checked with squeue).
+
+## 2026-12-06, charm#4350 (device pool, staged migration, admission check; c9ae5b4ae2)
+- To cost a device allocator, list every runtime caller of `hapiMalloc`/`hapiFree` (`gpumanager.h:626/683`, hapiWorkRequest buffers, is a per-work-request path), then count mutex acquisitions along one migration at source and destination.
+- Look for loops of driver calls (`cudaEventQuery` reaps, `cudaMemGetInfo`) inside process-wide locks, and O(free blocks) free-byte sums; a running counter or "check pool free first" usually removes them.
+- A "skip this walk when X" suggestion must list every way the skipped quantity can be nonzero while X holds: the verifier rejected "skip the sizing walk when the element has no ledger blocks", because raw `cudaMalloc` buffers pupped with `PUPMode::DEVICE` have no ledger blocks and a nonzero payload.

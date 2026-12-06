@@ -41,3 +41,10 @@ Angle added 2026-12-05 at Kale's request: keep the runtime from growing a branch
 - On a second run, check each adopted simplification against the alternatives the first report offered (#4399: a separate `onPe` field versus reusing `opts`), then look for the next step the adoption left undone (the duplicated handler set and the split count left once the call to `_processBocInitMsg` was in place).
 - A send-side drop of a misuse whose receive-side twin must stay silent does not qualify for (b) as a CkAbort: an abort on one side only would fire depending on which PE ran the destroy first, so it is not a deterministic check of the rule. Prefer the same action on both sides.
 - In a test, when a PE sends a fact to the main chare only so it can be counted and checked, a CkAbort at the producer gives the same proof with no entry method. Also check whether a count the test already makes implies it (#4399: elements created with `idx == pe`).
+
+## 2026-12-06, charm#4350 (device pool, staged migration, admission check; c9ae5b4ae2)
+- Check whether a reservation is ever active before analysing it: find where its size comes from and whether any in-tree program sets it. The whole floor mechanism was 0 in every test.
+- Compare a cheap pre-check with the allocator it guards (`hapiDevPoolReachBytes` against `hapiDevPoolNewArenaLocked`): where the pre-check is stricter it both duplicates the take and holds requests the take would grant (here a 120 s stall).
+- For a no-grow-then-grow pair, read whether the growing path already prefers existing free blocks; if so the first pass is dead.
+- Before proposing `CkCallstackPush` in place of a scope stack, check sites where the element is still under construction (`ckInitialized` false) and what the push and pop do besides tracking (LB timing, device-channel flush).
+- A proposal that widens an existing path (drop for every balancer move) inherits every open defect on that path; list them as its preconditions (verifier note).
