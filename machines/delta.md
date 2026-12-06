@@ -453,3 +453,12 @@ NCSA (2026-12-05): the node crashes with what is reported as a hardware error; d
 they have analysed it. An earlier HIP job (23104951) on gpud01 stalled the same way and the node was drained.
 Single-GPU HIP work and one GPU per process passed there. The same tests and a standalone peer-copy program pass on
 Frontier MI250X (ROCm 6.2.4), so use Frontier for AMD multi-GPU tests.
+
+## CPU builds and multi-process runs inside a batch job (2026-12-06, charm #4379 FIFO rerun)
+
+- `cpu-interactive` (account `<proj>-delta-cpu`) started an exclusive one-node job within a minute on a Sunday morning; 1 h limit.
+- A `reconverse-linux-x86_64 --with-production` charm build inside the job takes about 80 s at `-j40`; three in parallel take no longer. Compute nodes reach github, so LCI's FetchContent works in the job (fallback: a login-node pre-clone of LCI at the pinned tag and `--with-cmake-args=-DFETCHCONTENT_SOURCE_DIR_LCI=<dir>`).
+- Clone on the login node into /work/nvme; `cp -a` of a clone and its worktrees to node-local /tmp keeps the submodule `.git` links working (relative paths).
+- Unload `craype-accel-nvidia80 cudatoolkit` for a CPU build; set `FI_PROVIDER=cxi LCI_NETWORK_BACKENDS=ofi`; pass `--mem=0` for the whole node.
+- Multi-process reconverse launches need `srun --mpi=pmix`; `--mpi=pmi2` (the Anvil idiom) does not start them here. A bare single-process binary without srun bootstraps as one process.
+- srun steps could not chdir into the job's /tmp directory and fell back to /tmp: use absolute paths in every step.
