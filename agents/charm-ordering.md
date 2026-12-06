@@ -60,3 +60,6 @@
 - A one-process order that defeats FIFO without `+randomized_msgq`: give the message a second dependency, a group created from a different PE. The message is buffered in that dependency's entry, and `CkReadyEntry` re-queues it at the back of the queue, behind whatever arrived in between.
 - reconverse within-node group broadcasts share one nokeep message by pointer, one reference per receiving PE (collectives.cpp:206-229). A `CmiFree` added on a receive path is correct only if it runs exactly once per PE.
 - `sbatch --test-only -p debug` is refused with `QOSMaxSubmitJobPerUserLimit` when the account already has 2 debug jobs pending. Check `squeue -u $USER` first; with no debug slot free, plan a static review.
+
+## 2026-12-05, charm#4399 second run (after rework, 29181c0a2)
+- For a change that turns "re-issue on a later scheduler turn" into "re-issue inside the handler", check whether the re-issued call ends in an `[inline]` entry (`grep inline *.ci`) and whether the handler also runs at startup inside `_processBufferedBocInits`, before `_charmEpoch = 1` (init.C:1003). User code run there cannot see groups created later in the main chare, and a group it creates carries epoch 0 from a PE other than 0 (`_initHandler`, init.C:1177-1183).

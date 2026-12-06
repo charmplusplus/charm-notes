@@ -27,3 +27,11 @@
 - For a zero-copy "not freed" claim, read where the type field is rewritten before the second enqueue (ckrdma.C:489-490 retypes it to `CMK_REG_NO_ZC_MSG`) to bound which delivery leaks.
 - For a proposed test with a wall-clock spin, check whether its assertion fails when the spin is too short on a loaded runner.
 - Find quoted wording before attributing it: the inaccurate "if sections were used" was in the PR body, not in the code comment the report named.
+
+## 2026-12-05, charm#4399 second run (after rework, 29181c0a2)
+- When two reports disagree on "ran inline" against "ran from the scheduler", write out the handler chain on base: an `[inline]` call made inside a handler that the scheduler dispatched is both. What matters is which handler encloses it and whether that handler can run at startup.
+- For a hazard an angle calls "new at startup", list what already runs user constructors inside `_processBufferedBocInits` (group constructors; `ckNew(n)` elements through `populateInitial`, ckarray.C:946). That separates "new in kind" from "one more case of an existing limit" and sets the severity.
+- For a claim that a doc chapter "now documents X", run `git show <base>:<doc> | grep` for the sentence before crediting the PR (#4399: the sentence was base text in a paragraph the PR rewrote).
+- For "set the handler once before the broadcast", three checks settle it: the broadcast restores `handlerId` (collectives.cpp); `CkAllocBuffer` copies `sizeof(envelope)` and the envelope begins with the Converse header (envelope.h:191); and code after the round trip already reads other envelope fields set before it, so the reliance is not new.
+- For a proposed test that measures memory, read the reporter (reconverse memory_usage.cpp) for what it counts on each platform, check that blocks above the mmap threshold are included, and check what else in the process can allocate during the measurement.
+- A dependency id carries no group/nodegroup kind; judge whether a read of the wrong table is reachable by which indices each table hands out early (system groups take the small group indices and are never destroyed).

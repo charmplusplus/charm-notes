@@ -51,3 +51,10 @@ Every PE sending a message to PE 0, or PE 0 sending P (or E) point-to-point mess
 - `objdump -d -r <obj> | grep ARM64_RELOC_BRANCH26 | sort | uniq -c` over one function lists what it calls; on both builds it shows whether a helper is inlined.
 - On reconverse `CmiImmediateLock`/`CmiImmediateUnlock` are `CmiLock`/`CmiUnlock` (a pthread mutex): every group message takes `_groupTableImmLock`, about 20-40 ns uncontended. Count a lock and an unlock per call when costing group-table paths.
 - reconverse `CmiAlloc` sets the zero-copy type field to `CMK_REG_NO_ZC_MSG` (convcore.cpp:1034-1040), so a Converse message cast to `envelope*` (`CkInsertIdxMsg`) reads as an ordinary message in zero-copy type tests.
+
+## 2026-12-05, charm#4399 second run (after rework, 29181c0a2)
+- A compiled `push_back` shows a struct's size without building anything new: in `deferArraySend` the end pointer advances by `add xN, xM, #0x28` on base and `#0x30` on head.
+- When the base stand-in build differs from the base in one header, compare only the branches the PR changed and account for each remaining difference: the defer path of `CkSendMsgArray` differed by exactly two `mov`s (the default arguments), which separated the PR from the header change.
+- `[inline]` group entries (`insertElement`) are called directly by `CkSendMsgBranchInline` when the destination is local, so code that re-issues held inserts runs element constructors inside its own handler; include them when bounding how long that handler runs.
+- For held work that changes from "re-queued at the back" to "re-issued in the handler", the total work is unchanged. State the cost as the per-PE bound E x per-item cost added to the wait of messages already in the queue, and check that E per PE does not grow with P.
+- `sbatch --test-only -p debug` answering `QOSMaxSubmitJobPerUserLimit` means the account's own pending debug jobs fill its quota (two on 2026-12-05), not that the partition is unusable. `--test-only` creates no job (checked with squeue).
