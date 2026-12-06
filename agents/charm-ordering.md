@@ -53,3 +53,10 @@
 - "Exit on failure reaches every process": reconverse CmiExitHandler with status 1 goes runAbortFlush() -> abort() with no backend drain; a queued or just-accepted exit message may never leave.
 - CsdSchedulePoll runs until all queues are empty, node queue included (scheduler_registered.cpp:189): settles whether a self-node broadcast is handled before a barrier.
 - After a signature change, `git grep -n <symbol> <sha> -- .` clears stale callers in one command.
+
+## 2026-12-05, charm#4399 (drop messages for destroyed groups)
+- For a change that drops a message instead of buffering it, list the callers that pass a message which only depends on the group (the `isGroupDepUnsatisfied` loop, ck.C) apart from the callers that deliver to the group. Dependency callers carry creation messages (`BocInitMsg`, `NodeBocInitMsg`); dropping one leaves the new group on some PEs only.
+- Check per-PE teardown conditions against a creation still in flight to that PE: `CkLocMgr::deleteManager` tests this PE's `managers.empty()`, and `addManager` runs only in the bound array's constructor, so different PEs can decide differently.
+- A one-process order that defeats FIFO without `+randomized_msgq`: give the message a second dependency, a group created from a different PE. The message is buffered in that dependency's entry, and `CkReadyEntry` re-queues it at the back of the queue, behind whatever arrived in between.
+- reconverse within-node group broadcasts share one nokeep message by pointer, one reference per receiving PE (collectives.cpp:206-229). A `CmiFree` added on a receive path is correct only if it runs exactly once per PE.
+- `sbatch --test-only -p debug` is refused with `QOSMaxSubmitJobPerUserLimit` when the account already has 2 debug jobs pending. Check `squeue -u $USER` first; with no debug slot free, plan a static review.

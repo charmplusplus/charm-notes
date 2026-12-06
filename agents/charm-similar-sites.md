@@ -35,3 +35,10 @@
 - When each group chooses between its own placement and the host-wide placement, check whether the host-wide branch counts processes of groups that kept their own. Work two groups with masks of different sizes on one host by hand.
 - When a notice moves from "every affected process prints" to "PE 0 prints", list launches where PE 0's process is unaffected but another is.
 - reconverse's CmiNodeSize(n) is CmiMyNodeSize(): per-process sizes are uniform, so group decisions can differ only through masks.
+
+## 2026-12-05, charm#4399 (drop messages for destroyed groups)
+- To list every way a group-table entry reaches "ready, object NULL" (destroyed), grep `setObj(`, `delete .*ckLocalBranch|delete .*CkLocalBranch` and `delete this` in group classes, then read the destructors those deletes run. Found CkLocCache deleted in `~CkLocMgr` (cklocation.C), and CkIO's `BufferNodeMap` (`unregisterArray`) and `ReadAssembler` (ckio.C).
+- For a "the drop counts like delivery" claim: pair each case of the `_processHandler` switch (ck.C) with its `ck->process()`. Then grep `QdProcess` inside entry methods (TRAM counts per item, NDMeshStreamer.h) and list state the message carries for other operations (piggybacked device acks, resolved only in `CkRdmaDeviceIssueRgets`). A drop at lookup matches neither.
+- For a "a destroyed group is never needed again" premise, read the deletion rule of every shared group: `CkLocMgr::deleteManager` deletes when this PE's `managers` is empty, and a bound array is added there only in its constructor; `CkArray::ckDestroy` deletes `mCastMgrID` whatever its owner (`setMcastManager`). Then work a bound array's creation message arriving after its sibling's destroy.
+- `git grep -n "_groupIDTable" <sha> -- src` lists every group-table walk; check each for the NULL-object test. ckmemcheckpoint.C redefines `CKLOCMGR_LOOP` without the `obj &&` test that ckcheckpoint.h has.
+- recharm CI runs only the directories in `TEST_DIRS` of `.github/workflows/reconverse-ci.yaml`, not `tests/charm++/Makefile` DIRS. Check that a PR's new test directory is listed there.

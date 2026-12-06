@@ -19,3 +19,11 @@
 ## 2026-12-05, reconverse #360 round 2 (4e833fe)
 - For a fit threshold that replaces unconditional behaviour, compare against the PR base and main separately: "introduced by the delta" and "left in place by the delta" are different answers (finding A was a regression against main already present at the base).
 - Read the launcher before judging signal pass-through: lcrun is a bash poll-and-kill loop that returns a status and ends peers.
+
+## 2026-12-05, charm#4399 (drop messages for destroyed groups)
+- No items rejected: 19 report items merged into 14 findings (13 CONFIRMED, 1 PLAUSIBLE); four details corrected or narrowed.
+- When a report says a change "turns hang X into wrong state Y", check whether Y already held on base. Base held the bound array's creation message forever, so its branch was missing on base too; the PR removed the quiescence hang that exposed it.
+- When a change adds a quiescence count to a buffered path, look for a message that now stays buffered counted where base left it uncounted: that is a new hang where base completed (an insert into the partly created bound array, `ckarray.C` `QdCreate` in `ckInsertIdx`).
+- For a zero-copy "not freed" claim, read where the type field is rewritten before the second enqueue (ckrdma.C:489-490 retypes it to `CMK_REG_NO_ZC_MSG`) to bound which delivery leaks.
+- For a proposed test with a wall-clock spin, check whether its assertion fails when the spin is too short on a loaded runner.
+- Find quoted wording before attributing it: the inaccurate "if sections were used" was in the PR body, not in the code comment the report named.

@@ -45,3 +45,9 @@ Every PE sending a message to PE 0, or PE 0 sending P (or E) point-to-point mess
 - An affinity "does the mask fit" test must say whether it counts PUs (hwloc_bitmap_weight) or cores. On SMT hosts a one-core mask passes a PU count with 2 PEs and puts both on sibling threads. Anvil has no SMT and cannot show it; use frontier.md's SMT table for the cost.
 - Struct size of a gathered entry: compute offsets at base, the previous round and head separately (an 8-byte field at offset 20 pads 20 -> 32 bytes).
 - A per-PE loop on PE 0 whose key is per process: a "skip if already filled" check cuts work by PEs per process.
+
+## 2026-12-05, charm#4399 (drop messages for destroyed groups)
+- A hot-path question can be settled without a timing job by comparing compiled code. Find an existing build whose relevant sources are byte-identical to the base: compare `git -C <wt> rev-parse HEAD:<path>` with the base's blob hash for each file, check `git status` is clean and the object is newer than the source, and check `flags.make`, the compiler and the reconverse pin. Then diff one function at a time with `objdump -d -r --no-show-raw-insn`, path by path. Compare only functions whose inputs are all identical: unrelated header changes (cklocation.h) moved other functions by ±40 instructions.
+- `objdump -d -r <obj> | grep ARM64_RELOC_BRANCH26 | sort | uniq -c` over one function lists what it calls; on both builds it shows whether a helper is inlined.
+- On reconverse `CmiImmediateLock`/`CmiImmediateUnlock` are `CmiLock`/`CmiUnlock` (a pthread mutex): every group message takes `_groupTableImmLock`, about 20-40 ns uncontended. Count a lock and an unlock per call when costing group-table paths.
+- reconverse `CmiAlloc` sets the zero-copy type field to `CMK_REG_NO_ZC_MSG` (convcore.cpp:1034-1040), so a Converse message cast to `envelope*` (`CkInsertIdxMsg`) reads as an ordinary message in zero-copy type tests.
