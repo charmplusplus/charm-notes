@@ -77,3 +77,6 @@
 - 2026-12-06 #4402: a new message type lands in charmxi's generated "final" branch (xi-Entry.C ~1940-2015) and runs every hook placed there; trace which branch each new type takes.
 - Overreads without ASan: end the buffer at a PROT_NONE page (mmap + mprotect) for a deterministic SIGSEGV.
 - REJECTED 2026-12-06 (#4402 shapes 1): a peer's `delete msg` on a nokeep message drops one reference, not the block; check the reference count before claiming a use after free.
+- 2026-12-06 (reconverse #360 r3): the PR's CI log also gives the runner's core and thread layout: `_unbound` printed "CPUs 0-3 (2 core(s))" and `_narrow` "CPUs 2-3 (1 core(s))", so 2 cores x 2 threads with siblings 0-1 and 2-3.
+- 2026-12-06 (reconverse #360 r3): when a check's tolerance is computed from the launcher's masks, trace each mutant under a tight-binding launcher (mpirun bind-to-core, srun `--cpu-bind=cores -c 1`) as well as the CI launcher, since the tolerance grows as the masks shrink. Prefer asserting that the event happened (PEs inside the narrowed mask at most one per core) over a share of the launch masks.
+- 2026-12-06 (reconverse #360 r3): when a change replaces "count CPUs" with "count cores", list which test masks have more than one thread per core; with only one-thread-per-core masks, placement order inside a mask is never tested.
