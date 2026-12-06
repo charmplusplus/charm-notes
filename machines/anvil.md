@@ -1128,3 +1128,7 @@ a 4-PE run in a 2-CPU job needs `+setcpuaffinity` or classic aborts with
 `++local` is meant for laptops; the defect is noted for a possible fix
 when classic in-memory checkpoint (syncft) testing needs it, and otherwise
 left alone. Sweep scripts and outputs: /anvil/scratch/x-lkale/classic-epoch/.
+
+## hwloc 2.5 with the hwloc module loaded: header/library mismatch (2026-12-05)
+
+The only hwloc module on Anvil (1.11.13, the default) prepends its include dir to CPATH, and GCC searches CPATH before CMake's `-isystem` include dir for an imported target. A build pointed at hwloc 2.5 (`-DHWLOC_ROOT_DIR=...`) with that module loaded during `cmake --build` compiles the 1.11 `hwloc.h` against `libhwloc.so.15`; `struct hwloc_obj` differs between 1.x and 2.x, so it segfaults at startup in hwloc calls (`hwloc_bitmap_and` from `CmiInitHwlocTopology`, `CmiInitCPUAffinity`). Seen in job 22552918 (reconverse #360, base and head alike). Unload the module, or `env -u CPATH -u LIBRARY_PATH`, for both `cmake` and `cmake --build`; use `/apps/spack/anvil/apps/hwloc/2.5.0-gcc-11.2.0-zzxt6un`, the hwloc openmpi/4.0.6 already links (one libhwloc per process). With the 1.11 module and mpiCC, a process loads both libhwloc.so.5 and .so.15 (Open MPI brings 2.5); runs passed, but it is a hazard.
