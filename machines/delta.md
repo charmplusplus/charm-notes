@@ -462,3 +462,7 @@ Frontier MI250X (ROCm 6.2.4), so use Frontier for AMD multi-GPU tests.
 - Unload `craype-accel-nvidia80 cudatoolkit` for a CPU build; set `FI_PROVIDER=cxi LCI_NETWORK_BACKENDS=ofi`; pass `--mem=0` for the whole node.
 - Multi-process reconverse launches need `srun --mpi=pmix`; `--mpi=pmi2` (the Anvil idiom) does not start them here. A bare single-process binary without srun bootstraps as one process.
 - srun steps could not chdir into the job's /tmp directory and fell back to /tmp: use absolute paths in every step.
+
+## cpu-interactive: one submitted job per user (2026-12-06, reconverse #340 review)
+
+The cpu-interactive partition allows one submitted job per user, counted across all sessions and agents. A second `sbatch` is refused; retry it from the laptop once a minute (one wait took 25 minutes; another agent's 35 tries over 70 minutes never got in). `-p cpu` estimated a start 1-2 days out, even for 32 cores. When several agents need the slot, the coordinator gives each a turn.

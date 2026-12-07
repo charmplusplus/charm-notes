@@ -43,3 +43,6 @@ The skill launches all four angles on every core-runtime PR (Kale, 2026-12-03); 
 3. **Technique notes**: any method, command or tool that worked and would help next time (for the orchestrator to add to your notes file). Do not edit charm-notes yourself.
 
 Write plainly. No metaphors: name the function, the message, the count.
+
+## Always flag
+- A timer that decides protocol state (registration, counts, which iteration an object starts at) is a finding. The only accepted timer-based decision is spring cleaning. Tests must order events with a handshake, not a delay. Case: charm #4404 (MetaBalancer's 10 ms no-object timer fired before a PE's elements existed; the late elements ran 2 iterations ahead and the run hung).

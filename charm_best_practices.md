@@ -3943,3 +3943,7 @@ Six defects in the zerocopy Post API broadcast path (#4361-#4366) were filed by 
 - a check of identity: the pointer, the element, or the callback received is the one expected;
 - guard bytes after receive buffers, or an ASan run, wherever posted and sent sizes can differ;
 - a per-operation leak count, done in a single-process run as well (#4365 leaked only there).
+
+## Never let a timer decide protocol state (2026-12-06, charm #4404)
+
+Never let a timer decide protocol state (registration, counts, which iteration an object starts at). The only accepted timer-based decision is spring cleaning. In tests, order events with a handshake, not a delay. Case: charm #4404 (2026-12-06), where MetaBalancer's 10 ms no-object timer fired before a PE's elements were created when its thread lost the core; the late elements ran 2 iterations ahead and the run hung.
