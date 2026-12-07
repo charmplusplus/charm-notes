@@ -24,6 +24,7 @@ All paths below are relative to this skill's directory.
 | Projections or other traces missing on reconverse | `reconverse-trace-shutdown.md` |
 | Core interference, preemption, pemap collisions | `reconverse-core-interference-monitor.md` |
 | LCI itself: API, completion semantics, protocols and size thresholds, bootstrap/launch, env and CMake knobs, packet pool, GPU, failures | `lci.md` (has a contents list; read the relevant sections) |
+| Reviewing a core-runtime PR with the review-angle agents (`/pr-angles`), or installing them | `agents/README.md` |
 
 Read `syntax_quick_ref.md` before writing new Charm++ code, and search
 `charm_best_practices.md` for the topic before proposing a design or a

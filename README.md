@@ -25,6 +25,7 @@ documentation model:
 | `lci.md` | LCI reference: API and completion semantics, protocol thresholds, bootstrap/launch, configuration, sharp edges, errors in LCI's own docs. Claims labelled by evidence and pinned to an LCI commit. |
 | `reconverse-*.md` | Investigation and design notes: QD latency at scale, trace modules not writing at shutdown, a core-interference monitor. |
 | `SKILL.md` | Entry point when this repo is used as a Claude skill: when to use the notes and which file to read for which task. |
+| `agents/`, `skills/pr-angles/` | Review-angle subagents for Charm++ and reconverse PRs (similar sites, ordering, test shapes, performance, simplicity, a verifier), their notes and run log, and the `/pr-angles` skill that runs them. See [Using the review angles](agents/README.md). |
 
 ## Using these notes as a Claude skill
 
