@@ -77,3 +77,7 @@
 - For a channel or migration fix, grep `doc/internals/` for the functions it changes, not only the chapter the commit edited. `ckchannel.md` came in through a merge and was missed.
 - For a test said to exercise a call, compare the call's first guard with the test's state at that moment: `lbCheckWaitRelease` returns at `!lbStepPending` after an `AtSyncStart(0)` join.
 - vmm packing: `placeIn` plus the tail-aware `grow` settles "how many chunks" by hand; blocks above half a chunk never share one.
+
+## 2026-12-07, #4404 fix (local, base 6d11c5bae)
+- For "every index is -1 after a resume", grep the per-index rings (`grep -n "total_count_vec\|max_objs_vec" MetaBalancer.C`) and check which function clears them. Only `ContributeStats` does, so a sample counted above the closed period index survives the resume.
+- `git grep -nE "CcdCallFnAfter|CcdCallOnCondition|CcdPERIODIC" <sha> -- src/ck-ldb src/ck-core tests/charm++/load_balancing` covers both the runtime and the LB tests for the no-timer rule. Then read each callback's body: most are polls or prints. The ones to report set state, or order a test.

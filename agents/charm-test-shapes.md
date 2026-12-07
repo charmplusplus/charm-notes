@@ -99,3 +99,9 @@
 - Applying the reconverse queue order above to that skip: closing acks are urgent, kicks go to the thread queue (`CmiPushPE`), and CentralLB's self-sent `ResumeClients` goes to `CsdSchedQueue`, so both are drained first. The skip needs a closing ack that has not yet arrived when the urgent and thread queues are empty; a test must force that, not hope for it.
 - A deterministic "move waits for channel work across the PE's resume", with no timer: the element puts twice into a channel whose receiver keeps put 1 unreleased; put 2, issued from put 1's done callback, waits for credit and counts as channel work; quiescence still fires; the receiver releases on Main's word.
 - Admission-floor regression tests need a departure block of at least one growth unit and an arrival whose largest block is at most half a unit; with one element size the reach's granule margin hides the difference between floors. On one device the source's staging copy and the arrival share the pool, so derive the numbers for that case separately.
+
+## 2026-12-07, #4404 fix (local, base 6d11c5bae)
+- An empty PE's MetaBalancer state is readable from the test: Main runs on PE 0, so `((MetaBalancer*)CkLocalBranch(_metalb))->get_finished_iteration()` after each QD gives an exact per-iteration index check, deterministic, instead of waiting for the period hang. Before the first step, index j is sampled in iteration j.
+- To insert "during iteration k" deterministically, hold one PE's elements out of iteration k (they ignore the broadcast and wait for a per-index `go()`), so reduction k cannot complete and the empty PE stays at index k until the insertion is done.
+- When a rule maps a PE state to an index, list every application timing that leads to the same state, and check that they all need the same index.
+- The debug partition estimate went from 04:55 PST to 11:34 PST over 4 hours, with 0 debug jobs running. Budget for no run when debug is the only partition allowed.
