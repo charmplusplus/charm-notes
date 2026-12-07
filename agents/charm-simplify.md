@@ -73,3 +73,10 @@ Angle added 2026-12-05 at Kale's request: keep the runtime from growing a branch
 ## 2026-12-07, #4404 fix (local, base 6d11c5bae)
 - When a fix adds a counter "like X but offset by one in case Y", list every reader of X and check whether X can take the new meaning. Here the only reader that could see a difference was the period-agreement max (`getMaxIter`), and it is safe because the offset PE has no elements.
 - To test whether a request or notice protocol is needed, remove it and follow the first index that would be contributed with no real sample, through to the join rule that depends on that index (#4404: an index-1 reduction with no objects leads to join 1, and elements start two ahead).
+
+## 2026-12-07, charm #4395 later round (e715505640..3041b58fcf)
+- For a vendor-specific fix that adds a host wait at one end, check whether a vendor-neutral local completion callback can carry the same flag. Here it would delete the receiver sync, the duplicated `#else` half, and the whole destination event pool (about 25 lines, two of three `CMK_HIP` blocks). State what must hold (local events order correctly; the op stays alive until the last callback; flag readers are opportunistic) and what changes on the other vendor (CUDA frees one poll later).
+- Grep writes and reads of each field of the op struct: an unused field (`DeviceRdmaOp::dst_cb`, set to nullptr and read nowhere) can carry the new state without changing the layout.
+- For an API declared per vendor with nested `#if CMK_CUDA`, check whether a portable typedef exists (`hapiStream_t`, hapi_portable.h) and whether a CI `nm` check asserts the symbols' absence and would need to flip.
+- Keying an ordered set by (load, pe) gives a deterministic order and removes separate position maps (`peToGrpPos`). Then look for bounds checks, empty-set breaks and reset loops that the new invariants make dead.
+- A macro recomputed in each test Makefile (`$(filter 1 ON,$(BUILD_CUDA) $(BUILD_HIP))`) can come from the generated conv-mach-opt.mak list.

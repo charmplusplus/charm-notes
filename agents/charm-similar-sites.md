@@ -81,3 +81,10 @@
 ## 2026-12-07, #4404 fix (local, base 6d11c5bae)
 - For "every index is -1 after a resume", grep the per-index rings (`grep -n "total_count_vec\|max_objs_vec" MetaBalancer.C`) and check which function clears them. Only `ContributeStats` does, so a sample counted above the closed period index survives the resume.
 - `git grep -nE "CcdCallFnAfter|CcdCallOnCondition|CcdPERIODIC" <sha> -- src/ck-ldb src/ck-core tests/charm++/load_balancing` covers both the runtime and the LB tests for the no-timer rule. Then read each callback's body: most are polls or prints. The ones to report set state, or order a test.
+
+## 2026-12-07, charm #4395 later round (e715505640..3041b58fcf)
+- For a build-flag fix in one test Makefile (`-fPIC` for hipcc in hapitest), grep every Makefile that compiles with the same compiler line (`HAPI_ARCH_FLAGS = --offload-arch=...`) and check which of them any CI job builds. Seven more lacked the flag; the HIP CI job builds only four directories.
+- For a vendor fix that removes readers of IPC-opened events, list every reader of an IPC-opened event in src (channels and CkDyn endpoints use mappings and local callbacks, so they are not affected) and check reconverse.
+- After a vendor guard rename, check that every remaining old-vendor guard is truly vendor-specific (CUPTI, `cudaMemcpyBatchAsync`, `cudaStream_t` API forms).
+- When load bookkeeping moves to keyed ordered sets, check that every write of the load erases and reinserts the key.
+- Include the manual and comments next to the changed code: a change from polling to blocking makes the old wording wrong.

@@ -105,3 +105,9 @@
 - To insert "during iteration k" deterministically, hold one PE's elements out of iteration k (they ignore the broadcast and wait for a per-index `go()`), so reduction k cannot complete and the empty PE stays at index k until the insertion is done.
 - When a rule maps a PE state to an index, list every application timing that leads to the same state, and check that they all need the same index.
 - The debug partition estimate went from 04:55 PST to 11:34 PST over 4 hours, with 0 debug jobs running. Budget for no run when debug is the only partition allowed.
+
+## 2026-12-07, charm #4395 later round (e715505640..3041b58fcf)
+- For a request type newly reachable on another vendor (AMPI GPU requests on HIP), run it through every completion call (MPI_Wait, Waitall, Waitany, Waitsome, mixed with Irecv, two requests finishing in either order), not only the one the test uses. Check that its completion function updates the same counters as the generic path: `AMPI_GPU_complete` calls `unblock()`, not `handleBlockedReq`, so `numBlockedReqs` never drops. gpu_invoke_wr used only MPI_Wait.
+- Check that each command in a README reaches the path it names: gpumigrate's "CUDA IPC" command runs without `+gpushm`, which `ipcPath()` needs. A test of a transport should assert which transport ran.
+- For each half of a vendor change, name the CI job that compiles it (the CUDA job builds charm++ but not AMPI, so the CMK_CUDA halves of the AMPI change compile in no job) and check each job's path filter against the files touched (the HIP filter missed src/xlat-i, charmc and examples/*/cuda).
+- An equality program for a data-structure replacement (GRCG ordered sets against the old scan) belongs in the tree, on plain vectors, so it runs without a GPU.

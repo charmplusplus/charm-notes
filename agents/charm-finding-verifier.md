@@ -76,3 +76,11 @@
 - Before taking "base is right in this order" as a comparison, check that base can serve as a control in the reproduction; state when the claim rests on a trace only.
 - Check that a reproduction cell differs from its control in one action (who inserts and when; spin length 200 ms against 0 ms), and that the inferred first entry of a new element is right: `ckElementStamp` (ckarray.h:894) stamps it with the next broadcast epoch after the highest its PE has received.
 - A simplification that removes a duplicate check can be correct and still not recommended: removing the caller's stale-index check in `sampleMetaLBLoad` drops the index-0 case and the element's name from the abort. While desynchronized-index defects are open, keep checks that turn them into named aborts.
+
+## 2026-12-07, charm #4395 later round (e715505640..3041b58fcf)
+- Read the completion mechanism down to the query: which `recordEvent` form records the event, and where `hapiPollEvents` tests it. That separates local events (which order correctly) from IPC-opened ones.
+- When a claim moves a flag store, grep every caller that reads the flag. That produced the added condition for V3: set `dst_flag` before calling `CkRdmaDeviceRecvHandler`, because a batch reclaim can run right after arrivals (CentralLB.C:1329,1381).
+- Follow a stale count into the next three kinds of call that read it (a later Waitall, Waitany, a blocking receive).
+- An unconditional `resume()` is a second claim: ask what else the thread may be blocked on (V2, a blocking MPI_Recv).
+- On a rebased branch, answer "fixed at head?" with `git log -3 <first-commit> -- <file>`, since earlier findings can be fixed by the rebase rather than by the PR (S3/T3 here).
+- Narrowing reasons: (1) "any X fails" needs a stated completion order (Waitany fails only when the GPU request is the one that wakes the rank); (2) a vendor-neutral simplification that changes another vendor's free timing is not correct "as stated"; (3) costs without runs stay PLAUSIBLE.

@@ -107,3 +107,10 @@
 - Job scripts: test a source-patching script on `git show <sha>:<file>` copies of every commit it will touch before submitting. My assertion (`'commonInit' in c[i-3000:i]`) failed on a 49-line function and cost the session's only job.
 - A new element's contribution from its constructor does not join the array reduction in flight on its PE; it lands one reduction later and every later reduction of that element is shifted (seen as "mis-matched client callbacks" at the first reduction with a different callback). Do not use it as a handshake.
 - On the base, meta_lb_test without the old 100 ms hold finishes three iterations before the 10 ms no-object timer: check the probe's `fin` before using the base as a control.
+
+## 2026-12-07, charm #4395 later round (e715505640..3041b58fcf)
+- When a fix replaces the mechanism that gave an ordering (here, on HIP, waits on events opened through IPC were replaced by host stream syncs), list each ordering the old mechanism gave and name the statement that gives it now, at the sender, the receiver and the reclaim path. On #4395 every ordering had a replacement, and no finding was kept.
+- Grep every store of a flag that carries a guarantee (`dst_flag`): check each writer runs after the work the flag announces, and under the same lock as the others.
+- For a predicate that picks the path from the direction of a transfer (`ipcPath()`), check that both ends read the same matrix entry, not entries for opposite directions.
+- For a vendor fix spread over several libraries (ck, hapi), check that the gating macro is visible at each site (included header, compile flags), or one site silently takes the other branch.
+- If a compile-time gate (`CMK_HIP`) may later become a runtime version test (`hipRuntimeGetVersion`), every site that must agree (sender, receiver, reclaim) has to decide the same way. Publish one value per host in the shared segment instead of testing in each process, or a mixed decision gives wrong bytes.
