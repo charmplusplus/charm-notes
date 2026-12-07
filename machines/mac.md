@@ -219,6 +219,12 @@ reconverse is `lcrun -n <procs> env DYLD_LIBRARY_PATH=<build>/lib ./app
   see each other's runs. On 2026-11-13 a graphTyles session started three lcrun
   runs while an objid session's lcrun AMPI jobs were running. Before any lcrun,
   check `pgrep -fl lcrun`; if another job is running, wait or ask Kale.
+- `pgrep -fl lcrun` (the check in the previous bullet) also matches a session's
+  own shell commands that mention the lock directory `lcrun.lock`, for example
+  a wait loop around `mkdir /tmp/claude-lcrun.lock`, so it reports a run when
+  none is going (2026-12-06). Match the lcrun program itself:
+  `pgrep -fl '(^|/)lcrun( |$)'`. Checked on this Mac: it lists a running
+  `.../lcrun ...` and not `sh -c '... lcrun.lock'`.
 - A plain `make test` can start lcrun: on a reconverse build, a test Makefile
   that sets `RUN_PROCS = TESTRUN_PROCS=...` launches several processes even in
   the one-process tier (2026-12-06: lbsweep, ckpt_restart and
