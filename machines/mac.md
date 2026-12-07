@@ -219,6 +219,11 @@ reconverse is `lcrun -n <procs> env DYLD_LIBRARY_PATH=<build>/lib ./app
   see each other's runs. On 2026-11-13 a graphTyles session started three lcrun
   runs while an objid session's lcrun AMPI jobs were running. Before any lcrun,
   check `pgrep -fl lcrun`; if another job is running, wait or ask Kale.
+  The lock all sessions share is the directory `/tmp/claude-lcrun.lock`: take it
+  with `mkdir /tmp/claude-lcrun.lock || exit 1` in the same command line as the
+  run (or the whole `make test` loop) and `rmdir` it after; remove a leftover one
+  only if it is from your own killed run. A lock inside one session's scratchpad
+  directory is invisible to the others (one session used one until 2026-12-06).
 - `pgrep -fl lcrun` (the check in the previous bullet) also matches a session's
   own shell commands that mention the lock directory `lcrun.lock`, for example
   a wait loop around `mkdir /tmp/claude-lcrun.lock`, so it reports a run when
