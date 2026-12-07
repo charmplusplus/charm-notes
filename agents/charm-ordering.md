@@ -90,3 +90,10 @@
 - 2026-12-06 (reconverse #340): in a Slurm job on a shared node, `taskset -c 0-3` fails with "Invalid argument"; take the allowed core list from `taskset -cp $$` and choose cores from it.
 - 2026-12-06 (reconverse #340): a "must be visible now" check in a stress harness has to read the producers' completion count BEFORE the pop it judges, or it reports false failures.
 - 2026-12-06 (reconverse #340): run one job as a step runner: the batch script executes `steps/NN.sh` files as they appear, and `srun --jobid <id> --overlap` adds an extra step. Two mistakes were fixed this way without a second job.
+
+## 2026-12-07, charm #4350 round 2 (b196ef21bd)
+- When a fix replaces "close it again" with "leave it standing" on an ack path, list every statement that runs before the changed branch on the assumption that the object is about to be closed. Here `retireCreditSlot()` runs three lines above the new condition in `onCloseAck`, so the resolution left standing lost its shared-memory credit slot. This is the "who undoes the side effects before a new early return" check, applied to a branch that now does nothing.
+- For a credit or token that travels by two routes (a shared-memory word and a message), write down for each route when the receiver reads it. A word read only at the sender's next put means "retired before it was read" needs no tight timing.
+- To get "B before A" without assuming reordering, look for a hold on A at its sender: the closing ack waits for `in_flight == 0`, while a second put after the closing sends a RESOLVE at once.
+- For a new exit that hands a step back while an order is still open, find an existing path that ends in the same state (`recvMigrate` with `!readyMigrate`). If one exists, the downstream cases are not new.
+- For a test that counts a state at a chosen instant, check that the round's completion handshake is causally after every message that produces that state. The -chan test ended a round on `got` and `putDone`, neither of which waits for the Resolved reply, and covered the gap with a 50 ms delay.

@@ -56,3 +56,16 @@
 - 2026-12-06 (reconverse #340): when several documents repeat one bound (header comment, PR body, a review comment, another angle), trace the allocate-or-reuse path once yourself; they can share one wrong source. Here "bounded by the largest backlog" was false for repeated bursts.
 - 2026-12-06 (reconverse #340): for "X never waited" about a vendored queue, read its producer-registration path as well as the steady-state enqueue (moodycamel loops while another thread resizes the producer hash).
 - 2026-12-06 (reconverse #340): for a "push then one poll" caller, check which queue the push lands in; node broadcasts go to the node queue, which may be outside the change.
+
+## 2026-12-07, charm #4350 round 2 (b196ef21bd)
+- 26 report items merged into 17 claims: 10 CONFIRMED, 5 PLAUSIBLE or mixed, one rejected whole (P2) and one sub-claim rejected (B).
+- When reports disagree on a consequence, split it by time, before and after the state change: a credit released after the close ack falls back to credit messages (slower, correct); one released between the second resolve's reply and the ack is lost (a stalled put).
+- For reachability, write down the queue each message lands in (urgent; thread queue through `CmiPushPE`; `CsdSchedQueue`).
+- A timer can be unnecessary in the configuration a test runs and insufficient in others; judge both.
+- Check a put's first branch (`staged_outstanding`) before accepting "issues a direct put".
+- Test a threshold simplification on each backend with a block just above half a unit.
+- Device-memory test arithmetic must account for the source and destination sharing one pool on one device.
+- Check each simplification against the defect list: M (the put-back waits for channel work) removes defect A.
+- General rejection: "a correct runtime can fail the test" needs the configuration the test line actually runs in (the -chan line is one process on the default scheduler, where PE 1 -> PE 0 is FIFO and the reply is urgent).
+- General rejection: "same result for every input" must be checked per backend.
+- Rejected P2 (`g = Growth(size); return g > unit ? g : block;` in `hapiDevPoolReserveBytes`): under vmm a 200 MB departure, an arrival of 130 + 130 MB and 512 MB free is admitted, and the staging copy aborts.
