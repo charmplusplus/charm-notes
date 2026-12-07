@@ -219,6 +219,13 @@ reconverse is `lcrun -n <procs> env DYLD_LIBRARY_PATH=<build>/lib ./app
   see each other's runs. On 2026-11-13 a graphTyles session started three lcrun
   runs while an objid session's lcrun AMPI jobs were running. Before any lcrun,
   check `pgrep -fl lcrun`; if another job is running, wait or ask Kale.
+- A plain `make test` can start lcrun: on a reconverse build, a test Makefile
+  that sets `RUN_PROCS = TESTRUN_PROCS=...` launches several processes even in
+  the one-process tier (2026-12-06: lbsweep, ckpt_restart and
+  examples/charm++/user-driven-interop use 2 processes, zerocopy/large_bcast 6).
+  A loop over CI's `TEST_DIRS` therefore needs the `pgrep` check, the load check
+  and the lcrun lock for the whole loop; an agent that took the lock only for
+  its explicit `TESTRUN_PROCS=2` runs ran lbsweep unguarded at load 26-61.
 - After any killed or timed-out multi-process run, orphaned node
   processes accumulate: `pkill -9 -f <app>; pkill -9 -f charmrun`, then
   check `uptime` before trusting any timing (load averaged 192 once from
