@@ -95,3 +95,4 @@ Every PE sending a message to PE 0, or PE 0 sending P (or E) point-to-point mess
 - After a wait is added, list the operations that became dead (an event recorded that nothing reads, a callback queued after a completed wait).
 - A transport that loses copy/flight overlap may become slower than the fallback (RDMA) at small sizes; propose a measurement and a size threshold, not a verdict.
 - For a strategy that replaces a scan with ordered sets (GRCG), check equality with the old result including ties and exact keys, cost per object, and memory at P=1e5 (about 13-15 MB here).
+- When a new path reuses per-PE helpers (fillData, PHeap), check whether the normal path uses a different unit when device time binds (per GPU group); in CentralLB search mode an early return in work() saves only the strategy, not the stats broadcast already done by ReceiveStats (C1b, 2026-12-07).

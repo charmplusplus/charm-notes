@@ -84,3 +84,5 @@
 - An unconditional `resume()` is a second claim: ask what else the thread may be blocked on (V2, a blocking MPI_Recv).
 - On a rebased branch, answer "fixed at head?" with `git log -3 <first-commit> -- <file>`, since earlier findings can be fixed by the rebase rather than by the PR (S3/T3 here).
 - Narrowing reasons: (1) "any X fails" needs a stated completion order (Waitany fails only when the GPU request is the one that wakes the rank); (2) a vendor-neutral simplification that changes another vendor's free timing is not correct "as stated"; (3) costs without runs stay PLAUSIBLE.
+- A finding that depends on code an open PR deletes: grep the cited symbols at that PR's head before ranking. If they are gone and the branch will be rebased onto the merge, the finding needs no action on this branch; carry forward only its rule (C1b V9, 2026-12-07, against #4419).
+- For a simplification argued by "every PE takes the same branch", list the writers of each input and where each PE reads it; a process-static value rewritten by a message during the step breaks agreement for one step (C1b V5/V8).
