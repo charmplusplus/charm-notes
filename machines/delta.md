@@ -332,6 +332,15 @@ before a long remote step, and keep BatchMode=yes so a dropped master fails
 fast instead of prompting.
 Run a login-node build that takes more than a minute under `nohup` (`nohup env BUILD_ONLY=1 bash job.sbatch > build.log 2>&1 &`) and check its log with short ssh calls: on 2026-12-04 the master dropped during a foreground `BUILD_ONLY` build (`mux_client_request_session: read from master failed: Broken pipe`), which took the build with it, and the client then tried a fresh login that was refused (`Permission denied (gssapi-with-mic,password)`), possibly counted as a failed login.
 
+**A wait loop must check the master before every poll (2026-12-07).** BatchMode stops the prompt, not the
+connection: with the master gone, each `ssh -o BatchMode=yes delta squeue ...` opens a fresh connection that
+Delta refuses (`Permission denied (gssapi-with-mic,password)`), and NCSA may count each one as a failed login.
+On 2026-12-07 the master dropped between 20:33 and 20:43 PST while an agent polled a job every 5 minutes from
+the laptop; its loop made 12 refused connections before Kale reopened the master. Every poll in a loop goes
+`ssh -O check delta >/dev/null 2>&1 || { echo master gone; exit 1; }` first, and the loop stops at the first
+failure and reports; it never retries a connection. Put the same line before each step of a script that
+makes several ssh or scp calls.
+
 **cpu-interactive allows ONE submitted job per user (QOSMaxSubmitJobPerUserLimit,
 2026-10-21).** A second `sbatch` is refused outright, so sessions sharing the
 account collide: the appSpector session's 1-node job (23109890) blocked a 2-node
