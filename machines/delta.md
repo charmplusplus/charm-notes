@@ -347,8 +347,8 @@ ssh failed with `mux_client_request_session: read from master failed: Broken pip
 connection, and one more login was refused. OpenSSH tries the master first and uses ProxyCommand only for a
 direct connection, so `ssh -o BatchMode=yes -o ProxyCommand=false delta ...` (and `scp -o ProxyCommand=false`)
 runs normally over a live master and, with the master gone, fails at once on the laptop (`Connection closed by
-UNKNOWN port 65535`, 0.01 s) without contacting Delta. Checked with the master down on 2026-12-08; check the
-live-master side the next time it is open. Use it for every automated ssh/scp to Delta, in addition to the check.
+UNKNOWN port 65535`, 0.01 s) without contacting Delta. Checked both sides on 2026-12-08: with the master down it fails locally,
+and over a live master `ssh -o BatchMode=yes -o ProxyCommand=false delta hostname` returns the login node. Use it for every automated ssh/scp to Delta, in addition to the check.
 
 **cpu-interactive allows ONE submitted job per user (QOSMaxSubmitJobPerUserLimit,
 2026-10-21).** A second `sbatch` is refused outright, so sessions sharing the
