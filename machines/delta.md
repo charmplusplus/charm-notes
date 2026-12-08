@@ -341,6 +341,15 @@ the laptop; its loop made 12 refused connections before Kale reopened the master
 failure and reports; it never retries a connection. Put the same line before each step of a script that
 makes several ssh or scp calls.
 
+**`-o ProxyCommand=false` closes the gap between the check and the connection (2026-12-08).** Even with the
+check, the master can die in between: at 23:43 PST on 2026-12-07 a poll's `ssh -O check delta` passed, the next
+ssh failed with `mux_client_request_session: read from master failed: Broken pipe`, fell back to a direct
+connection, and one more login was refused. OpenSSH tries the master first and uses ProxyCommand only for a
+direct connection, so `ssh -o BatchMode=yes -o ProxyCommand=false delta ...` (and `scp -o ProxyCommand=false`)
+runs normally over a live master and, with the master gone, fails at once on the laptop (`Connection closed by
+UNKNOWN port 65535`, 0.01 s) without contacting Delta. Checked with the master down on 2026-12-08; check the
+live-master side the next time it is open. Use it for every automated ssh/scp to Delta, in addition to the check.
+
 **cpu-interactive allows ONE submitted job per user (QOSMaxSubmitJobPerUserLimit,
 2026-10-21).** A second `sbatch` is refused outright, so sessions sharing the
 account collide: the appSpector session's 1-node job (23109890) blocked a 2-node
