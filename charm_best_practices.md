@@ -3975,3 +3975,7 @@ Rule: in a main constructor, assign every proxy (and readonly) that an element c
 ## Windows CI: test identifiers that collide with windows.h (2026-12-08)
 
 `reconverse-win-x86_64` builds tests with MSVC and `windows.h` in scope, so short all-caps names used as enum constants or variables in a test can collide with Windows typedefs and macros: an `enum Phase { CHARE, GROUP, ARRAY, ... }` in tests/charm++/expedited_self (charm#4423) failed with `C2365: 'GROUP': redefinition; previous definition was 'typedef'`, while every Linux and macOS job passed. Prefix such names (`PH_GROUP`), and avoid bare `GROUP`, `ERROR`, `DELETE`, `IN`, `OUT`, `MIN`, `MAX`, `NEAR`, `FAR`, `CONST`, `VOID`, `BOOL`, `STATUS` in code that CI builds on Windows.
+
+## 2026-12-09: CkPrintf output before a CkAbort is lost on Linux and Windows CI, not on macOS
+
+reconverse's `CkPrintf` is a plain `vprintf`, and under CI stdout is a pipe, so it is fully buffered. `CmiAbort` ends in `abort()`: glibc's and Windows' `abort()` do not flush stdio, macOS's does. A test that prints a warning and later aborts from a watchdog, then greps the output for the warning, passes on the Mac and fails on every Linux/Windows job with no program stdout at all (not even the "Reconverse> Starting" banner) — charm#4437, `region_errors deferred_never_acked`. Call `fflush(stdout)` after a diagnostic line that a later abort must not swallow, and before a test's own `CkAbort`. Sign in a CI log: the failing run shows only stderr (abort reason, stack trace) and none of the program's stdout.
