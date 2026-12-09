@@ -49,6 +49,23 @@ When a note here and the manual or an internals chapter disagree, say so:
 the newer, dated one is usually right, and the disagreement is itself worth
 reporting to the maintainers.
 
+## Writing code for charm or reconverse: comments
+
+The same convention holds in both repositories (charm's `AGENTS.md`,
+"Conventions"; reconverse's `AGENTS.md` from reconverse#372). Apply it even
+when the session starts outside the repository and never loads that file:
+
+- A comment says what the code does, or what a field holds, in one or two
+  short, plain sentences. A precondition, the meaning of a return value or
+  an order a caller must keep is stated as a fact.
+- It does not say why. The reasons (the mechanism, the platform behaviour
+  behind a choice, the cases a check guards against) go in the subsystem's
+  chapter in `doc/internals/`, updated in the same pull request; start a
+  partial chapter if there is none. A comment can point to the section.
+- History (what the code replaced, review findings, measurements) goes in
+  the commit message and the pull request description.
+- Briefs to agents that write code carry this rule.
+
 ## Searching charm_best_practices.md
 
 It is ~3,300 lines of dated sections, so do not read it whole. List the
