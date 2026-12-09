@@ -186,7 +186,7 @@ reconverse is `lcrun -n <procs> env DYLD_LIBRARY_PATH=<build>/lib ./app
 
 ## Run idioms
 
-- **No builds or test runs on this Mac for now (Kale, 2026-12).** It is overloaded (the load average has reached about 190 from Xcode clang and system services). Build and run on Anvil or Delta, as described in `agents/COMMON.md` ("Running anything") and `machines/{anvil,delta}.md`. The idioms below apply once Kale lifts the rule.
+- **Builds and test runs on this Mac are allowed again (Kale, 2026-12-09; the 2026-12 hold is lifted).** Check the load first: `uptime`, and wait if the 1-minute load is above 20 (the 2026-12 overload reached about 190 from Xcode clang and system services). Multi-process runs also take the shared lcrun lock (below).
 
 - Classic Converse SMP (`netlrts`): `./charmrun ++local ./app +p<total PEs>
   ++ppn <PEs/process>`. `+pN` WITHOUT `++ppn` = N processes x 1 worker
