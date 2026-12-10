@@ -116,3 +116,5 @@
 - A test that counts replies and waits for them before starting the next phase hangs instead of failing when one message is lost: add a per-phase CcdCallFnAfter watchdog that aborts naming the phase.
 
 - 2026-12-08 (M2a): for a protocol hold "until X", test every other way the hold ends (holder dies, peer array destroyed). TreeLB's comm-tree aggregator branch needs 6+ PEs (branching 4). A per-step bit that is ORed and cleared needs a run where it changes between steps. Look for public hooks (noteMigrationHold) that let a CPU test reach GPU-only paths.
+
+- 2026-12-09 (readonly ZC): when a change turns on a code-generator branch that was compiled out, list the element types it must now compile and run for (vector<bool>, non-trivially-copyable T, proxies with vtables); code under a runtime `if` is compiled for every instantiation.
