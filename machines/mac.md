@@ -217,6 +217,7 @@ reconverse is `lcrun -n <procs> env DYLD_LIBRARY_PATH=<build>/lib ./app
   produced spurious failures in IPC shared-memory setup and the LCI PMI
   bootstrap (load average 16-100); each reran clean alone. Give at most one
   agent an lcrun-running step at a time, or make the others wait.
+- Builds need the same care as lcrun runs (2026-12-10): three agents each running an incremental `make -j6` of a charm build at once put 31 clang processes on the 8 cores and the 1-minute load at 147. When several agents may build at the same time, give each `-j3` and one build directory at a time, or start build agents one after another.
 - The rule covers OTHER Claude sessions too: they share this laptop and do not
   see each other's runs. On 2026-11-13 a graphTyles session started three lcrun
   runs while an objid session's lcrun AMPI jobs were running. Before any lcrun,
