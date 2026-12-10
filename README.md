@@ -68,7 +68,9 @@ them, per the contribution policy below.
 3. The skill is then available in every new chat.
 
 An uploaded skill is a snapshot: re-run the script and re-upload (replacing
-the old one) after the notes change. In claude.ai the notes are read-only,
+the old one) after the notes change. The package leaves out `skills/` (the
+Claude Code `/pr-angles` skill), because claude.ai accepts only one
+`SKILL.md` per upload. In claude.ai the notes are read-only,
 so Claude drafts new lessons for you to commit rather than editing them.
 
 ## Contribution policy
