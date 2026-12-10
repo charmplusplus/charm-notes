@@ -3979,3 +3979,23 @@ Rule: in a main constructor, assign every proxy (and readonly) that an element c
 ## 2026-12-09: CkPrintf output before a CkAbort is lost on Linux and Windows CI, not on macOS
 
 reconverse's `CkPrintf` is a plain `vprintf`, and under CI stdout is a pipe, so it is fully buffered. `CmiAbort` ends in `abort()`: glibc's and Windows' `abort()` do not flush stdio, macOS's does. A test that prints a warning and later aborts from a watchdog, then greps the output for the warning, passes on the Mac and fails on every Linux/Windows job with no program stdout at all (not even the "Reconverse> Starting" banner) — charm#4437, `region_errors deferred_never_acked`. Call `fflush(stdout)` after a diagnostic line that a later abort must not swallow, and before a test's own `CkAbort`. Sign in a CI log: the failing run shows only stderr (abort reason, stack trace) and none of the program's stdout.
+
+## To delay handling a message, keep it yourself; do not re-send it to your own PE (2026-12-10, Kale, charm #4446)
+
+A handler that is not ready for a message yet (waiting for another message
+that should come first) must not re-send the message to its own PE and
+return, expecting the other message to be handled before the copy comes back.
+Nothing orders a PE's queue that way: the scheduler may keep delivering the
+re-sent message ahead of the one being waited for, any number of times, and
+the loop then spins, or depends on timing that changes with the layer, the
+queueing strategy (`+randomized_msgq`) and the load.
+
+Keep the message instead: store the pointer (or a list of them) in PE- or
+node-level state, return, and handle the kept messages at the point where the
+missing input arrives, in the handler of that message. This is deterministic
+and handles each message once.
+
+Seen in the first version of #4446's test-only `+roZcSizesLast` switch: the
+readonly sizes message was re-sent with `CmiSyncSendAndFree(CmiMyPe(), ...)`
+until the descriptors had arrived. The fix keeps it in a static pointer and
+runs its handler right after the readonly descriptors are unpacked.
