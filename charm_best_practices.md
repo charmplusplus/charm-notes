@@ -3999,3 +3999,20 @@ Seen in the first version of #4446's test-only `+roZcSizesLast` switch: the
 readonly sizes message was re-sent with `CmiSyncSendAndFree(CmiMyPe(), ...)`
 until the descriptors had arrived. The fix keeps it in a static pointer and
 runs its handler right after the readonly descriptors are unpacked.
+
+## Solve a local problem locally: a reduction or barrier is too strong a fix (2026-12-10, Kale)
+
+When a correctness condition involves a few objects (an origin and the owner it
+puts to, neighbours in a halo exchange), fix it where one of those objects can
+see it, not with a global mechanism: an extra reduction, a barrier, quiescence
+detection, or a step-wide drain. A global fix costs every object at every step
+and waits for the slowest, to protect a case that involves two.
+
+Example (charm #4448, Q54): an owner can reach an AtSync load-balancing step
+with a neighbour's counted put still in flight and nothing landed, so it cannot
+see the put. The first proposal was a drain at the step (one more reduction).
+The local fix: the origin, which does know about its own put, defers its own
+arrival at the step until that put has completed; the balancer's decision
+already waits for every arrival. First ask which party can see the condition
+(often the sender, not the receiver) and whether a per-object path (a held
+arrival, a migration hold, a per-record count) already exists.
