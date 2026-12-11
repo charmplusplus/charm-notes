@@ -99,3 +99,5 @@
 - 2026-12-11 (C2a-1): `git grep -p -nE "C[k]?pvInitialize\(" <sha> -- src` names the function around every Cpv initialization in one command, which separates startup inits from run-time inits (constructors). It matters on a second pass: reconverse's `CpvInitialize` keeps the cell on passes after 0.
 - 2026-12-11 (C2a-1): for "the topology/affinity calls do the same on both passes", work each flag combination through `CmiInitCPUAffinity`'s survivor branch and `LrtsInitCpuTopo`'s early returns: default, `+setcpuaffinity`, `+pemap`, `+skip_cpu_topology`, `+ipc`, `+replay`, `+restartaftercrash`.
 - 2026-12-11 (C2a-1): reconverse `CmiCopyArgs` copies the pointer array only (shallow), so an argv lifetime question is about that array; grep `=\s*argv\s*;` for stored copies.
+
+- 2026-12-11 (PR B v2): when a new migration/destroy hook walks a shared table, check that it filters by message kind as its sibling hooks do (here p2pMessage), then check who owns each kind's envelope (broadcast envelopes are held by CkArrayBroadcaster and shared by local elements; performDelivery delivers inline on the original by default).

@@ -87,3 +87,5 @@ Angle added 2026-12-05 at Kale's request: keep the runtime from growing a branch
 - 2026-12-11 (C2a-1): before accepting `#if FEATURE` blocks in the layer above, read the lower layer's no-option stubs (reconverse rescale.cpp `#else`). If every call has a stub, the blocks can go.
 - 2026-12-11 (C2a-1): compare the upper layer's refusal list ("can this run X?") with the lower layer's. A shorter list above means the query says yes where the lower layer aborts.
 - 2026-12-11 (C2a-1): for a hold that covers several message types, find where each type is allocated (`git grep "_allocEnv(ExitMsg"`) and check it against the state that gates the hold; a type allocated only after the gate closes is a dead clause.
+
+- 2026-12-11 (PR B v2): when a change has two mechanisms for one window, assume one and ask what inputs still reach the other; check any "kept unstarted" state against the manual's user-visible rule (a dropped matched post contradicted "re-post only unmatched posts"). When a simplification removes a guard, list each state the guard covered and what now handles it (the verifier found S1 needed S2 to ship with it).
