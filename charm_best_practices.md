@@ -4016,3 +4016,15 @@ arrival at the step until that put has completed; the balancer's decision
 already waits for every arrival. First ask which party can see the condition
 (often the sender, not the receiver) and whether a per-object path (a held
 arrival, a migration hold, a per-record count) already exists.
+
+## A test result is for a build, not a branch: rebuild every build directory you report on (2026-12-10, charm #4448)
+
+Two fix rounds on #4448 reported the persistent tests "pass in the release and
+error-checking builds". The error-checking build directory had not been rebuilt
+since an earlier head: the next `make` there recompiled 197 files, and the
+pushed head then failed `region_errors action_pending` in that build every time
+(a check compiled only under `CMK_ERROR_CHECKING` fired on the owner's own
+target). Before stating a result for a build, run `make` in that build
+directory and confirm it rebuilt (or was already current) at the head being
+reported, and name the head in the report. A worktree with several build
+directories (release, `-ec`/`-errchk`, `-syncft`) needs each one rebuilt.
