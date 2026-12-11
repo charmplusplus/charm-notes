@@ -3920,7 +3920,13 @@ on its own, and it outlives the ssh session or the agent that started it.
   -h -u $USER -o %i'` and look for the id), tolerating dropped connections. Do not
   loop on the exit code of `squeue -j <id>`: once Slurm purges the finished job it
   exits nonzero, and a loop that reads that as "ssh failed, retry" polls forever
-  (a quinoa-charm loop ran for 2 days that way, 2026-12-02).
+  (a quinoa-charm loop ran for 2 days that way, 2026-12-02). A loop that waits for
+  a job to start, `until ssh <host> 'squeue -h -j <id> -o %T | grep -q -v PENDING'`,
+  has the same flaw: if the job ends or is purged before the loop sees it running,
+  squeue prints nothing, grep fails, and the loop never ends (one ran 14 days,
+  found 2026-12-10). Test for the id's absence from the `-u $USER` listing, or
+  give the loop an upper bound. Before a session hands back, also list the
+  laptop's own loops (`pgrep -fl 'ssh .*<host>'`).
 - If output has to be followed on the remote side, bound the follower:
   `timeout 2h tail -F ...`, or stop it in the same command that sees the job end.
 - When a job finishes, and before a session hands back, list what is still
