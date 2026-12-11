@@ -4028,3 +4028,22 @@ target). Before stating a result for a build, run `make` in that build
 directory and confirm it rebuilt (or was already current) at the head being
 reported, and name the head in the report. A worktree with several build
 directories (release, `-ec`/`-errchk`, `-syncft`) needs each one rebuilt.
+
+## A [reductiontarget] taking CkReductionMsg* must not delete it; and check a "runtime defect" for a test-program double free first (2026-12-10)
+
+The wrapper charmxi generates for `entry [reductiontarget] void f(CkReductionMsg* m)`
+deletes `m` after `f` returns (src/xlat-i/xi-Entry.C:2189). A plain entry
+method owns its message; a reduction target does not. A `delete m` in `f` is a
+double free. On reconverse/macOS it showed up far from the cause: a SIGSEGV in
+`remoteDeregHandler` (the freed message is zeroed, and handler index 0 is the
+Direct API deregistration handler), "Too many contributions at root", "Cannot
+insert array element twice!", wrong reduction counts, hangs and an apparent
+duplicate broadcast, all depending on where the freed block was reused. Four
+"recharm defects" reported while testing charm #4454 were all this (plus one
+array left with `usesAtSync` that never called `AtSync` again, which hangs every
+later load-balancing step on that PE). Before reporting a runtime defect found
+with a hand-written test, grep the test for `delete` in reduction targets and
+for arrays with `usesAtSync` that stop calling `AtSync`; a diagnostic that keeps
+freed messages out of reuse and aborts on the second free (with both stacks)
+found it on the first run, where a plain refcount check in `CmiFree` catches it
+only by chance.
