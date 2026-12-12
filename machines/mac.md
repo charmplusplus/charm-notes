@@ -233,6 +233,14 @@ reconverse is `lcrun -n <procs> env DYLD_LIBRARY_PATH=<build>/lib ./app
   none is going (2026-12-06). Match the lcrun program itself:
   `pgrep -fl '(^|/)lcrun( |$)'`. Checked on this Mac: it lists a running
   `.../lcrun ...` and not `sh -c '... lcrun.lock'`.
+- That pattern also matches a cmake or ctest command line that ends in an lcrun
+  path (for example a configure with `-DRECONVERSE_TEST_LAUNCHER=.../lcrun`), so
+  during a build it can report a run that is not one (2026-12-12). The lock
+  directory, not pgrep, is what serializes runs: every lcrun command or loop,
+  including a comparison loop over an old binary, takes
+  `mkdir /tmp/claude-lcrun.lock` in the same command line. On 2026-12-12 an
+  agent's loop over an unfixed binary ran without it and overlapped another
+  session's 2-process test.
 - A plain `make test` can start lcrun: on a reconverse build, a test Makefile
   that sets `RUN_PROCS = TESTRUN_PROCS=...` launches several processes even in
   the one-process tier (2026-12-06: lbsweep, ckpt_restart and
