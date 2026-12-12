@@ -278,6 +278,7 @@ reconverse is `lcrun -n <procs> env DYLD_LIBRARY_PATH=<build>/lib ./app
   load average at 380). Run the test in the background, `sleep N`, then
   `pkill -9 -f <binary>`; and always `ps | grep <binary>` after a batch of
   timed runs. A watcher subshell `( sleep N; kill -9 $pid ) &` started by a script whose output the caller captures with `$(...)` or a pipe keeps that pipe open until the sleep ends, so every run appears to take N seconds; redirect the watcher with `>/dev/null 2>&1` (found 2026-11-26).
+  The watcher must never fire with a bad or stale PID (2026-12-12): a command that failed before its `&` (zsh `nomatch` on `rm -f *.out`) left `$!` at 0, and the watcher later ran `kill -9 0`, which signals the whole process group; watchers whose run had already ended fired on recycled PIDs. Guard and cancel it: `run & pid=$!; [ "${pid:-0}" -gt 1 ] || exit 1; ( sleep N; kill -0 $pid 2>/dev/null && kill -9 $pid ) >/dev/null 2>&1 & w=$!; wait $pid; kill $w 2>/dev/null`. Never `kill 0`, never `kill -9 $pid` without that check.
 - SIP strips DYLD_LIBRARY_PATH under lldb; set it inside lldb via
   `settings set target.env-vars ...`.
 - Apple clang defaults to C++98; charm darwin arch files must add
