@@ -249,6 +249,10 @@ reconverse is `lcrun -n <procs> env DYLD_LIBRARY_PATH=<build>/lib ./app
   Drive's crashpad_handler (its command line contains "migration").
   Anchor the pattern to the test binary, e.g. `pkill -9 -f "[.]/migration"`
   or `pkill -x migration`, and list the binaries explicitly.
+- Two agents may run the same test binary from different worktrees (2026-12-11: a watcher that killed hung
+  `./readonly_zc +pe 6` runs matched by command line and killed another agent's run in another worktree).
+  Kill your own runs by PID (`$!` of the run) or by the absolute path in your own worktree, never by the
+  binary name or a relative `./name`.
 - `pkill -f "python.*test_x"` does NOT match a Python run started from the
   framework interpreter: the process command line is
   `/Library/Frameworks/Python.framework/.../Python.app/Contents/MacOS/Python tests/...`
