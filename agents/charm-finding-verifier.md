@@ -103,3 +103,4 @@
 - 2026-12-11 (PR B r3): a flag guarding a use-after-free must be checked for "can it ever be true": ckGetChareType() is overridden only by Chare, IrrGroup (per-PE group table) and CkMigratable, so it never reports TypeNodeGroup for a nodegroup branch (ckdyn.C:1175).
 
 - 2026-12-11 (postfix): when two angles disagree on "re-enqueues the same message", read the assignment of the enqueued field (rdma_info->msg = new_env, a CkCopyMsg copy), not the enqueue line.
+- 2026-12-12 (#4465 O-F2 rejected): before accepting a claim about what a generated wrapper does at run time for a parameter combination, check the wrapper compiles: list the identifiers the genCall arm emits against the declarations beginUnmarshall emits for that combination. When two angles disagree on "rejected at the send", read which if/else-if arm the abort sits in and the condition of the arm before it.
