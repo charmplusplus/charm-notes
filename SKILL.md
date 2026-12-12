@@ -42,6 +42,7 @@ clone if one is present.
 |---|---|
 | What an application calls, what an option or a `.ci` construct means, the build command for a target | the manual, <https://charm.readthedocs.io> (source `doc/charm++/manual.rst`, `doc/converse/`, `doc/ampi/`, `doc/libraries/`) |
 | How the runtime works inside: data structures, protocols between PEs and processes, invariants, where in `src/` each piece lives | `doc/internals/` — one chapter per subsystem, index in `doc/internals/README.md` (object ids and element location, routing a send to an array element, array broadcasts and migrating elements; more as they are written) |
+| Which feature pairs a runtime-core PR must declare, support or refuse (rules F1-F6, the matrix of pairs, PR template section) | `doc/internals/feature-combinations.md`; background, drafts and the evidence behind it in `reviews/feature-combinations/` here (start at `RATIONALE.md`) |
 | Why a design is the way it is, alternatives and measurements | the design documents under `doc/` that each internals chapter links (for example `doc/objid64-design.md`) |
 | Which tests exist and what they reach | `tests/`, `examples/`, `benchmarks/` (each has a `make test`), the CI subset in `.github/workflows/reconverse-ci.yaml`, and the weekly coverage of `src/` and reconverse at <https://charmplusplus.org/charm-coverage/> (tooling and traps in `coverage/README.md`) |
 
