@@ -99,3 +99,5 @@
 - 2026-12-11 (C2a-1) Rejected R2 "an early message meets a PE still polling in the topology gather": the gather ends with `CmiBarrier` and nothing later in `_initCharm` polls the scheduler, so no handler runs inside the gather. To decide whether a handler can run inside a startup step, find the last cross-process barrier of that step and look for any poll after it.
 
 - 2026-12-11 (PR B v2): rejected "one aborting ~Chare hook replaces the ckDestroy hooks" because direct deletes (CkDeleteChares, flushLocalRecs in in-memory rollback) reach ~Chare too; grep every direct `delete` of chares/elements, not only ckDestroy callers. For "reads freed object in loop", read the condition's short-circuit order and how a key enters both tables.
+
+- 2026-12-11 (PR B r3): a flag guarding a use-after-free must be checked for "can it ever be true": ckGetChareType() is overridden only by Chare, IrrGroup (per-PE group table) and CkMigratable, so it never reports TypeNodeGroup for a nodegroup branch (ckdyn.C:1175).

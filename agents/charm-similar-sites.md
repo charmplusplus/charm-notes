@@ -101,3 +101,5 @@
 - 2026-12-11 (C2a-1): reconverse `CmiCopyArgs` copies the pointer array only (shallow), so an argv lifetime question is about that array; grep `=\s*argv\s*;` for stored copies.
 
 - 2026-12-11 (PR B v2): when a new migration/destroy hook walks a shared table, check that it filters by message kind as its sibling hooks do (here p2pMessage), then check who owns each kind's envelope (broadcast envelopes are held by CkArrayBroadcaster and shared by local elements; performDelivery delivers inline on the original by default).
+
+- 2026-12-11 (PR B r3): for a table rewrite, for each call that takes a table entry check copy vs reference and whether the callee writes back into the entry; a copy loses the write, a reference can be erased under the callee by inline delivery (found a 2021 broadcast-secondary pointer bug). Read a generated .def.h in the build directory to check charmxi branch rules (closure deref per branch).
