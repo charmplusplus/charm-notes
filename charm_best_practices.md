@@ -4053,3 +4053,12 @@ for arrays with `usesAtSync` that stop calling `AtSync`; a diagnostic that keeps
 freed messages out of reuse and aborts on the second free (with both stacks)
 found it on the first run, where a plain refcount check in `CmiFree` catches it
 only by chance.
+
+## A test that restarts from a checkpoint needs `mainchare [migratable] Main` (2026-12-11, charm #4467)
+
+A plain `mainchare Main` registers no migration constructor, so a disk checkpoint writes no state for it and `+restart` creates no Main object. The restart still delivers the checkpoint callback (and any later message) to Main. The delivery looks Main up in `MainInfo::obj` (`_localPlainChareObj`, ck.C:1280), which nothing sets on a restart and which has no initializer (register.h:256).
+
+- On macOS the field happened to be null. The callback read no member, so the test passed with `this == nullptr`.
+- On reconverse-linux-arm8 CI the field held a stale value, and `CkCallstackPush` → `_ckStartTiming` → `CkActiveLocRec` segfaulted 0.2 s into the restart.
+
+Declare `mainchare [migratable] Main` in any program that restarts and talks to Main afterwards (`region_ckpt` does). A passing run on one platform proves nothing here: reproduce by poisoning `MainInfo::obj` with a non-null bad value.
