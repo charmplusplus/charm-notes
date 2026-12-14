@@ -130,3 +130,8 @@
 - 2026-12-13 (#4489): a single-process run builds a flat spanning tree whatever the bfactor (`spanningTree.C` withinPhyNodeTree makes every PE of a node a direct child). Before crediting a run with intermediate tree nodes, count the processes: 2x2 gives depth 3, 3x2 depth 4. CI never runs 3+ processes.
 - 2026-12-13 (#4489): coverage lookup: `gh api -H "Accept: application/vnd.github.raw" repos/charmplusplus/charm-coverage/contents/runs/<date>-<sha>/ci.lcov.gz`, then the DA: lines for the file. Check first how the coverage commit differs from the PR base.
 - 2026-12-13 (#4489): with an ASan-built charm, charmxi itself reports leaks and fails charmc. Export ASAN_OPTIONS=detect_leaks=0 for every charmc/make call in a job (job 22712638 failed after 6 s on this).
+- 2026-12-13 (mcast-proxy-copy): section_migrate's root path is a pure function of (round, hop, index, P); computing it offline shows which lines deterministically produce A->B->A, without a run.
+- 2026-12-13 (mcast-proxy-copy): user-visible observables for CkMulticast internals:
+  - a copy's ckGetSectionInfo().get_pe() changes only when sendToSection found cur NULL;
+  - a delivered message with _cookie.get_pe() == -1 came through SimpleSend.
+- 2026-12-13 (mcast-proxy-copy): PEs of one process share memory, so an atomic flag plus spinning entries on two PEs holds a queued runtime message (e.g. retrieveCookie) with no timer. Make the destination PE spin first. A bare self-send can lose the race, because reconverse polls the thread queue before CsdSchedQueue.

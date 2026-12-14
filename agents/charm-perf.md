@@ -105,3 +105,8 @@ Every PE sending a message to PE 0, or PE 0 sending P (or E) point-to-point mess
 - 2026-12-11 (C2a-1): reconverse's line "quiet after N flush rounds (x ms)" starts its clock after round 0, so it times one barrier plus one allreduce: a ready probe for an N-sweep with no code change.
 - 2026-12-13 (#4487 fix): for a change that only moves existing calls within one function, confirm the moved calls are constant per array per PE, that the one looping call keeps its bound, and that the move crosses no loop or send; 6 tool calls.
 - 2026-12-13 (#4489): for a fix that adds counted messages, check two things. First, each new counted send to a child precedes that child's freeup. Second, the increments sit on per-rebuild handlers, not per-multicast ones. That settles "held longer" and "hot path" without a run.
+- 2026-12-13 (mcast-proxy-copy): for a forwarding-pointer design, ask three things:
+  - is each record reused;
+  - does any path shorten the chain;
+  - what does a hop wait for ([expedited] skips the queue but not the running entry method).
+- 2026-12-13 (mcast-proxy-copy): hop latency is about network latency plus half the application's grain, times the chain length. sizeof(CkSectionInfo) = 24 bytes.

@@ -136,3 +136,9 @@
 - 2026-12-13 (#4489): for a "free when count complete" protocol, list the triggers that make an entry send to its children, and mark which are counted arrivals. Uncounted ones (recvCookie -> childrenReady, the root's recvRedMsg) are the only places a send can follow the free.
 - 2026-12-13 (#4489): probe copy without touching a shared build: compile the one file with `charmc -c -I<src>/ck-core` and put the object on the test's link line ahead of the libraries (libmoduleCkMulticast.a is a dummy; ckmulticast.C is in libck.a). About 20 s per file.
 - 2026-12-13 (#4489): denominator probes (frees, retired-while-building) show which option lines reach a path. 975 four-PE ASan runs at xargs -P 4 took 2.5 min, so seed sweeps over every option line are cheap.
+- 2026-12-13 (mcast-proxy-copy): for a forwarding-pointer design, three facts settle "no cycle, no dead end" without enumerating orders:
+  - every writer of the null state also writes the forward in the same handler;
+  - the forward is written at most once;
+  - its target was created by the call that sent the message.
+- 2026-12-13 (mcast-proxy-copy): for "the count is final when freeup reads it", write one causal chain per replacement kind, from the statement that stops injections to the send of freeup.
+- 2026-12-13 (mcast-proxy-copy): when a field's assignment moves from the requester to the reply handler, list its readers and the state that gates them.
