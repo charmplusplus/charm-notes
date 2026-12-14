@@ -137,3 +137,7 @@
 - 2026-12-13 (mcast-proxy-copy): PEs of one process share memory, so an atomic flag plus spinning entries on two PEs holds a queued runtime message (e.g. retrieveCookie) with no timer. Make the destination PE spin first. A bare self-send can lose the race, because reconverse polls the thread queue before CsdSchedQueue.
 - 2026-12-14 (mcast-home-root): For "set X, then use it" calls turned into messages, a test needs an identity check (refnum or a parity entry on the callback); a data check passes either way.
 - 2026-12-14 (mcast-home-root): When a change removes the protocol that reached a guard still in the code, find which remaining public call reaches it and git grep for live callers.
+- 2026-12-14 (C2, post-one-transfer-path): to find which tests reach the inline-post branch, grep post entry methods whose pointer parameter is a reference (char*& data) and that do not call CkMatchBuffer. In zc_post_rules every migration, park and destroy mode is a late post.
+- 2026-12-14 (C2, post-one-transfer-path): before asking for a 2-process abort line, check whether the abort sits before the mode-dependent code; zc_post_rules' expect_abort forces TESTRUN_PROCS=1.
+- 2026-12-14 (C2, post-one-transfer-path): zerocopy_with_qd test 7 is the only CI shape with inline posts, several operations, mixed sizes and cross-process RDMA.
+- 2026-12-14 (C2, post-one-transfer-path): when a test is deleted, check TEST_DIRS first (zc_post_modify_size never ran in CI). Then list its shapes and find another CI test for each.

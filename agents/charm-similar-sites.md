@@ -116,3 +116,12 @@
 - 2026-12-14 (mcast-home-root): When a call gets two branches (local and forwarded), compare who owns each pointer argument in each branch; grep tests for comments stating the old ownership rule.
 - 2026-12-14 (mcast-home-root): For "a C-function callback is valid only on its PE", read CkCallback::send and pup per type: callCFn and resumeThread forward to onPE; call1Fn runs wherever it is sent.
 - 2026-12-14 (mcast-home-root): Check every proxy-cookie path for the empty and NULL inputs the base loop tolerated.
+- 2026-12-14 (C2, post-one-transfer-path): R1 audit (one transfer path): grep the low-level helpers (performEmApiNcpyTransfer(, performRgets?(, enqueuePostCompletion() in ckrdma.C. Every caller outside CkPerformRget is either the send path or a second copy of the post loop.
+- 2026-12-14 (C2, post-one-transfer-path): R2 audit (size rule): list every source of a posted size and check each for narrowing and for its own size check:
+  - the CkPostBuffer templates (count x sizeof, narrowed to int);
+  - the generated buffSizes, computed after the post entry method, which takes size by reference and can change it;
+  - CkPostedBuffer::bufferSize;
+  - the device and CkDyn equivalents.
+  The device path (CkRdmaDeviceIssueRgets) is the sibling a host-only size change misses (finding SS-F1, confirmed).
+- 2026-12-14 (C2, post-one-transfer-path): for a library that posts on one object and sends from another (CkIO), compute both sizes for each case of the receiver's loop (first, middle, last, extra-bytes chare). Check the loop bounds for over-iteration.
+- 2026-12-14 (C2, post-one-transfer-path): stale-comment check: git grep the removed test names and macros, and read the variables and comments that served the removed variant.

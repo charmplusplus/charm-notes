@@ -103,3 +103,14 @@ Angle added 2026-12-05 at Kale's request: keep the runtime from growing a branch
 - 2026-12-14 (mcast-home-root): To test whether a "replaced before built" flag is needed: list every writer of the obsolete flag and every sender of freeup, and check each acts only on an entry past childrenReady.
 - 2026-12-14 (mcast-home-root): A public API kept "because it is public": grep for callers (here all inside #if 0) and the manual; offer to make it schedule the automatic path.
 - 2026-12-14 (mcast-home-root): When an error-checking tag sits beside a sentinel value, check whether the sentinel already separates the kinds in every build — and (verifier) grep every function that rewrites the other fields while keeping the sentinel (CkGetSectionInfo keeps redNo), which is why SIMP-F3 was rejected.
+- 2026-12-14 (C2, post-one-transfer-path): for fields written back into a message after a transfer, list the readers by consumer:
+  - the generated regular branch (extractPostedPtrs);
+  - CkPackMessage's zero-copy type condition (ck.C);
+  - every deregister* caller.
+  Then date the writes with git log -S. Here they came from the post-broadcast era (#3387), whose readers #4483 removed.
+- 2026-12-14 (C2, post-one-transfer-path): to show a feature is compiled out on recharm, check three places:
+  - the cmake override (detect-features.cmake:38 and its REMOVE_ITEM);
+  - a grep of the built include/;
+  - the reconverse function that would produce the mode (findTransferMode under #if CMK_USE_CMA).
+- 2026-12-14 (C2, post-one-transfer-path): when a change routes several callers into one function, look for a per-caller preamble (postTransferStarts) and find which callers skip it. The skippers (the node-level calls) were the irregular mechanism, and that led to question (d).
+- 2026-12-14 (C2, post-one-transfer-path): read commperf/.claude/open-questions.md and its Revisit section before raising (d): the node-level post calls were already N3 and #4414.

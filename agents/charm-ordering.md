@@ -145,3 +145,11 @@
 - 2026-12-14 (mcast-home-root): For a change that replaces a local call by a message, write down the message's scheduling class next to that of the chain it must precede. An ordinary set-state message followed by an expedited chain that returns to the same PE is inverted by a CsdSchedQueue backlog, without any transport reordering.
 - 2026-12-14 (mcast-home-root): Local deliveries on the receiver (ordinary ckSend) queue behind the ordinary message, so the inversion needs a (sub-)section with no member on that PE; with several sub-sections a mis-delivered result becomes a split between two reducers, i.e. a hang.
 - 2026-12-14 (mcast-home-root): When a doubt is filed as "user must not do X mid-protocol", check whether the runtime can produce X from a legal user order.
+- 2026-12-14 (C2, post-one-transfer-path): for "a loop now completes the message inside itself": find the statement that issues the last counted operation, and check that it is the last statement touching shared state. Then check only that the caller caches the loop bound.
+- 2026-12-14 (C2, post-one-transfer-path): on reconverse the thread that runs a get's ack depends on the path:
+  - true RDMA: the polling thread, inline, under that device's progress lock (CommBackendLCI::issueRget takes the device from the remote registration's device_idx);
+  - unregistered source: an EM_ACK message to the destination PE;
+  - copy-based: putDataHandler, a message.
+  With +lci_ndevices > 1, re-derive the serialization.
+- 2026-12-14 (C2, post-one-transfer-path): when a message-type change moves from "before the gets" to "at the last ack", grep CMI_ZC_MSGTYPE and _isZcRecvMsg, and sort the readers into before or after the entry call.
+- 2026-12-14 (C2, post-one-transfer-path): for a function with a destPe argument that reads Ckpv state (ppe()), check whether a completion on another PE's thread can call it.
