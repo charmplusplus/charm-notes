@@ -103,3 +103,4 @@ Every PE sending a message to PE 0, or PE 0 sending P (or E) point-to-point mess
 - 2026-12-11 (C2a-1): `+rescalable` forces one PE per process, so cost a rescalable path with N = P processes (1e5 PEs = 1e5 LCI ranks, 100 per node).
 - 2026-12-11 (C2a-1): in a "loop until two rounds agree" protocol, check the initial value of the "previous" vector: {-1,-1} makes 2 rounds the minimum and doubles the collective cost of every call.
 - 2026-12-11 (C2a-1): reconverse's line "quiet after N flush rounds (x ms)" starts its clock after round 0, so it times one barrier plus one allreduce: a ready probe for an N-sweep with no code change.
+- 2026-12-13 (#4487 fix): for a change that only moves existing calls within one function, confirm the moved calls are constant per array per PE, that the one looping call keeps its bound, and that the move crosses no loop or send; 6 tool calls.
