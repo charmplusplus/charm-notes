@@ -110,3 +110,6 @@ Every PE sending a message to PE 0, or PE 0 sending P (or E) point-to-point mess
   - does any path shorten the chain;
   - what does a hop wait for ([expedited] skips the queue but not the running entry method).
 - 2026-12-13 (mcast-proxy-copy): hop latency is about network latency plus half the application's grain, times the chain length. sizeof(CkSectionInfo) = 24 bytes.
+- 2026-12-14 (mcast-home-root): For a "root stays at home, others forward" design, cost three terms per forwarded operation: latency + size/bandwidth (unpipelined: the split starts only at home), about half the running grain at home for an [expedited] forward, and the return hop of the reduction result. Compare against the per-LB cost of the removed protocol.
+- 2026-12-14 (mcast-home-root): An empty error-checking helper under `if (x == CkMyPe())` still costs a call in production: CmiMyPe() is opaque at the reconverse pin.
+- 2026-12-14 (mcast-home-root): The concentration question for a fixed-home design reduces to where ckNew/ckSectionDelegate runs for each section that resetSection was called on (OpenAtom Hartree: readonlies created on PE 0).

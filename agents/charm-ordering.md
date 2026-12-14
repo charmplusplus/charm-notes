@@ -142,3 +142,6 @@
   - its target was created by the call that sent the message.
 - 2026-12-13 (mcast-proxy-copy): for "the count is final when freeup reads it", write one causal chain per replacement kind, from the statement that stops injections to the send of freeup.
 - 2026-12-13 (mcast-proxy-copy): when a field's assignment moves from the requester to the reply handler, list its readers and the state that gates them.
+- 2026-12-14 (mcast-home-root): For a change that replaces a local call by a message, write down the message's scheduling class next to that of the chain it must precede. An ordinary set-state message followed by an expedited chain that returns to the same PE is inverted by a CsdSchedQueue backlog, without any transport reordering.
+- 2026-12-14 (mcast-home-root): Local deliveries on the receiver (ordinary ckSend) queue behind the ordinary message, so the inversion needs a (sub-)section with no member on that PE; with several sub-sections a mis-delivered result becomes a split between two reducers, i.e. a hang.
+- 2026-12-14 (mcast-home-root): When a doubt is filed as "user must not do X mid-protocol", check whether the runtime can produce X from a legal user order.

@@ -112,3 +112,7 @@
 - 2026-12-13 (mcast-proxy-copy): then list the public calls taking a bare `CkSectionInfo&` (rebuild, setSection(id), contribute, CkGetSectionInfo) and which kind of cookie each caller can hold, including the cookie handed to user reduction-client functions.
 - 2026-12-13 (mcast-proxy-copy): for cross-array sections, compare each proxy-facing function's loop over ckGetNumSubSections() with resetSection, which handles `_sid[0]` only.
 - 2026-12-13 (mcast-proxy-copy): grep doc/internals for the old struct name as well as the chapter the commit edited.
+- 2026-12-14 (mcast-home-root): When a change adds a message to a home/root PE beside existing ones, compare the .ci attributes ([expedited], [inline], notrace) with the messages it must stay ordered with.
+- 2026-12-14 (mcast-home-root): When a call gets two branches (local and forwarded), compare who owns each pointer argument in each branch; grep tests for comments stating the old ownership rule.
+- 2026-12-14 (mcast-home-root): For "a C-function callback is valid only on its PE", read CkCallback::send and pup per type: callCFn and resumeThread forward to onPE; call1Fn runs wherever it is sent.
+- 2026-12-14 (mcast-home-root): Check every proxy-cookie path for the empty and NULL inputs the base loop tolerated.

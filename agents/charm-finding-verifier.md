@@ -111,3 +111,5 @@
 - 2026-12-13 (mcast-proxy-copy): for a "forward instead of abort" proposal on a chain of records, count incoming and outgoing links per record and name the single message that creates each link. Then ask where the forwarded message can end. Here it can end on the sender's own PE, which broke an "always another PE" assumption elsewhere.
 - 2026-12-13 (mcast-proxy-copy): for "worked on base off the owner's PE", separate one process (shared address space, so a cross-PE pointer write lands) from several processes (wild write).
 - 2026-12-13 (mcast-proxy-copy): for "fails on base only with MallocScribble", list which fields of the freed object the failing read uses and which bytes the allocator overwrites on free.
+- 2026-12-14 (mcast-home-root): "Ordinary entry overtaken by an expedited chain on reconverse": three reads settle it — ck.C _sendMsgBranch, _skipCldHandler (ordinary arrivals moved to CsdSchedQueue), the scheduler_registered.cpp header (thread queue before the table).
+- 2026-12-14 (mcast-home-root): Rejected SIMP-F3 (redNo == -1 replaces the tag words): CkGetSectionInfo rewrites pe/val/aid but keeps redNo, so an entry-valued cookie can carry -1.

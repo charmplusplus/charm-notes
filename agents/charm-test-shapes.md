@@ -135,3 +135,5 @@
   - a copy's ckGetSectionInfo().get_pe() changes only when sendToSection found cur NULL;
   - a delivered message with _cookie.get_pe() == -1 came through SimpleSend.
 - 2026-12-13 (mcast-proxy-copy): PEs of one process share memory, so an atomic flag plus spinning entries on two PEs holds a queued runtime message (e.g. retrieveCookie) with no timer. Make the destination PE spin first. A bare self-send can lose the race, because reconverse polls the thread queue before CsdSchedQueue.
+- 2026-12-14 (mcast-home-root): For "set X, then use it" calls turned into messages, a test needs an identity check (refnum or a parity entry on the callback); a data check passes either way.
+- 2026-12-14 (mcast-home-root): When a change removes the protocol that reached a guard still in the code, find which remaining public call reaches it and git grep for live callers.
