@@ -4062,3 +4062,12 @@ A plain `mainchare Main` registers no migration constructor, so a disk checkpoin
 - On reconverse-linux-arm8 CI the field held a stale value, and `CkCallstackPush` → `_ckStartTiming` → `CkActiveLocRec` segfaulted 0.2 s into the restart.
 
 Declare `mainchare [migratable] Main` in any program that restarts and talks to Main afterwards (`region_ckpt` does). A passing run on one platform proves nothing here: reproduce by poisoning `MainInfo::obj` with a non-null bad value.
+
+## 2026-12-14: a few-percent pingpong difference between two builds is usually code placement; check before blaming a change
+
+C2a-3 (charm#4491) showed in-process 1D-array pingpong +5.7..6.7% at 64 B-4 KiB on Delta (production builds, median of 7, interleaved), although it changed no function on the message path. Three checks settled it:
+- objdump of the delivery functions (CkLocRec::invokeEntry, CkArray::recvMsg, CkArray::deliverToElement, start/stopTiming, checkBufferedMigration) with addresses and symbols normalized: identical in both builds. So no work was added per message.
+- Rebuilding both with `-falign-functions=64 -falign-loops=32` (extra args to `./build`): the sign flipped, the change was 2-4% FASTER at every size. A difference that flips with alignment is placement (where functions and per-PE data land), not cost.
+- `perf stat` (instructions, cycles, L1 misses) over the whole pingpong run: instructions within 1%; the run includes scheduler idle polling, so whole-run counts do not isolate per-message cost.
+`perf c2c` (false sharing between the two PE threads) did not record on Delta compute nodes at `perf_event_paranoid=2`; it needs a lower setting or another site.
+For a performance claim on a per-message path: compare objdump of the path's functions first, then timings in aligned builds (or base built twice, A/A) before attributing a few percent to the change. Absolute pingpong times also depend on CPU binding: `srun -c4` vs. running inside a 128-core allocation gave 0.95 vs 1.5 us for the same build; compare only within one job.
