@@ -3980,7 +3980,7 @@ Rule: in a main constructor, assign every proxy (and readonly) that an element c
 
 ## Windows CI: test identifiers that collide with windows.h (2026-12-08)
 
-`reconverse-win-x86_64` builds tests with MSVC and `windows.h` in scope, so short all-caps names used as enum constants or variables in a test can collide with Windows typedefs and macros: an `enum Phase { CHARE, GROUP, ARRAY, ... }` in tests/charm++/expedited_self (charm#4423) failed with `C2365: 'GROUP': redefinition; previous definition was 'typedef'`, while every Linux and macOS job passed. Prefix such names (`PH_GROUP`), and avoid bare `GROUP`, `ERROR`, `DELETE`, `IN`, `OUT`, `MIN`, `MAX`, `NEAR`, `FAR`, `CONST`, `VOID`, `BOOL`, `STATUS` in code that CI builds on Windows.
+`reconverse-win-x86_64` builds tests with MSVC and `windows.h` in scope, so short all-caps names used as enum constants or variables in a test can collide with Windows typedefs and macros: an `enum Phase { CHARE, GROUP, ARRAY, ... }` in tests/charm++/expedited_self (charm#4423) failed with `C2365: 'GROUP': redefinition; previous definition was 'typedef'`, while every Linux and macOS job passed. Prefix such names (`PH_GROUP`), and avoid bare `GROUP`, `ERROR`, `DELETE`, `IN`, `OUT`, `MIN`, `MAX`, `NEAR`, `FAR`, `CONST`, `VOID`, `BOOL`, `STATUS` in code that CI builds on Windows. The `GROUP` typedef comes from `winsock2.h`; the same error broke three PRs between 2026-12-05 and 2026-12-12 (tests in persistent, expedited_self and zc_post_async), found by the CI triage of 2026-12-15, so check a new test's enums and globals for these names before pushing.
 
 ## 2026-12-09: CkPrintf output before a CkAbort is lost on Linux and Windows CI, not on macOS
 
