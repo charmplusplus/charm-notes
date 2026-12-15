@@ -24,7 +24,7 @@ The skill launches all four angles on every core-runtime PR (Kale, 2026-12-03); 
 ## Facts that narrow the search
 - Every arch directory on recharm sets CMK_SMP=1, so `#else` branches of `#if CMK_SMP` are dead code there.
 - `CommBackendLCI::issueAm` calls `progress()` on every send to another process; LCI completion callbacks run with the device progress lock held (comm_backend_lci.cpp). Anything a completion runs inline runs inside some unrelated send, and delays every PE sharing the device.
-- CI runs tests as 1x1, 1x4, 1x6, 2x2, 2x3 (processes x PEs); never 3 or more processes, never a GPU.
+- CI runs tests as 1x1, 1x4, 1x6, 2x2, 2x3 (processes x PEs), never on a GPU. A test whose Makefile sets `RUN_PROCS = TESTRUN_PROCS=6` runs 6 processes in CI (immigrate_before_array, bcast_nonzero_root); other tests never run 3 or more processes.
 
 ## Running anything
 - NO builds and NO test runs on the Mac. Every build and run goes on Purdue Anvil (`ssh anvil`), and only if the orchestrator's prompt allows experiments.
