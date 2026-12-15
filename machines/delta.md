@@ -484,3 +484,12 @@ Frontier MI250X (ROCm 6.2.4), so use Frontier for AMD multi-GPU tests.
 ## cpu-interactive: one submitted job per user (2026-12-06, reconverse #340 review)
 
 The cpu-interactive partition allows one submitted job per user, counted across all sessions and agents. A second `sbatch` is refused; retry it from the laptop once a minute (one wait took 25 minutes; another agent's 35 tries over 70 minutes never got in). `-p cpu` estimated a start 1-2 days out, even for 32 cores. When several agents need the slot, the coordinator gives each a turn.
+
+## srun GPU options inside a 2-task, 2-GPU allocation (2026-12-14, jobs 25298900 and 25299262)
+
+- Inside an allocation with 2 tasks and 2 GPUs per node, `srun --gpus=2 --gpu-bind=none` gave BOTH tasks
+  `CUDA_VISIBLE_DEVICES=1`: one GPU, the same one for both tasks. `srun --gres=gpu:2` gave both tasks `0,1`.
+- Print CUDA_VISIBLE_DEVICES per task (for example `srun ... sh -c 'echo $SLURM_PROCID $CUDA_VISIBLE_DEVICES'`) before
+  trusting a launch meant to show every GPU to every task.
+- Open item, not a conclusion: G0's E3 shape (b) was launched with `--gpus=2 --gpu-bind=none`, so its "both GPUs
+  visible" result should be rechecked.
