@@ -1027,3 +1027,13 @@ by 3%. Measure with `FI_MR_CACHE_MONITOR=userfaultfd` before attributing large-m
 Zerocopy on Frontier (same runs): the zerocopy API is 3.6x slower than plain messages at 16 MB between two
 nodes, and no tested configuration (`+lci_ndevices 2`, userfaultfd, memhooks) changes that, while Anvil (8%)
 and Delta (about parity) do not show the gap. Tracked in charm issue #4270.
+
+## GPU binding flags and what each task actually sees (2026-12-15, jobs 6183066, 6183068)
+
+With `SLURM_CPU_BIND=none` (every task's CPU mask is the whole node), `srun -N1 -n8 --gpus-per-task=1 --gpu-bind=closest`
+gave every task `ROCR_VISIBLE_DEVICES=0,1,2,3,4,5,6,7`: "closest" picks GCDs by CPU affinity, and with no CPU binding
+all GCDs are closest. `--gpu-bind=single:1` or `--gpu-bind=map_gpu:0,...,7` gave task r `ROCR_VISIBLE_DEVICES=r`;
+`--cpu-bind=cores --gpu-bind=closest` gave one GCD per task in topology order (4,5,2,3,6,7,0,1). `--gpus=8
+--gpu-bind=none`, `--gres=gpu:8` and `--gres=gpu:8 --gpu-bind=none` gave every task all 8. `rocm-smi` lists all GPUs
+regardless of `ROCR_VISIBLE_DEVICES`, so check the variable (or the program's own device count), not rocm-smi.
+Same lesson as Delta's 2026-12-14 note: print the visibility variable per task before trusting a binding flag.
