@@ -148,3 +148,4 @@ Angle added 2026-12-05 at Kale's request: keep the runtime from growing a branch
 - (lazydel) For a virtual hook, grep overrides and callers that pass non-default data, and `git log -S` its origin; a hook whose only override is the base (DelegatePointerPup, from removed comlib) can be deleted with its pack/unpack machinery, and defects living in that machinery go with it.
 - (lazydel) Put a restart property in the type's own pup (CkSectionInfo) instead of in one holder's pup (CkSectionID); that covers holders in user code too.
 - (lazydel) When several user-facing entries each dereference the same cookie, one accessor with the NULL test replaces the per-entry checks and gives one abort message.
+- (4517) Before accepting a saved counter that keeps ids unique across a restart, list everything in the checkpoint that stores an id; if nothing does, assigning new ids at restore removes the counter.

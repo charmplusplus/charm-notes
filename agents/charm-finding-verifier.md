@@ -157,3 +157,4 @@
 - (lazydel) Split "branch not created yet" by who creates the manager: the array's own multicast manager is a group dependency created first.
 - (lazydel) Split readonly regressions by 1 process x several PEs vs several processes.
 - (lazydel) When a sibling branch closes a finding, grep the sibling for the guard this branch adds.
+- (4517) When a design moves who assigns an id from the creator to the restorer, recompute the capacity limit per restorer (2^16 elements per PE here). An abort at the new limit can refuse runs that worked before: compare with the base before choosing it.

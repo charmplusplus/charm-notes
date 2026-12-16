@@ -176,3 +176,5 @@
 - (home-root r3) A test comment stating that messages are "in flight" when nothing orders them should say "may be"; offer a deterministic step (hold flag, expected quiescence phase) instead of relying on timing.
 - (lazydel) Use the coverage site (FNDA/DA 0) to find runtime paths no CI test reaches (every default CkDelegateMgr send). A test whose manager does not record which PE's branch ran cannot catch "all PEs use one branch"; store `CkMyPe()` in the test manager and abort on a mismatch.
 - (lazydel) For a check placed before a "sender is the root" test, run both a root sender and a non-root sender; with only one, a mutant that keeps the check on one side passes.
+- (4517) When a fix saves per-PE state by PE number, trace a chain of restarts N -> fewer -> N and ask which file holds the state of a PE that is absent in the middle run. Run the middle checkpoint right after the restart: new elements created there raise PE 0's counter and hide the defect.
+- (4517) Explicit `insert(onPE)` on an array without bounds gives exact id counters per PE; `[createhere]` ids depend on timing.

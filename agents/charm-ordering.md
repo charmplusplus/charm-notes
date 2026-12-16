@@ -196,3 +196,4 @@
 - (home-root r3) A `mutable` cache written on first use inside a const accessor of a readonly object is a data race between the PEs of a process; when the accessor re-reads the member after the write, every PE uses whichever PE won.
 - (lazydel) For a restart rule "re-delegate after a restart", check proxies the runtime delegated without a user call (section auto-delegation is the default) and whether the generated re-delegation call returns early once the proxy reads as delegated.
 - (lazydel) For a doc sentence "no send writes X", grep the send paths for assignments through a reference into the proxy (`s.get_val() = entry`); on a readonly that write races with the other PEs' reads.
+- (4517) Mark each barrier before a restart callback as per process or global, then look for protocols that read "the home does not know it" as "it does not exist" (demand creation).
