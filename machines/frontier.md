@@ -1045,3 +1045,35 @@ all GCDs are closest. `--gpu-bind=single:1` or `--gpu-bind=map_gpu:0,...,7` gave
 --gpu-bind=none`, `--gres=gpu:8` and `--gres=gpu:8 --gpu-bind=none` gave every task all 8. `rocm-smi` lists all GPUs
 regardless of `ROCR_VISIBLE_DEVICES`, so check the variable (or the program's own device count), not rocm-smi.
 Same lesson as Delta's 2026-12-14 note: print the visibility variable per task before trusting a binding flag.
+Under Slurm's DEFAULT CPU binding (no `SLURM_CPU_BIND=none`), `srun -N1 -n2 -c 8 --gpus-per-task=1 --gpu-bind=closest`
+gave task 0 `ROCR_VISIBLE_DEVICES=0` and task 1 `0,1` (CPU sets 1-2,49-54 and 55,57-63): "one GPU per task" is not
+what each task got there either (2026-12-15, jobs 6186528, 6186530).
+
+## Which GCD sits next to which NIC (2026-12-15, job 6186469)
+
+Each Slingshot NIC shares a PCI host bridge with exactly one GCD (sysfs `readlink /sys/class/cxi/cxi*/device` and
+`/sys/bus/pci/drivers/amdgpu/*`, confirmed by `lstopo`):
+
+    cxi0 c5:00.0 (NUMA 3)  <->  GCD 1 c6:00.0      cxi2 d5:00.0 (NUMA 0)  <->  GCD 5 d6:00.0
+    cxi1 cd:00.0 (NUMA 1)  <->  GCD 3 ce:00.0      cxi3 dd:00.0 (NUMA 2)  <->  GCD 7 de:00.0
+
+GCD numbers are HIP ordinals with all 8 visible (KFD node order = rocm-smi order = PCI bus order). The even GCD of
+each pair (0, 2, 4, 6) is on a separate host bridge of the same NUMA node. For a GPUDirect measurement through
+LCI's default device (cxi0), use GCD 1.
+
+## Device-memory put with signal through LCI is not slowed by delivery completion here (2026-12-15)
+
+LCI f54e1d8 on libfabric 2.3.1 cxi emulates a put with signal as a write with `FI_DELIVERY_COMPLETE` followed by a
+zero-length message. On Delta (A100/A40) that path ran device-to-device at 11.3-13.3 GB/s one way and 3.5-4.7 GB/s per
+direction with both directions busy. On Frontier (MI250X, 2 nodes x 1 process, GCD 0, reconverse at charm's recharm
+pin d4cd713, both rocm 6.2.4 and 7.2.0) the same emulated path gives 19.5 GB/s one way and 36 GB/s both ways
+(18 per direction), against 22 / 41 GB/s for RDMA gets. Do not carry the Delta delivery-completion penalty to Frontier.
+
+Also measured the same day: a NIC write into GCD memory followed by a kernel launched after the host saw the
+completion showed no stale data on MI250X, with or without a system-scope fence and acquire loads in the kernel
+(0 mismatches in 20 stress runs of 7 sizes x 20,000 puts, 1 node and 2 nodes, both ROCm versions; and 0 mismatched
+words in every-word kernel checks of 20,000 rounds of up to 4 MiB). HIP has no GPUDirect flush call to compare with.
+
+HIP API note: `hipHostAllocMapped` does not exist (rocm 6.2.4: undeclared identifier); code written as
+`cuda`->`hip` token substitution of `cudaHostAlloc(..., cudaHostAllocMapped)` must use
+`hipHostMalloc(..., hipHostMallocMapped)`.
