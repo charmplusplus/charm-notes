@@ -32,6 +32,14 @@ needs it), and the commit hash in every job log for provenance.
 Outbound https from login nodes works in practice (Ritvik builds from
 clones there).
 
+A prompt written on the laptop for a Frontier Claude session must name only
+files that session can clone (2026-12-15): the G3a prompt pointed at laptop
+paths (`/Users/kale/software/commperf/g0-experiments/...`, a plan file) that
+were in no repository, and the Frontier session stopped at step 1. Before
+handing over a prompt, check that every path it names is in a repository
+Frontier can clone (give the clone command and commit), or ship one tarball
+with a README mapping the laptop paths (one scp, one passcode).
+
 ## Layout
 
 - Source + builds: the project home area (/ccs/proj/<projid>/...),
