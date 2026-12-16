@@ -168,3 +168,11 @@
 - (C2b-1) For a check placed "after the postponements", find a mode in which a postponement cause and the checked condition hold at the same step (`-asyncjoin` keeps the Cells on the source PE until the resume). Without such a mode, moving the check is an equivalent mutant (V8).
 - (C2b-1) A "from step X on" assertion implemented as a flag set once ("at some census after X") does not test that the state persists; check that each census asserts (V9).
 - (C2b-1) Before crediting `+LBGreedyRefineTolerance 0` with "every PE computes a candidate", check GreedyRefineCentralLB's `stayAll` early return: with a migratable object on an unavailable PE only the deciding PE computes (V13).
+
+## 2026-12-15/16, CkMulticast home root rounds 2-3 (mcast-home-root), lazy delegation lookup (proxy-lazy-delegation)
+- (home-root r2) To decide what a test line covers, run env-gated mutants per line on a cluster and count the protocol events (holds) as well as failures; a line with zero events reaches nothing, and a line whose mutant passes adds no coverage. Delete such lines.
+- (home-root r2) Order losses detected in one process can be undetectable in two: a cross-process round trip is slower than the operation that must precede it. Add a mode that places the members in the home PE's process on PEs other than the home.
+- (home-root r3) A claim that a randomized line "detects it" needs a measured rate per run; when it is about half, raise the round count until a miss is rare, or add a handshake mode that makes the state deterministic.
+- (home-root r3) A test comment stating that messages are "in flight" when nothing orders them should say "may be"; offer a deterministic step (hold flag, expected quiescence phase) instead of relying on timing.
+- (lazydel) Use the coverage site (FNDA/DA 0) to find runtime paths no CI test reaches (every default CkDelegateMgr send). A test whose manager does not record which PE's branch ran cannot catch "all PEs use one branch"; store `CkMyPe()` in the test manager and abort on a mismatch.
+- (lazydel) For a check placed before a "sender is the root" test, run both a root sender and a non-root sender; with only one, a mutant that keeps the check on one side passes.

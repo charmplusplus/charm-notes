@@ -146,3 +146,14 @@
 - (C2b-1) For "the count does not see X arriving later", read the vote's entries before accepting the window: an arrival still in flight at the vote is caught by entry 4 (`CkMigrationStarted`) or by reconverse's in-flight check, so the unseen window ends at the rescale point's handler (V6 narrowed).
 - (C2b-1) For "a mutant at one of two read sites passes", check what the test asserts about the PEs the mutant changes (the census asserted only the total and the dropped PE) instead of recomputing the mutant's placement (V7).
 - (C2b-1) For "state X is empty whenever flag Y is 0", list every assignment to the struct and check that each move is followed, in the same function, by an assignment of a default-constructed value (V18).
+
+## 2026-12-15/16, CkMulticast home root rounds 2-3 (mcast-home-root), lazy delegation lookup (proxy-lazy-delegation)
+- (home-root r2) For "the method runs on another PE's branch", trace four things: where the pointer is stored (raw member), which copies keep it (copy constructor, assignment), which re-resolve it (pup only), and where the holder is unpacked (readonlies on rank 0 only). A sibling module that does it right (CkDyn) supports the fix.
+- (home-root r2) Rejected-finding reason: an abort proposed for a misuse that is base behaviour, documented, and relied on by an in-tree test.
+- (home-root r3) Rejected-as-new reason: before crediting a hazard to the delta, check whether the same loop is reachable on base by another route (the nodegroup scheduler loop was already reachable at unpack).
+- (home-root r3) For a restart guard, separate disk restart (`_inrestart`) from in-memory checkpoint (`IS_CHECKPOINT`); a guard keyed to the wrong one breaks the other.
+- (lazydel) Read base member-initializer lists, not only constructor bodies (similar-sites F2 rejected: base already delegated element proxies there).
+- (lazydel) When a cached pointer becomes a lookup, list every base site that refreshed the cache (pup pack and sizing, CK_DELCTOR_CALL); "base delivered" held only until the next pup.
+- (lazydel) Split "branch not created yet" by who creates the manager: the array's own multicast manager is a group dependency created first.
+- (lazydel) Split readonly regressions by 1 process x several PEs vs several processes.
+- (lazydel) When a sibling branch closes a finding, grep the sibling for the guard this branch adds.

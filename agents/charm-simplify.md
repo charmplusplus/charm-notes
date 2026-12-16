@@ -140,3 +140,11 @@ Angle added 2026-12-05 at Kale's request: keep the runtime from growing a branch
 - (C2b-1) For a check whose set is "too wide", prove the safe direction with a chain of implications (`keep[p] == 0` => unavailable in the step's vector => `decided_avail` false => counted), then confine the inexact direction to a pair of features and the one element kind the strategy cannot move.
 - (C2b-1) To decide "reducer or second message", ask what orders the second message relative to the reduction result. If nothing does, PE 0 needs a waiting state, and a stateless reducer is smaller.
 - (C2b-1) For "carry X in the decision message", grep the per-step fields that already make the same trip (`avail_vector`, `rescale_seq` in CentralLB.C and BaseLB.h/.ci) and ask whether the proposal deletes anything.
+
+## 2026-12-15/16, CkMulticast home root rounds 2-3 (mcast-home-root), lazy delegation lookup (proxy-lazy-delegation)
+- (home-root r2) When a call makes a new helper object each time (a reducer per `setReductionClient`), ask whether one long-lived object with a settable field removes the hang, the leak and the timing rule together.
+- (home-root r2) A flag that equals a predicate on another field (`freeRequested == (expected >= 0)`): list the writers of both, then fold the flag into the predicate. A function kept only to abort becomes `= delete`.
+- (home-root r2) When a pointer parameter's ownership changes (caller keeps it, callee copies), offer a by-value overload and deprecate the pointer form; documented `new T(...)` call forms then leak silently otherwise.
+- (lazydel) For a virtual hook, grep overrides and callers that pass non-default data, and `git log -S` its origin; a hook whose only override is the base (DelegatePointerPup, from removed comlib) can be deleted with its pack/unpack machinery, and defects living in that machinery go with it.
+- (lazydel) Put a restart property in the type's own pup (CkSectionInfo) instead of in one holder's pup (CkSectionID); that covers holders in user code too.
+- (lazydel) When several user-facing entries each dereference the same cookie, one accessor with the NULL test replaces the per-entry checks and gives one abort message.

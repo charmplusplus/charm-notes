@@ -132,3 +132,11 @@ Every PE sending a message to PE 0, or PE 0 sending P (or E) point-to-point mess
 - (C2b-1) For a "cost when the option is off" question, list the values the state can take with the option off (`rescaleRefusal` lets only an empty or all-ones keep list through), then grep the tests for how they call the API (lbrescale passes an explicit all-ones vector, so the "loop over an unused P-byte list" case is the one tested; V15).
 - (C2b-1) A conditional `char` store in a loop over two `std::vector<char>` blocks hoisting and vectorization (a char may alias anything); cost it at about 1 ns per entry.
 - (C2b-1) Check a new reducer's streamable flag against the reducer it replaces (`sum_int` is streamable, ckreduction.C:1847); the critical path stays the same, and only the time at which the reduction is computed moves.
+
+## 2026-12-15/16, CkMulticast home root rounds 2-3 (mcast-home-root), lazy delegation lookup (proxy-lazy-delegation)
+- (home-root r3) A per-sequence-number map entry reset to 0 instead of erased grows by one node per completed operation once its owner becomes long-lived; cost it per section per step over a run.
+- (home-root r3) Price a change on the undelegated send path by disassembling the production object of the send function (two instructions and one taken branch here), not by a timing run.
+- (home-root r3) A lookup reached from every send can enter `CkLocalNodeBranch`, which runs `CsdScheduler(0)` until the nodegroup exists; flag a scheduler loop inside the caller's entry method.
+- (lazydel) Once a pointer is no longer cached, generated code that calls `ckIsDelegated()` then `ckDelegatedTo()` does two lookups; emit one lookup into a local. Group ids created off PE 0 are negative and take the hash path; unpublished nodegroup ids take a process-wide lock.
+- (lazydel) A sizeof change of a base proxy class is an ABI change: list out-of-tree builders (charm4py extension, sibling libraries) and ask for a CHANGES line.
+- (lazydel) A fix that turns silently undelegated sends into forwarded ones moves payload to the root: K non-root senders cost O(K) at the root; say so in the docs.
