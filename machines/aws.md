@@ -9,8 +9,25 @@ Keep project status out of this file.
 - Illinois-managed AWS account (Kale's, provisioned through CSL). Console
   login: `https://aws.illinois.edu` > "Log in to AWS" > NetID password and Duo
   > SAML role page offering `Admins` and `Prisma`; pick `Admins`. There is no
-  IAM Identity Center, so `aws configure sso` does not apply. Command-line
-  login method: not yet set up.
+  IAM Identity Center, so `aws configure sso` does not apply.
+- **Command-line login (works, 2026-12-16):** the university's `awscli-login`
+  plugin (PyPI, v1.0, Illinois Tech Services), installed in the venv and
+  enabled with `aws configure set plugins.login awscli_login`. One-time
+  `aws login configure`: ECP endpoint
+  `https://shibboleth.illinois.edu/idp/profile/SAML2/SOAP/ECP`, NetID, keyring
+  off, Duo factor `push`, role blank. Then `aws login` in a Terminal window
+  (tcsh: `source ~/software/aws/venv/bin/activate.csh` first): password, Duo
+  push, pick `Admins`. `~/.aws/credentials` then holds only a
+  `credential_process = aws-login` line; the temporary keys are in
+  `~/.aws-login/credentials` (created world-readable; `chmod 600` it).
+- Keys last **1 hour**: the `Admins` role's MaxSessionDuration is 3600 s, so
+  `duration` cannot raise it. A repeat `aws login` from a shell with no
+  terminal renewed the keys with no password or Duo prompt, using the
+  university session cookie in `~/.aws-login/cookies`. How long that cookie
+  stays valid: not yet measured. Scripts longer than an hour must call
+  `aws login` again before the expiry in `~/.aws-login/credentials`.
+- Session shell setup: `export PATH=~/software/aws/venv/bin:$PATH
+  AWS_DEFAULT_REGION=us-east-2` (`aws-login` must be on PATH).
 - **This is the account Aditya Bhosale's charm-aws runs used** (seen in the
   console 2026-12-16): it holds an IAM user `aditya` with an access key, 29
   AMIs named `charm-*` (ucx, lci, gpu, arm, charm4py variants), one VPC with
@@ -64,11 +81,37 @@ the ssh fan-out launch does not end the job when a host leaves, which
 shrink/expand needs later. Security groups allow ssh from Kale's address and
 traffic inside the group only; no public endpoints.
 
-## Instance types (UNVERIFIED until checked in us-east-2)
+## Instance types and prices (us-east-2, read 2026-12-16)
 
-- EFA-capable CPU candidates: hpc7a, c6in, c7gn (c7gn is aarch64).
-- GPU candidates: g4dn, g5, p4d, p5. Which sizes support EFA: to be checked
-  with `aws ec2 describe-instance-types --filters Name=network-info.efa-supported,Values=true`.
+EFA is offered only on large sizes. Smallest EFA-capable size per family,
+Linux on-demand $/hour, and the lowest spot price at the time:
+
+| type | cores | arch | on-demand | spot |
+|---|---|---|---|---|
+| c5n.9xlarge | 18 | x86_64 | 1.94 | 0.62 |
+| hpc6a.48xlarge | 96 | x86_64 | 2.88 | no spot |
+| c6gn.16xlarge | 64 | arm64 | 2.76 | 0.71 |
+| c7gn.16xlarge | 64 | arm64 | 3.99 | 0.98 |
+| hpc7a.12xlarge | 24 | x86_64 | 7.20 (all hpc7a sizes cost the same) | no spot |
+| c6in.32xlarge | 64 | x86_64 | 7.26 | 0.79 |
+| g6.8xlarge / g4dn.8xlarge / g5.8xlarge | 16 | x86_64 | 2.01 / 2.18 / 2.45 | 0.99 / 1.03 / 1.17 |
+| p5.4xlarge | 8 | x86_64 | 6.88 | 4.29 |
+
+hpc7g has no EFA size in us-east-2. Small non-EFA development sizes:
+t3.large 0.083, c6i.large 0.085, c6gn.large 0.086, g4dn.xlarge 0.526
+(spot 0.03-0.27). Regenerate with `aws ec2 describe-instance-types --filters
+Name=network-info.efa-supported,Values=true`, `aws pricing get-products
+--region us-east-1` and `aws ec2 describe-spot-price-history`.
+
+## Resources already in the account (Aditya's; read-only for us)
+
+Security group `EFAEnabledSecGroup`, subnets in us-east-2a (`efa-az1`) and
+us-east-2b, key pairs `charm`, `Advait`, `sanjit-pair`, cluster placement
+groups and launch templates named `charm-breakdown-N-*` and `charm-example-*`,
+about 30 `launch-wizard-*` security groups, and 29 AMIs. The newest AMIs are
+`charm-lci-norestart-20261209-*` (arm64) and
+`charm-lci-gpu-norestart-20261209-200529` (x86_64); the 2025 ones are UCX
+builds. None is tagged for this project.
 
 ## Image, toolchain, build, launch, traps
 
