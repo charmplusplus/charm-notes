@@ -193,3 +193,8 @@
 
 ## 2026-12-17, charm #4530 round 2 (CkLocCache destroyedHere)
 - (4530, miss) The shapes list for a change in demand creation had migration but not "element destroys itself in the entry that created it, then is addressed again from the same PE"; a human reviewer found the resulting hold-forever with that shape. Add create-destroy-recreate from the creating PE to the shapes for any change touching `handleUnknown`, `sendToPe` or the location cache. Also: for a late-answer race, check which PEs share a process on each Makefile line (smptest `++ppn 2` put home and sender together, so `recreate` could pass with the defect present).
+
+## 2026-12-17, G5 later round
+- Windows CI's full tier runs TEST_DIRS in one process with `RUN_PROCS=` on the make line: any hard-coded `TESTRUN_PROCS=N` in `test`/`test-full` breaks it. Gate such lines with `ifneq ($(RUN_PROCS),)` and run them once (`ifeq ($(filter-out 0 1,$(TESTRUN_PROCS)),)`). Confirm a directory passes there today with `gh run download <nightly> -n ci-results-reconverse-win-x86_64` and grep results.tsv.
+- IPC mapping counts are per allocation, not per region: pool blocks (`CkDeviceMalloc` under `+gpupool`) share their arena, so a test expecting one mapping per region breaks when regions come from one pool.
+- After a site run finds a regression, list its failing cases' flags against the Makefile lines that are meant to guard it (here 3 of 4 shapes were missing).
