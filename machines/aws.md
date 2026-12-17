@@ -134,10 +134,53 @@ tested 2026-12-16 with 2 x c6i.large spot, started, reached by ssh, removed):
   still carry the tags; all four must be 0.
 - Log of every create and delete: `~/software/aws/logs/runs.jsonl`.
 
-## Image, toolchain, build, launch
+## Image, toolchain, build
 
-Not yet written. The stock Amazon Linux 2023 image has no gcc, cmake, git or
-libfabric (`fi_info`); they must be installed or baked into an image.
+Stock Amazon Linux 2023 (x86_64) has no compiler. What a recharm build needs
+(2026-12-16, recharm `d53ae99b1`, reconverse `5b01f5d`):
+
+    sudo dnf install -y gcc-c++ make cmake git libfabric-devel hwloc-devel zlib-devel rsync nfs-utils
+    git clone --branch recharm https://github.com/charmplusplus/charm.git
+    cd charm && git submodule update --init contrib/reconverse
+    ./build charm++ reconverse-linux-x86_64 --with-production -j8
+
+- Versions that come with it: gcc 11, cmake 3.22, libfabric 1.14 (providers
+  tcp, sockets, udp, shm, psm3 and others; **no efa provider**: EFA needs the
+  AWS EFA installer, which puts its own libfabric under `/opt/amazon/efa`).
+- Without `zlib-devel` the configure step stops at `Could NOT find ZLIB`.
+- The build takes under 2 minutes on c6i.2xlarge (8 vCPUs).
+- Saved image: `charm-dev-recharm-d53ae99b1-20261216` (tagged), made from the
+  build node: toolchain, the built tree in `/home/ec2-user/charm`, `crun.sh`
+  and an ssh key pair in `~/.ssh` that instances started from the image use
+  to reach each other. Start with `cluster.py up NAME --ami <id> ...`.
+
+## Launch on several instances (no scheduler)
+
+`~/software/aws/crun.sh` (also `~/crun.sh` in the image), run on the first
+node: `~/crun.sh -n NPROCS -H hostfile [-x VAR=VALUE] ./app +pe NPROCS`.
+
+- One ssh per rank. LCI finds its peers through LCT's `tcp` bootstrap: each
+  rank gets `LCT_PMI_BACKEND=tcp RANK=r WORLD_SIZE=N LCI_MASTER_ADDR=<first
+  host> LCI_MASTER_PORT=<port>` (the mechanism Aditya's `charmrun_ssh` uses).
+  `LCT_LOG_LEVEL=info` shows "Use tcp as the PMI backend" and "initialized as
+  r/N".
+- The hostfile holds private addresses, first host = rank 0. Ranks are placed
+  in blocks (ranks 0,1 on host 1; 2,3 on host 2).
+- One PE per process: `+pe` equals NPROCS.
+- Pin the provider with `-x FI_PROVIDER=tcp` on non-EFA instances.
+- All ranks need the same working directory contents: megatest's arraymaps
+  test has PE 0 write `./mapfile` and every PE read it. Export the tree from
+  the first node over NFS (`/etc/exports`: `/home/ec2-user/charm
+  172.31.0.0/16(rw,sync,no_root_squash,no_subtree_check)`, `systemctl start
+  nfs-server`) and mount it at the same path on the others.
+- The launcher does not stop the other ranks when one aborts, and killing the
+  launcher leaves remote ranks running: after a failed run, `pkill -9 -x
+  <app>` on every node. Put a `timeout` around every run.
+
+Results on 2 x c6i.2xlarge, one cluster placement group, tcp provider
+(2026-12-16): pingpong, 2 processes on 2 nodes, all 19 phases, about 56 us
+round trip for small messages and 180-205 us for the zero-copy phases (0.8-1.1
+us inside one process); megatest passes with 2 and with 4 processes.
 
 ## Traps
 
@@ -151,5 +194,10 @@ libfabric (`fi_info`); they must be installed or baked into an image.
 - A security group description rejects the apostrophe character.
 - `run_instances` with `DryRun=True` fails on a placement group that does not
   exist yet, so the dry run cannot validate a request that would create one.
+- **megatest aborts when ranks alternate between hosts** (found 2026-12-16,
+  recharm `d53ae99b1`): 4 processes placed 0,2 on host 1 and 1,3 on host 2
+  abort every time with `arraymaps: HilbertArrayMap 1D: 20 of 37 elements
+  created on PE 1, at most 10 expected`; the same 4 processes placed 0,1 /
+  2,3, or all on one host, pass. Not yet reported upstream.
 - Private-network round trip between two c6i.large in one cluster placement
   group: 0.13-0.35 ms by ping (tcp path, not EFA).
