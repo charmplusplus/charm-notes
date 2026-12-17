@@ -190,3 +190,6 @@
 
 ## 2026-12-17, reconverse #397 (0-byte registration)
 - For "provider X refuses Y" fixes that CI's tcp provider cannot reproduce, look for a value the skipped call would have written into an exported structure. In LCI 2, `rmr_t.base` is the registered address on both the cache and non-cache paths, so a reconverse test can tell whether a `CmiNcpyBuffer` handle was registered by scanning `layerInfo + CmiGetRdmaCommonInfoSize() + 8..32` for `(uintptr_t)ptr`; pair it with a registered non-empty handle as the positive control, gate on `!CmiUseCopyBasedRDMA`, and read words with memcpy (layerInfo is unaligned). Verified: aborts on base, passes on head, on tcp.
+
+## 2026-12-17, charm #4530 round 2 (CkLocCache destroyedHere)
+- (4530, miss) The shapes list for a change in demand creation had migration but not "element destroys itself in the entry that created it, then is addressed again from the same PE"; a human reviewer found the resulting hold-forever with that shape. Add create-destroy-recreate from the creating PE to the shapes for any change touching `handleUnknown`, `sendToPe` or the location cache. Also: for a late-answer race, check which PEs share a process on each Makefile line (smptest `++ppn 2` put home and sender together, so `recreate` could pass with the defect present).
