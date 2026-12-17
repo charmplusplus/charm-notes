@@ -23,9 +23,13 @@ Keep project status out of this file.
 - Keys last **1 hour**: the `Admins` role's MaxSessionDuration is 3600 s, so
   `duration` cannot raise it. A repeat `aws login` from a shell with no
   terminal renewed the keys with no password or Duo prompt, using the
-  university session cookie in `~/.aws-login/cookies`. How long that cookie
-  stays valid: not yet measured. Scripts longer than an hour must call
-  `aws login` again before the expiry in `~/.aws-login/credentials`.
+  university session cookie in `~/.aws-login/cookies`. **Renew with `aws
+  login --force-refresh`**: plain `aws login` prints "already logged in" and
+  does nothing while the old keys are still valid, and after they expire the
+  `credential_process` path fails with `main() got an unexpected keyword
+  argument 'interactive'`. A forced refresh worked 63 minutes after Kale's
+  login with no Duo prompt; the cookie's full lifetime is not yet measured.
+  `cluster.py` renews this way when under 15 minutes remain.
 - Session shell setup: `export PATH=~/software/aws/venv/bin:$PATH
   AWS_DEFAULT_REGION=us-east-2` (`aws-login` must be on PATH).
 - **This is the account Aditya Bhosale's charm-aws runs used** (seen in the
@@ -181,6 +185,52 @@ Results on 2 x c6i.2xlarge, one cluster placement group, tcp provider
 (2026-12-16): pingpong, 2 processes on 2 nodes, all 19 phases, about 56 us
 round trip for small messages and 180-205 us for the zero-copy phases (0.8-1.1
 us inside one process); megatest passes with 2 and with 4 processes.
+
+## EFA (first run 2026-12-16, 2 x c5n.9xlarge spot, us-east-2a)
+
+Setup on each node, on top of the recharm image:
+
+    curl -O https://efa-installer.amazonaws.com/aws-efa-installer-latest.tar.gz
+    tar xf aws-efa-installer-latest.tar.gz && cd aws-efa-installer && sudo ./efa_installer.sh -y
+    sudo systemctl reboot        # the installer says "Reboot is needed!"; its own ping test fails before it
+    # after the reboot: re-arm the shutdown timer (a reboot cancels `shutdown -h +N`)
+    export OFI_ROOT=/opt/amazon/efa PKG_CONFIG_PATH=/opt/amazon/efa/lib64/pkgconfig
+    ./build charm++ reconverse-linux-x86_64 --with-production -j36 --force
+
+- The installer (EFA driver 3.4.0, libfabric 2.7.0amzn4.0 in `/opt/amazon/efa`,
+  rdma-core, Open MPI) takes about 4 minutes and exits 1 until the reboot.
+  `fi_info -p efa` then lists fabrics `efa` and `efa-direct`.
+- Check the fabric before Charm++: `fi_pingpong -e rdm -p efa` on one node and
+  `fi_pingpong -e rdm -p efa <peer>` on the other (22-26 us per transfer for
+  64 B to 4 KB).
+- **Security group: EFA needs an egress rule naming the group itself.** With
+  only the default allow-all egress, `fi_pingpong -p efa` completes its TCP
+  handshake and then hangs. `cluster.py setup` now adds the rule.
+- **Run-time settings LCI needs on EFA** (LCI `f54e1d86`):
+  - `LCI_ATTR_BACKEND=ofi`. With rdma-core present LCI is built with its ibv
+    backend too and picks it for the EFA device, then aborts with
+    `backend_ibv.cpp: Assert failed: ib_srq> Couldn't create SRQ`.
+  - `LCI_ATTR_NET_MAX_CQES=32768` (8192 also works). The default 65536 makes
+    `fi_cq_open` return "Invalid argument" (`backend_ofi.cpp:295`).
+  - `FI_PROVIDER=efa LCI_ATTR_OFI_PROVIDER_NAME=efa`; `LCI_LOG_LEVEL=info`
+    prints `Provider name: efa` and `Protocol: FI_PROTO_EFA`.
+  - `LD_LIBRARY_PATH` must include `/opt/amazon/efa/lib64` (crun.sh:
+    `CHARM_LIB=<build>/lib:/opt/amazon/efa/lib64`).
+- Results, 2 processes on 2 nodes, one PE each, same pair of instances, one
+  run each, so first numbers and not a benchmark (round trip, us):
+
+  | pingpong phase | efa | tcp |
+  |---|---|---|
+  | 1D Arrays | 47.7 | 63.3 |
+  | Groups | 47.0 | 62.6 |
+  | NodeGroups | 46.3 | 62.9 |
+  | Groups, zero copy message send api | 672 | 272 |
+  | NodeGroups, zero copy direct api | 136 | 182 |
+
+  `+setcpuaffinity` changed the efa numbers by under 5%. megatest passes over
+  efa with 2 and with 4 processes. The zero-copy entry-method phases are 2.5
+  times slower on efa than on tcp: not yet investigated (commperf owns the
+  comm baselines). Logs: `~/software/aws/logs/e1/`.
 
 ## Traps
 
