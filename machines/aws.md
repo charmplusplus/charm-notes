@@ -21,7 +21,7 @@ Keep project status out of this file.
   on-demand 768, Standard spot 512, HPC on-demand 192, G/VT on-demand 128,
   G/VT spot 128, P on-demand 192. No quota request is needed for the first
   milestones.
-- A budget named "Default budget" exists (amount not yet read). Spend before
+- Spend before
   this work started: $3.35 month to date on 2026-12-16, $2.31 in November
   (AMI snapshot storage, inferred).
 - Console trap: `get_page_text` through the Chrome extension returns "Unable
@@ -40,7 +40,14 @@ Keep project status out of this file.
 
 ## Cost rules (Kale, 2026-12-16)
 
-- Monthly cap **$200**, with budget alerts at 50%, 80% and 100%.
+- Monthly cap **$100** to begin with (Kale, 2026-12-16; to be raised once
+  the workflow is trusted). Two budgets watch it: the university's "Default
+  budget" ($100, alerts at 80% and 300% of actual cost) and `charm-dev`
+  ($100, created 2026-12-16 from the console's monthly-cost template: alerts
+  at 85% and 100% of actual cost and at 100% forecast). A budget only sends
+  email; it does not stop instances.
+- Development runs use small instances without EFA (LCI over tcp), as
+  Aditya's runs did; EFA instances only for the runs that measure EFA.
 - Per-run limit **$25**: ask Kale before any run estimated above it, and
   before any p4d or p5 instance.
 - Every instance is started by a script that records it, and carries the tags
