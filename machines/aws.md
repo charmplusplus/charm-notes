@@ -370,6 +370,33 @@ Linux 2023's own repositories:
   have no two-process line in this build (`cxx_standard`, `objloads`,
   `dynamic_insertion_deletion`, `rescale`, `tests/util/rangeheap`).
 
+## CI test directories across two nodes over efa (2026-12-17, 2 x c5n.9xlarge)
+
+- Same recipe as the tcp pass, with `TESTRUN_LAUNCHER="$HOME/crun.sh -x
+  FI_PROVIDER=efa -x LCI_ATTR_OFI_PROVIDER_NAME=efa -x LCI_ATTR_BACKEND=ofi -x
+  LCI_ATTR_NET_MAX_CQES=32768"`, recharm `3f7647bb3` built against libfabric
+  2.7. Build 136 s, test pass 19 minutes. 74 of 76 directories pass.
+- **efa-specific failures** (3 of 3 on efa; pass on tcp on the same nodes):
+  `zerocopy/zc_post_async` `./ref_post +pe 2` aborts in
+  `register_memory_impl ... Operation not supported` on a registration of
+  size 0 (a zero-length array; efa refuses `fi_mr_regattr` of 0 bytes, tcp
+  accepts it); `persistent` `./region_holds +pe 4 halo -nocounter -get
+  -delay 0 +balancer RotateLB` aborts at exit with `EFA internal error: (5)
+  Local memory registration is invalid, has insufficient access flags or does
+  not match IOVA`, read while `CommBackendLCI::exit` drains the network.
+- **No start-up hang with libfabric 2.7**: `migrate_then_atsync` 0 failures
+  in 600 launches on efa and 0 in 300 on tcp on these nodes, against about 1%
+  on the c6i pair with the distribution's libfabric 1.14 tcp;ofi_rxm. The two
+  sets differ in libfabric and in instance type; the old provider is the
+  likely cause, not a shown one. Build against the EFA installer's libfabric
+  even for tcp runs.
+- `crun.sh` did not pass the caller's environment to the ranks, so a Makefile
+  line that sets `CHARM_PERSISTENT_STATS=1` failed (`region_migrate -measure`:
+  "no statistics were recorded"). Since 2026-12-17 it forwards variables named
+  CHARM_*, CK_*, CMI_*, LCI_*, FI_*, CUDA_*; the port is now chosen below the
+  ephemeral range and checked free. Neither change has been run yet.
+- Logs: `~/software/aws/logs/e3/`.
+
 ## Traps
 
 - **Keys expire during long sessions:** boto3 calls made outside
