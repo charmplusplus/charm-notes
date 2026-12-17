@@ -232,6 +232,63 @@ Setup on each node, on top of the recharm image:
   times slower on efa than on tcp: not yet investigated (commperf owns the
   comm baselines). Logs: `~/software/aws/logs/e1/`.
 
+## GPU instances (first run 2026-12-16, 1 x g4dn.12xlarge spot, 4 x T4)
+
+- G-family quota is 128 vCPUs on demand and on spot. us-east-2 prices per
+  hour (on-demand / spot): g4dn.xlarge 1 x T4 0.53 / 0.27; g5.xlarge 1 x A10G
+  1.01 / 0.55; g6.xlarge 1 x L4 0.81 / 0.50; g4dn.12xlarge 4 x T4 (EFA) 3.91 /
+  1.90; g4dn.8xlarge 1 x T4 (EFA) 2.18 / 1.04. No p3 in this region.
+- Base image used: Aditya's `charm-lci-gpu-norestart-20261209-200529`
+  (NVIDIA driver 580, CUDA 13.0 in `/usr/local/cuda`, gcc 11). It needs
+  `sudo dnf install -y hwloc-devel libfabric-devel` for a recharm build.
+- **That image changes a build without notice.** `/etc/profile.d/charm-lci.sh`
+  exports `LCI_ROOT=/opt/lci`, `OFI_ROOT=/opt/amazon/efa`, `CUDATOOLKIT_HOME`
+  and an `LD_LIBRARY_PATH` containing `~/charm/.../lib`, which overrides a
+  binary's RUNPATH (first test attempt: `undefined symbol:
+  rescale_t_ep_reinit_done`).
+- **An LCI installed under `/opt/lci` overrides reconverse's pinned LCI even
+  with `LCI_ROOT` unset**: `/opt` is in CMake's built-in system prefix list
+  and `find_package(LCI CONFIG)` matches `<prefix>/lci*/lib64/cmake`.
+  Renaming it to `/opt/lci.aside` is still found; a name not starting with
+  `lci` hides it. Check the configure log for "Existing LCI installation
+  found" and `ldd libreconverse.so`.
+- A CUDA build is `./build charm++ reconverse-linux-x86_64 cuda ...`; the
+  build directory is `reconverse-linux-x86_64-cuda`. T4 is `sm_75`; test
+  Makefiles that default to `CUDA_ARCH=sm_80` need `CUDA_ARCH=sm_75`.
+- T4s in a g4dn.12xlarge have no peer access between GPUs (`nvidia-smi topo
+  -m` shows PHB), so tests of GPU-to-GPU and cudaIpc paths skip.
+- **GPU memory and the network on AWS** (commperf's phase6-g5 tests): LCI
+  `f54e1d8` built with CUDA adds `FI_HMEM` to its libfabric hints, and tcp,
+  `tcp;ofi_rxm` and sockets do not offer it: every program aborts at start
+  (`backend_ofi.cpp:121 ... No data available`). Only `shm` and `sm2` offer
+  FI_HMEM (libfabric 2.1.0amzn5.0); under `FI_PROVIDER=shm` one-process GPU
+  tests pass and every two-process transfer dies with SIGSEGV in
+  `lci::progress_read`. The LCI on Aditya's image (14fc08e) starts on tcp by
+  staging device buffers through host memory, and a put from another process
+  then delivers zeros. GPUDirect RDMA exists only on p4d/p5 with EFA.
+- An aborting test takes 8-15 s on these images because systemd-coredump
+  writes a core; `ulimit -c 0` in the launcher avoids it.
+- Logs: `~/software/aws/logs/g1/`.
+
+## More EFA results (2026-12-16, run for reconverse#393)
+
+- Reconverse's own tests (cmake `-DRECONVERSE_AUTOFETCH_LCI2=ON
+  -DRECONVERSE_BUILD_TESTS=ON`, `OFI_ROOT=/opt/amazon/efa`) run across 2
+  nodes by replacing ctest's `lcrun -n 2` with `crun.sh -n 2`. 90 two-process
+  entries: all cross-process ones pass on main `9fc0b49` and on the LCI-pin
+  branch `a27aff2`, except `rdma_ping`.
+- **`rdma_ping` fails intermittently over efa on both LCI pins** (f54e1d8:
+  17 of 32 runs; 60e8298: 14 of 32): `data received by rdmaPut of N bytes:
+  byte 0 is 0xc2, expected 0x8a`, N = 1 or 7. Not investigated.
+- LCI master `60e8298` still needs `LCI_ATTR_BACKEND=ofi` and
+  `LCI_ATTR_NET_MAX_CQES=32768` on EFA.
+- A build made on the stock image also contains LCI's ibv backend once
+  rdma-core-devel is installed (it comes with libfabric-devel), so after the
+  EFA installer even a tcp run needs `LCI_ATTR_BACKEND=ofi`.
+- `crun.sh` returns the exit status of its `sed`, not of the ranks; `pkill
+  -x` cannot match binary names longer than 15 characters (use `pkill -f`
+  with the absolute path). Logs and `results.html`: `~/software/aws/logs/e2/`.
+
 ## Traps
 
 - Spot capacity is per zone: 2 x c6i.large spot failed in us-east-2b with
@@ -248,6 +305,9 @@ Setup on each node, on top of the recharm image:
   recharm `d53ae99b1`): 4 processes placed 0,2 on host 1 and 1,3 on host 2
   abort every time with `arraymaps: HilbertArrayMap 1D: 20 of 37 elements
   created on PE 1, at most 10 expected`; the same 4 processes placed 0,1 /
-  2,3, or all on one host, pass. Not yet reported upstream.
+  2,3, or all on one host, pass. Cause: `TopoManager::coordinatesToRank` adds
+  t to a host's first PE (charm#4521). The fix on branch `fix-4521-toporank`
+  was verified on 2 EC2 hosts the same day (abort before, pass after).
+  Alternating placement with crun.sh: a hostfile listing the hosts A, B, A, B.
 - Private-network round trip between two c6i.large in one cluster placement
   group: 0.13-0.35 ms by ping (tcp path, not EFA).
