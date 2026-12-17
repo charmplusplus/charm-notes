@@ -293,6 +293,40 @@ Setup on each node, on top of the recharm image:
   writes a core; `ulimit -c 0` in the launcher avoids it.
 - Logs: `~/software/aws/logs/g1/`, `~/software/aws/logs/g2/`.
 
+## Our own GPU image (2026-12-17)
+
+`charm-dev-gpu-cuda13.5-recharm-3f7647bb3-20261217` (tagged; 45 GB disk, 14 GB
+used), made on a g4dn.xlarge from our CPU image. Recipe, all from Amazon
+Linux 2023's own repositories:
+
+    sudo dnf -y install nvidia-release           # enables the amazonlinux-nvidia repo
+    K=$(uname -r); sudo dnf -y install kernel6.18-devel-${K%.x86_64} kernel6.18-modules-extra-${K%.x86_64}
+    sudo dnf -y install nvidia-driver-cuda kmod-nvidia-open-dkms   # driver 620.70.10, open module via dkms
+    sudo dnf -y install cuda-toolkit             # 13.5.1, 8.9 GB; /usr/local/cuda -> cuda-13.5
+    # then the EFA installer (see the EFA section) for its libfabric 2.7
+
+- Install the kernel devel and modules-extra packages for the RUNNING kernel
+  before the driver: the driver wants `kernel-modules-extra`, and the 6.1
+  kernel's package also provides that name. A later kernel update needs the
+  matching `kernel6.18-devel` for dkms to rebuild the module.
+- `nvidia-open` pulls 189 packages (gtk3, X libraries); not needed headless.
+- **The EFA installer's libfabric is required even without an EFA device:**
+  the distribution's libfabric 1.14 has no provider with CUDA FI_HMEM, so a
+  CUDA build of LCI cannot start. Build with `OFI_ROOT=/opt/amazon/efa
+  PKG_CONFIG_PATH=/opt/amazon/efa/lib64/pkgconfig` and run on one node with
+  `FI_PROVIDER=shm LCI_ATTR_OFI_PROVIDER_NAME=shm LCI_ATTR_BACKEND=ofi`.
+  Verified on the image: megatest of a CUDA build passes with 1 process x 2
+  PEs and with 2 processes x 2 PEs.
+- Nothing named `lci*` under `/opt`; the only login script added is the EFA
+  installer's `zippy_efa.sh` (PATH entries for efa and openmpi). The CUDA
+  packages add ld.so.conf entries.
+- Use it in place of Aditya's GPU image, which redirects builds (above).
+- On a ONE-GPU instance (g4dn.4xlarge, Aditya's image, 2026-12-17)
+  `tests/charm++/cuda/migmanifest`'s two-process channel line fails every
+  time, on unpatched recharm d53ae99b1 as well: `-chan round 0 did not finish
+  in 20 s: 32/32 takes, 16 arrivals, 32 dones`. It passed on a 4-GPU
+  g4dn.12xlarge the evening before. Not investigated.
+
 ## More EFA results (2026-12-16, run for reconverse#393)
 
 - Reconverse's own tests (cmake `-DRECONVERSE_AUTOFETCH_LCI2=ON
