@@ -176,3 +176,8 @@
 - For a rejection inside a lower layer, read what the caller does after the call regardless of the result (`CkLocMgr::updateLocation` still notifies index listeners), then follow each released message once round: it ends only if the answering PE's state changes between rounds (C2).
 - A true "it is on you" has exactly two states behind it (here, or in transit with the arrival already sent); checking those two settles "can a needed update be lost" (A0).
 - For a test of a late-answer race, check which PEs share a process on each Makefile line; a round trip inside one process can beat a self-queued message (F1: `recreate`'s smptest `+p4 ++ppn 2` put home and sender together).
+
+## 2026-12-17, charm #4540
+- "QD can be declared before X that a completion handler does after QdProcess": on reconverse there is no comm thread; the PE thread running the completion sends its next QD report only after the handler returns, so X is covered. Rejected ORD-F2 on this basis.
+- "A 0-byte isomalloc context": only contexts with isMigratable are pupped, and isMigratable is set only with the stack allocation (threads.cpp CthAllocateStack), so a pupped context is never empty. Rejected SIM-P1.
+- Measured rows in a site report (here ACK-UNKNOWN.md's "bounced" column) settle path-reach questions without a run.
