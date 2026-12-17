@@ -113,6 +113,43 @@ about 30 `launch-wizard-*` security groups, and 29 AMIs. The newest AMIs are
 `charm-lci-gpu-norestart-20261209-200529` (x86_64); the 2025 ones are UCX
 builds. None is tagged for this project.
 
-## Image, toolchain, build, launch, traps
+## Starting and stopping a cluster
 
-Not yet written: filled in as the first 2-node EFA run is set up.
+`~/software/aws/cluster.py` (run with `~/software/aws/venv/bin/python`; first
+tested 2026-12-16 with 2 x c6i.large spot, started, reached by ssh, removed):
+
+- `setup` (done once, 2026-12-16): key pair `charm-dev-key`, private half in
+  `~/.ssh/charm-dev-aws.pem`; security group `charm-dev-sg` with ssh from the
+  laptop's address at that time and all traffic between members. Rerun
+  `setup` when the laptop's address changes; it replaces the ssh rule.
+- `up NAME --type T --count N [--spot] [--efa] [--az us-east-2a] [--max-hours H]`
+  prints price x count x max-hours and refuses above $25 without
+  `--over-limit-ok`. Uses one `run_instances` call (all N or none), a cluster
+  placement group `charm-dev-NAME-pg` (not for T types), and the latest
+  Amazon Linux 2023 unless `--ami` is given. Login user `ec2-user`.
+- Each instance runs `shutdown -h +<max-hours>` at boot with shutdown
+  behaviour "terminate", so it removes itself without the laptop.
+- `status [--month]`, `hosts NAME`, `down NAME | --all`. `down` ends with a
+  count of instances, volumes, placement groups and open spot requests that
+  still carry the tags; all four must be 0.
+- Log of every create and delete: `~/software/aws/logs/runs.jsonl`.
+
+## Image, toolchain, build, launch
+
+Not yet written. The stock Amazon Linux 2023 image has no gcc, cmake, git or
+libfabric (`fi_info`); they must be installed or baked into an image.
+
+## Traps
+
+- Spot capacity is per zone: 2 x c6i.large spot failed in us-east-2b with
+  `InsufficientInstanceCapacity` and started in us-east-2a seconds later. The
+  error message names the zones that have capacity. Spot prices differ by
+  zone as well (c5n.9xlarge 0.62 to 0.79 on 2026-12-16).
+- After a spot instance is terminated and its request cancelled,
+  `describe-spot-instance-requests` still lists the request as `active` for
+  up to about a minute. `down` waits for that.
+- A security group description rejects the apostrophe character.
+- `run_instances` with `DryRun=True` fails on a placement group that does not
+  exist yet, so the dry run cannot validate a request that would create one.
+- Private-network round trip between two c6i.large in one cluster placement
+  group: 0.13-0.35 ms by ping (tcp path, not EFA).
