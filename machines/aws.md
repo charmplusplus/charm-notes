@@ -271,17 +271,27 @@ Setup on each node, on top of the recharm image:
   `lci::progress_read`. The LCI on Aditya's image (14fc08e) starts on tcp by
   staging device buffers through host memory, and a put from another process
   then delivers zeros. That run had no EFA interface.
-- **With an EFA interface the efa provider offers FI_HMEM on a G instance**
-  (checked 2026-12-16 on one g4dn.8xlarge, EFA driver 2.17.2g, libfabric
-  2.1.0amzn5.0, gdrdrv loaded): `/sys/class/infiniband/<dev>/device/p2p`
-  reads `NVIDIA`, and `fi_info -p efa -c FI_HMEM` returns fabric `efa` (not
-  `efa-direct`) with `FI_MR_HMEM`. Capability only: no device transfer has
-  been run, and whether the NIC reads GPU memory or the provider copies is
-  not checked. An earlier note here said GPUDirect exists only on p4d/p5;
-  that was a recollection and is withdrawn.
+- **EFA on g4dn cannot carry GPU memory for LCI** (run 2026-12-16, 2 x
+  g4dn.12xlarge with EFA, reconverse 84b603e and charm phase6-g5, LCI
+  60e8298 built with CUDA): every program aborts at LCI start
+  (`backend_ofi.cpp:122 ... No data available`). libfabric's log: "For CUDA
+  and libfabric API version <1.18 EFA cannot support FI_HMEM because the EFA
+  device does not have RDMA support", "Unable to register CUDA device buffer
+  via dmabuf: Operation not supported", "Failed to register CUDA buffer with
+  the EFA device". LCI asks with `FI_VERSION(1,6)` plus FI_HMEM, so the list
+  is empty.
+- **`fi_info -p efa -c FI_HMEM` returning an entry, and
+  `/sys/class/infiniband/<dev>/device/p2p` reading `NVIDIA`, do not mean a
+  CUDA program can use the device** (both were true on these nodes): fi_info
+  asks with the current API version. Test with the program, with
+  `FI_LOG_LEVEL=info`, before planning a run around a capability listing.
+- So on AWS G instances a CUDA build of LCI starts only under
+  `FI_PROVIDER=shm` (one node, and two-process transfers crash there); device
+  transfers between nodes need an EFA device with RDMA (p4d/p5 class, not
+  tried) or a change in LCI.
 - An aborting test takes 8-15 s on these images because systemd-coredump
   writes a core; `ulimit -c 0` in the launcher avoids it.
-- Logs: `~/software/aws/logs/g1/`.
+- Logs: `~/software/aws/logs/g1/`, `~/software/aws/logs/g2/`.
 
 ## More EFA results (2026-12-16, run for reconverse#393)
 
@@ -304,6 +314,14 @@ Setup on each node, on top of the recharm image:
 
 ## Traps
 
+- **Keys expire during long sessions:** boto3 calls made outside
+  `cluster.py`'s `ensure_login()` fail with `main() got an unexpected keyword
+  argument 'interactive'` once the hour is up; run `aws login --force-refresh`
+  (it worked without Duo 4 hours after the login) or call
+  `cluster.ensure_login()` first.
+- `crun.sh` picks a random port (20000-39999) for LCT's tcp bootstrap; in a
+  151-line test pass one line failed with `bind() ... Address already in
+  use`. Not yet fixed.
 - **Spot reclaim (2026-12-16 21:37):** one of two c6i.4xlarge spot instances
   was terminated by AWS 5 minutes after start ("Spot instance termination,
   service initiated"), the first reclaim in 7 launches that evening. The node
