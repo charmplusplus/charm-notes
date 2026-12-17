@@ -177,9 +177,14 @@ node: `~/crun.sh -n NPROCS -H hostfile [-x VAR=VALUE] ./app +pe NPROCS`.
   the first node over NFS (`/etc/exports`: `/home/ec2-user/charm
   172.31.0.0/16(rw,sync,no_root_squash,no_subtree_check)`, `systemctl start
   nfs-server`) and mount it at the same path on the others.
-- The launcher does not stop the other ranks when one aborts, and killing the
-  launcher leaves remote ranks running: after a failed run, `pkill -9 -x
-  <app>` on every node. Put a `timeout` around every run.
+- Since 2026-12-16 21:36 `crun.sh` returns the exit status of the rank that
+  failed first, kills the remaining ranks (and their children)
+  `CRUN_GRACE` seconds later (default 10), turns core dumps off, and prints
+  no rank prefix. It works as `TESTRUN_LAUNCHER="$HOME/crun.sh -x
+  FI_PROVIDER=tcp -x LCI_ATTR_BACKEND=ofi"` with `TESTRUN_PROCS=2`, so a
+  test directory's `make test` runs across the nodes. `LD_LIBRARY_PATH` is
+  set only when `CHARM_LIB` is given (binaries carry an RPATH). Still put a
+  `timeout` around every run.
 
 Results on 2 x c6i.2xlarge, one cluster placement group, tcp provider
 (2026-12-16): pingpong, 2 processes on 2 nodes, all 19 phases, about 56 us
@@ -265,7 +270,15 @@ Setup on each node, on top of the recharm image:
   tests pass and every two-process transfer dies with SIGSEGV in
   `lci::progress_read`. The LCI on Aditya's image (14fc08e) starts on tcp by
   staging device buffers through host memory, and a put from another process
-  then delivers zeros. GPUDirect RDMA exists only on p4d/p5 with EFA.
+  then delivers zeros. That run had no EFA interface.
+- **With an EFA interface the efa provider offers FI_HMEM on a G instance**
+  (checked 2026-12-16 on one g4dn.8xlarge, EFA driver 2.17.2g, libfabric
+  2.1.0amzn5.0, gdrdrv loaded): `/sys/class/infiniband/<dev>/device/p2p`
+  reads `NVIDIA`, and `fi_info -p efa -c FI_HMEM` returns fabric `efa` (not
+  `efa-direct`) with `FI_MR_HMEM`. Capability only: no device transfer has
+  been run, and whether the NIC reads GPU memory or the provider copies is
+  not checked. An earlier note here said GPUDirect exists only on p4d/p5;
+  that was a recollection and is withdrawn.
 - An aborting test takes 8-15 s on these images because systemd-coredump
   writes a core; `ulimit -c 0` in the launcher avoids it.
 - Logs: `~/software/aws/logs/g1/`.
