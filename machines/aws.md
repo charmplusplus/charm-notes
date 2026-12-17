@@ -6,9 +6,28 @@ Keep project status out of this file.
 
 ## Account and access
 
-- Illinois-managed AWS account (Kale's). Login method, role names and the
-  restrictions the university places on IAM, budgets and service quotas:
-  UNVERIFIED, to be filled in at first login.
+- Illinois-managed AWS account (Kale's, provisioned through CSL). Console
+  login: `https://aws.illinois.edu` > "Log in to AWS" > NetID password and Duo
+  > SAML role page offering `Admins` and `Prisma`; pick `Admins`. There is no
+  IAM Identity Center, so `aws configure sso` does not apply. Command-line
+  login method: not yet set up.
+- **This is the account Aditya Bhosale's charm-aws runs used** (seen in the
+  console 2026-12-16): it holds an IAM user `aditya` with an access key, 29
+  AMIs named `charm-*` (ucx, lci, gpu, arm, charm4py variants), one VPC with
+  two subnets (one named `efa-az1`, the other the subnet hard-coded in his
+  `aws.py`), and one stopped t3.large instance named `charm`. Those resources
+  are his: read them, do not modify or delete them.
+- EC2 vCPU quotas in us-east-2 are already raised (2026-12-16): Standard
+  on-demand 768, Standard spot 512, HPC on-demand 192, G/VT on-demand 128,
+  G/VT spot 128, P on-demand 192. No quota request is needed for the first
+  milestones.
+- A budget named "Default budget" exists (amount not yet read). Spend before
+  this work started: $3.35 month to date on 2026-12-16, $2.31 in November
+  (AMI snapshot storage, inferred).
+- Console trap: `get_page_text` through the Chrome extension returns "Unable
+  to load content" on EC2 and VPC console pages although the page renders;
+  read those pages from screenshots. Service Quotas, IAM and Billing pages
+  return text.
 - Home region: **us-east-2** (Kale, 2026-12-16; also the default of Aditya
   Bhosale's `charmplusplus/charm-aws` tool).
 - Credentials live only in `~/.aws` and `~/.ssh` on the laptop. Never in a
