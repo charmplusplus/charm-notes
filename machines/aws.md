@@ -436,3 +436,26 @@ Linux 2023's own repositories:
   Alternating placement with crun.sh: a hostfile listing the hosts A, B, A, B.
 - Private-network round trip between two c6i.large in one cluster placement
   group: 0.13-0.35 ms by ping (tcp path, not EFA).
+
+## EFA without RDMA read (c5n): gets in flight at exit abort the target (2026-12-17)
+
+c5n's EFA device has no native RDMA read (`ibv_devinfo`: `max_qp_rd_atom 0`;
+`fi_info -p efa -f efa-direct -c FI_RMA` returns -61), so libfabric 2.7 emulates
+`fi_read`: the target's provider sends the data from the target buffer under
+that buffer's registration. A program that exits with gets still in flight
+(`tests/charm++/persistent` `region_holds ... -nocounter -get`, last round)
+makes the target close the registration in `deregisterAllMemory` and the
+provider then calls `abort()` inside `fi_cq_read` with "EFA internal error: (5)
+Local memory registration is invalid" (`EFA_IO_COMP_STATUS_LOCAL_ERROR_INVALID_LKEY`).
+The completion belongs to no operation LCI posted, so LCI's error branch never
+runs. tcp abandons such gets without a message. To find the operation: build
+LCI with `-DLCI_DEBUG=ON`, run with `FI_LOG_LEVEL=warn FI_LOG_PROV=efa`, and
+break on `abort`. Logs: laptop `~/software/aws/logs/e4/`. Owner of the cure:
+the commperf project.
+
+Other facts from the same run: the GPU image `ami-0f0064f7146dfc22f` boots on
+c5n and its CPU build runs over efa with no installer step or reboot (23
+minutes of node time for a diagnosis); spot c5n.9xlarge had no capacity in
+us-east-2a or 2b at 09:00 CST on a weekday, on demand started at once;
+`crun.sh`'s free-port choice and variable forwarding are verified. reconverse
+#397 (no registration for a 0-byte region) cures the `ref_post` abort on efa.
