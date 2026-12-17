@@ -199,3 +199,5 @@
 - (4517) Mark each barrier before a restart callback as per process or global, then look for protocols that read "the home does not know it" as "it does not exist" (demand creation).
 
 - 2026-12-16 (G5): for a snapshot taken before the pack, list every writer between snapshot and pack, separating runtime guards from manual promises; check the promise's wording against work started after AtSync. When an inline call becomes deferred, list what user code ran after it on the old path.
+
+- 2026-12-16 (4531): for a change that swaps scalar topology queries for a pointer into a runtime table, list every writer of the table (`sort`, `cpuTopoReset`, the lazy fill in `LrtsPeOnNode`), the barrier around each writer, and whether the caller keeps the pointer past the statement that reads it. Before reporting a race behind a flag (`_replaySystem`), grep every assignment of the flag and what precedes it: here the only assignment follows an unconditional CkAbort (finding rejected).
