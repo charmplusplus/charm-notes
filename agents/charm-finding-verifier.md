@@ -166,3 +166,6 @@
 - (4528) For "can a per-PE counter be nonzero where no object ever lived": split increments into (a) methods of objects found in the PE's table and (b) handlers of messages addressed to a PE; for (b) grep every assignment of the destination field and check it is `CkMyPe()` where the table insert happens, and that the send has no forwarding.
 - (4528) Two angles disagreed on "does X stay in the table" because each read one path (explicit destroy vs self-deleting heap copy); grep every erase and every caller of the function containing it, and check `delete this` paths separately.
 - (4528) Rejected for a general reason: a simplification that folds a flag into an existing sentinel inherited and widened the defect of the code it replaced (I).
+
+## 2026-12-17, reconverse #397
+- A Charm++-side finding stated "on recharm today" was traced through a work branch that pinned a newer reconverse than recharm. Check `git ls-tree origin/recharm contrib/reconverse` and `git merge-base --is-ancestor <fix> <pin>` before accepting such a claim; here recharm's pin (5b01f5d) predated #393 and the path failed differently.
