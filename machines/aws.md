@@ -312,6 +312,30 @@ Setup on each node, on top of the recharm image:
   -x` cannot match binary names longer than 15 characters (use `pkill -f`
   with the absolute path). Logs and `results.html`: `~/software/aws/logs/e2/`.
 
+## CI test directories across two nodes (2026-12-16, 2 x c6i.4xlarge, tcp)
+
+- Recipe: build the tree on node 1 (shared over NFS), then from the tree
+  `DIRS="<TEST_DIRS of reconverse-ci.yaml>" CI_RESULTS=~/ci-results-2node
+  TESTRUN_PROCS=2 TESTRUN_VA_RANDOMIZATION=1 TEST_TIER=full CI_TIMEOUT=600
+  TESTRUN_LAUNCHER="$HOME/crun.sh -x FI_PROVIDER=tcp -x LCI_ATTR_BACKEND=ofi"
+  .github/ci/run-tests.sh build 2p` and `... test 2p`, with `CHARMC` set as
+  CI does. No test Makefile calls lcrun directly, so every multi-process
+  line goes across the nodes. Build 2 minutes, test pass 44 minutes.
+- Result at recharm `3f7647bb3`: 72 of 76 directories pass. `objid_wide`,
+  `load_balancing/migrate_then_atsync` and `persistent` timed out and
+  `reduction_empty_kid` failed (the launcher's port was in use); each failing
+  line passed on rerun and all four pass on one node.
+- **About 1% of two-process launches across two hosts hang or abort during
+  start-up** (8 of about 790; 0 of 450 with both ranks on one host, with
+  lcrun or crun.sh). Hung runs print nothing; gdb shows rank 0 in
+  `ConverseInit -> CommBackendLCI::barrier -> progress` while rank 1 is past
+  that barrier. The aborts are `lci::peer_failure_error: Network completion
+  failed for peer rank N` in `CommBackendLCI::init` or `::barrier`. Not yet
+  filed. Backtraces: `~/software/aws/logs/c2/extract/hang/`.
+- 64 test lines force one process and run on node 1 only; five directories
+  have no two-process line in this build (`cxx_standard`, `objloads`,
+  `dynamic_insertion_deletion`, `rescale`, `tests/util/rangeheap`).
+
 ## Traps
 
 - **Keys expire during long sessions:** boto3 calls made outside
