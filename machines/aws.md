@@ -304,6 +304,15 @@ Setup on each node, on top of the recharm image:
 
 ## Traps
 
+- **Spot reclaim (2026-12-16 21:37):** one of two c6i.4xlarge spot instances
+  was terminated by AWS 5 minutes after start ("Spot instance termination,
+  service initiated"), the first reclaim in 7 launches that evening. The node
+  held the tree, the build and the NFS export, so the run was lost, and the
+  other node's NFS mount (`hard`) would hang on any access. Use spot for
+  short runs someone is watching; use on-demand (about 2.7 times the price
+  for c6i) for unattended runs of an hour or more, or keep the tree on a
+  volume that outlives the instance. After a reclaim, run `cluster.py down
+  NAME` at once: the surviving node keeps charging.
 - Spot capacity is per zone: 2 x c6i.large spot failed in us-east-2b with
   `InsufficientInstanceCapacity` and started in us-east-2a seconds later. The
   error message names the zones that have capacity. Spot prices differ by
