@@ -197,3 +197,5 @@
 - (lazydel) For a restart rule "re-delegate after a restart", check proxies the runtime delegated without a user call (section auto-delegation is the default) and whether the generated re-delegation call returns early once the proxy reads as delegated.
 - (lazydel) For a doc sentence "no send writes X", grep the send paths for assignments through a reference into the proxy (`s.get_val() = entry`); on a readonly that write races with the other PEs' reads.
 - (4517) Mark each barrier before a restart callback as per process or global, then look for protocols that read "the home does not know it" as "it does not exist" (demand creation).
+
+- 2026-12-16 (G5): for a snapshot taken before the pack, list every writer between snapshot and pack, separating runtime guards from manual promises; check the promise's wording against work started after AtSync. When an inline call becomes deferred, list what user code ran after it on the old path.

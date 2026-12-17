@@ -149,3 +149,5 @@ Angle added 2026-12-05 at Kale's request: keep the runtime from growing a branch
 - (lazydel) Put a restart property in the type's own pup (CkSectionInfo) instead of in one holder's pup (CkSectionID); that covers holders in user code too.
 - (lazydel) When several user-facing entries each dereference the same cookie, one accessor with the NULL test replaces the per-entry checks and gives one abort message.
 - (4517) Before accepting a saved counter that keeps ids unique across a restart, list everything in the checkpoint that stores an id; if nothing does, assigning new ids at restore removes the counter.
+
+- 2026-12-16 (G5): price the blocking version of an asynchronous copy protocol at a load-balancing step before accepting holds and deferrals; count the states the split creates (here a new abort existed only because copy and pack were separated). Check a recorded decision's premise against the code (Q116's "(b) needs (a) for the mock" was false: mock device memory is host memory).

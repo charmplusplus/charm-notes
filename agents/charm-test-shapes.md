@@ -178,3 +178,5 @@
 - (lazydel) For a check placed before a "sender is the root" test, run both a root sender and a non-root sender; with only one, a mutant that keeps the check on one side passes.
 - (4517) When a fix saves per-PE state by PE number, trace a chain of restarts N -> fewer -> N and ask which file holds the state of a PE that is absent in the middle run. Run the middle checkpoint right after the restart: new elements created there raise PE 0's counter and hide the defect.
 - (4517) Explicit `insert(onPE)` on an array without bounds gives exact id counters per PE; `[createhere]` ids depend on timing.
+
+- 2026-12-16 (G5): reconverse's mock device runs all streams of a PE through one FIFO and lands a copy two polls after issue, so "X waits for the runtime's copy" is undecidable under the mock; lag the runtime-stream ops or run mutants. A test hook that refuses before the backend call leaves the backend's failure branch untested (regfail TS-F1).
