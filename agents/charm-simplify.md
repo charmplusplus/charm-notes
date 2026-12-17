@@ -160,3 +160,6 @@ Angle added 2026-12-05 at Kale's request: keep the runtime from growing a branch
 
 ## 2026-12-17, reconverse #399
 - For "wait for X before teardown" over LCI, grep LCI for pending_ops / test_drained / wait_drained before accepting a backend-side count: LCI counts every user-posted op per endpoint (including buffer-copied puts it reports done at post), and free_device already drains; the fix was moving LCI's drain earlier. Adopted; it removed 8 count sites and two hot-path atomics.
+
+## 2026-12-17, reconverse IPC handle bytes
+- Before accepting "the vendor returns different bytes per call", read the probe's source and the runtime wrapper for uninitialized output buffers. Here both declared hipIpcMemHandle_t without zeroing; HIP fills ~52 of 64 bytes; a 55-line owner-side cache became a memset.
