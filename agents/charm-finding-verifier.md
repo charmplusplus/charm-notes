@@ -181,3 +181,8 @@
 - "QD can be declared before X that a completion handler does after QdProcess": on reconverse there is no comm thread; the PE thread running the completion sends its next QD report only after the handler returns, so X is covered. Rejected ORD-F2 on this basis.
 - "A 0-byte isomalloc context": only contexts with isMigratable are pupped, and isMigratable is set only with the stack allocation (threads.cpp CthAllocateStack), so a pupped context is never empty. Rejected SIM-P1.
 - Measured rows in a site report (here ACK-UNKNOWN.md's "bounced" column) settle path-reach questions without a run.
+
+## 2026-12-17, charm#4270 RDMA destination alignment (local pre-PR, reconverse rdma-align-64 014520e + charm rdma-align-64 e46914e3b)
+- For "allocation failure returns NULL to the caller", read the last lines of the allocating function: CommBackendLCI::malloc ends with CmiAbort. Rejected the ordering pointer on this basis.
+- When two angles disagree on keep/drop, look for a third form that satisfies both and the cheapest measurement that decides.
+- For "is the backend null in one process", read the end of comm_backend::init (constructed, then deleted when gNumNodes == 1).

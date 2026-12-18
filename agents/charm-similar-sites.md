@@ -170,3 +170,7 @@
 
 ## 2026-12-17, reconverse #397
 - For a "never register X" rule: `git grep -n register_memory -- src` shows one LCI registration call (getDeviceMR), so spend the effort on callers that bypass `CmiNcpyBuffer::init`'s `cnt > 0` check: direct `CmiSetRdmaBufferInfo` callers and direct `registerMem()` calls, including the charmxi-generated one (`xi-Parameter.C`), which a grep of src/ck-core misses.
+
+## 2026-12-17, charm#4270 RDMA destination alignment (local pre-PR, reconverse rdma-align-64 014520e + charm rdma-align-64 e46914e3b)
+- For an "every NIC-written destination is aligned" rule, list issueAm/issueRget/issueRput outside comm_backend in reconverse, and in charm every CmiNcpyBuffer/CkNcpyBuffer destination built from a runtime- or library-allocated pointer (`malloc(`, `new char[`). pup_util.C pup_buffer and AMPI setSystemBuf buffers were the two outside ckrdma.C.
+- glibc allocations above the mmap threshold come back at page + 16.

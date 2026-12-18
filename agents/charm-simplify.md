@@ -163,3 +163,9 @@ Angle added 2026-12-05 at Kale's request: keep the runtime from growing a branch
 
 ## 2026-12-17, reconverse IPC handle bytes
 - Before accepting "the vendor returns different bytes per call", read the probe's source and the runtime wrapper for uninitialized output buffers. Here both declared hipIpcMemHandle_t without zeroing; HIP fills ~52 of 64 bytes; a 55-line owner-side cache became a memset.
+
+## 2026-12-17, charm#4270 RDMA destination alignment (local pre-PR, reconverse rdma-align-64 014520e + charm rdma-align-64 e46914e3b)
+- Find write-only header state by listing the accessor macros and grepping each for callers, then grepping reads of the field that carries the same fact (MRFIELD).
+- An added assert pinning a parameter: count the callers; if free already assumes the value, drop the parameter.
+- Grep `posix_memalign|_aligned_malloc` before accepting new `#ifdef _WIN32` aligned-allocation blocks.
+- A cross-repo dependency can be made a compile error through a constant only the new lower layer defines.

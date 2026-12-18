@@ -147,3 +147,8 @@ Every PE sending a message to PE 0, or PE 0 sending P (or E) point-to-point mess
 - (4530) To bound a walk over a cache map across a long run, grep for its erase or clear: `idx2id` has neither, so it holds every index the PE ever created, received or addressed by index. To learn whether an application inserts with an explicit PE (which separates the id's home from the index home), grep its `.insert(` calls for a trailing PE argument.
 - (4528, own fix cc3d9854d) For a change confined to a `CcdPERIODIC_*` callback, check how often the callback runs and how often the changed code runs inside it, then cost loops per process per minute; this settles "not applicable" in under 10 calls.
 - (4528) A per-rank array written once per tick costs nothing measurable even with 16 ranks per cache line; false sharing matters only at per-message rates.
+
+## 2026-12-17, charm#4270 RDMA destination alignment (local pre-PR, reconverse rdma-align-64 014520e + charm rdma-align-64 e46914e3b)
+- reconverse `comm_backend::malloc`'s fallback is the allocator for every one-process run (init exits the backend when gNumNodes == 1) and every LCW run (no malloc override); a change there is on the common-regime hot path.
+- LCI slot = pow2(request + 48). To cost a header-layout change, write the request formula before and after.
+- glibc `posix_memalign` with alignment > 16 bypasses tcache and takes the arena lock (before 2.38); charm's reconverse build uses glibc unless RECONVERSE_USE_JEMALLOC.

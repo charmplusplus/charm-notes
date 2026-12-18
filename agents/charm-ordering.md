@@ -211,3 +211,8 @@
 ## 2026-12-17, G5 later round
 - A new blocking poll placed between a "nothing in flight" check and a later "abort if in flight" check can complete the very thing the later check should catch: move the check above the wait. List every `onComplete(` registrant across both repositories to know what a poll can run.
 - A flush done as a side effect of a guarded "landed?" query (`countsAsked`) is a missing flush on the unguarded path.
+
+## 2026-12-17, charm#4270 RDMA destination alignment (local pre-PR, reconverse rdma-align-64 014520e + charm rdma-align-64 e46914e3b)
+- For an allocator layout change, list every address handed to another thread, the fields read before and after the handoff, and their byte ranges in the slot; disjoint ranges plus an unchanged handed address clears it.
+- `git grep -n -E "ALIGNBUF|sizeof\(mempool_header\)|out_of_pool_header|GetMemHndl" <sha> -- src` lists every pool-layout reader in reconverse.
+- Check `mempool_large_malloc` separately for slot-alignment claims.
