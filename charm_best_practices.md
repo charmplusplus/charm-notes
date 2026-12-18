@@ -146,6 +146,22 @@ runtime-level work.
   mod 64 and compare against a raw tool (`cxi_read_bw`/`cxi_write_bw` from
   libcxi) or a minimal libfabric program at the same offsets. Fix direction:
   align RDMA destinations (at least large ones) to 64 bytes.
+  FOLLOW-UP 2026-12-18 (same machine and setup): aligning `CmiAlloc` data and the
+  zero-copy receive buffer to 64 bytes brought the Direct API 4 MB get from 841
+  to 197 us (raw NIC 199) and the entry-method zero-copy 4 MB one-way time from
+  847 to 214 us, now faster than a plain message at 1-16 MB; plain messages
+  gained too (4 MB round trip 798 -> 378 us). 32-byte alignment is NOT enough:
+  offsets 8, 32 and 96 are as slow as 16; every multiple of 64 is fast, and 128
+  or 256 adds nothing. The penalty starts below 1 MB (a 64 KB read 1.7x).
+  DEVICE MEMORY has it too, and how much depends on where the GPU sits: into
+  memory of a GPU that shares a PCIe host bridge with the NIC, a misaligned
+  write is ~2.2x slower and a read is not slower; into any other GPU's memory
+  (same NUMA domain, other bridge), writes are 4.5-5.3x and reads 2.6-4.2x
+  slower. The runtime cannot align a user's buffer or a user's offset into a
+  region, so user buffers that receive RDMA (Direct API buffers from `malloc`
+  or `new`, which are only 16-byte aligned; device buffers posted for a
+  zero-copy receive; offsets of puts into a region) should start at a multiple
+  of 64 bytes.
 
 ## Debugging on macOS
 

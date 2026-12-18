@@ -1093,3 +1093,22 @@ The NIC writes 2-3.5x slower into a destination that is not 64-byte aligned (see
 `--use-hp=2M` cannot run), cxi_ss1 `hugepage_threshold=1`, `device_hugepage_enable=Y`, ATS not available
 (`FI_CXI_ATS=1` gives `cxil_map: write error`). fabtests `fi_rma_bw` at `-W 1` reported only 5-7 GB/s
 everywhere; do not use it as the ceiling.
+
+Device memory and the 64-byte fix (2026-12-18, campaign files under commperf-experiments
+`g0-experiments/frontier-4270/ALIGN-VERIFY-RESULTS.md`): the same penalty exists for GCD memory, sized by the
+GCD's position. Measured with a libfabric program (`hipMalloc` + `FI_HMEM_ROCR`), 4 MB, one in flight, device
+to device, destination at 16 (or 32) mod 64 against 0:
+
+    GCD 1 + cxi0, GCD 3 + cxi1 (same host bridge)   read 177 -> 177 us    write 177 -> 377-396 us
+    GCD 0 + cxi0, GCD 2 + cxi1 (other bridge)       read 177 -> 460-492   write 177 -> 902-910 us
+
+Even GCDs never share a bridge with a NIC, so with one process per GCD half of them are in the bad case.
+Through Charm++ the same holds for CkPut into a device region at a misaligned offset (GCD 0: 928 against
+200 us) and for the `CkDeviceBuffer` receive pointer (GCD 0: 8.0 against 21.5 GB/s; GCD 1: unchanged,
+because that path is a get).
+
+**Slurm does not pass an exported `ROCR_VISIBLE_DEVICES` into `srun` steps.** The batch shell had
+`ROCR_VISIBLE_DEVICES=0,...,7` (set by Slurm); `export ROCR_VISIBLE_DEVICES=1` in the script did not reach
+the tasks (inside the step the variable was unset), and every process used GCD 0 (`c1:00.0`) instead of
+GCD 1. `HIP_VISIBLE_DEVICES=1` does reach the tasks (they reported `c6:00.0`). Gate on the PCI address the
+program reports (`hipDeviceGetPCIBusId`), not on the variable you set.
