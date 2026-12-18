@@ -459,3 +459,29 @@ minutes of node time for a diagnosis); spot c5n.9xlarge had no capacity in
 us-east-2a or 2b at 09:00 CST on a weekday, on demand started at once;
 `crun.sh`'s free-port choice and variable forwarding are verified. reconverse
 #397 (no registration for a 0-byte region) cures the `ref_post` abort on efa.
+
+## Run of 2026-12-18 (2 x c5n.9xlarge, libfabric 2.7): alignment timings, rdma_ping, sshrun
+
+- **RDMA destination alignment (charm #4550 / reconverse #402) makes no
+  difference on efa**: 4 MB Direct API get 1535 us and put 1623 us one way on
+  both builds (2.7 and 2.6 GB/s). Entry-method zero copy is slower than a
+  regular message at 1 MB (777 against 530 us) and 4 MB (2108 against 1897 us)
+  and faster at 16 MB (7.8 against 17-22 ms). Tables:
+  laptop `~/software/aws/logs/m1/item1-summary.md`.
+- **`rdma_ping` wrong data over efa is late data**: puts of 1, 7 and 63 bytes
+  are reported done at the target while the buffer still holds its previous
+  contents; one more progress call (median 1.9 us) and the data is there.
+  12 of 32 runs; 0 of 32 on tcp; 0 of 32 with `LCI_ATTR_MAX_INJECT_SIZE=0`.
+  Owner: the commperf project.
+- `sshrun` (the launcher proposed for the build, from crun.sh) passed launch,
+  variable forwarding, failure handling, interrupt and `TESTRUN_LAUNCHER` use.
+- megatest with ranks alternating between two hosts passes on recharm
+  `91cda8873` (the #4531 merge), also with 2 PEs per process and with
+  `+skip_cpu_topology`.
+- **Spot was reclaimed 9 minutes after launch** (second reclaim in 12
+  launches). **A delegated agent can stop without tearing down** (account
+  limit reached mid-run): the nodes then idle until their shutdown timer.
+  Keep `--max-hours` tight and check `cluster.py status` whenever an agent
+  ends for any reason.
+- A wait loop `while pgrep -f NAME` run through `ssh host '...'` matches the
+  remote shell's own command line and never ends; match a pid instead.
