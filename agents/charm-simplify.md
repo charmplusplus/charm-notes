@@ -169,3 +169,9 @@ Angle added 2026-12-05 at Kale's request: keep the runtime from growing a branch
 - An added assert pinning a parameter: count the callers; if free already assumes the value, drop the parameter.
 - Grep `posix_memalign|_aligned_malloc` before accepting new `#ifdef _WIN32` aligned-allocation blocks.
 - A cross-repo dependency can be made a compile error through a constant only the new lower layer defines.
+
+## 2026-12-18, HAPI +gpumap none follows the current device (local branch hapi-gpumap-none-device, base e1fd11ef2 head b2e87c676)
+- For "should X update cached state when Y is called": first check whether Y is a function or a macro over the vendor call, and whether applications call the vendor function directly (ChaNGa calls cudaSetDevice). If either holds, a per-call query is the only rule that covers every path.
+- When a change adds an abort on a resource operation, trace where the resource comes from; a pool fed by earlier calls can hand over a resource made under different state, and the abort then names the wrong cause.
+- When a note branch exists only for a mismatch that a later check turns into an abort, see whether changing the comparison makes the mismatch impossible in every mode, so the note can go.
+- Grep CpvExtern(int, <name>) across src/ck-core to find readers of a HAPI Cpv outside hapi_impl.cpp (ckdyn.C here).

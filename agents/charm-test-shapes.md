@@ -204,3 +204,7 @@
 - Persistent in-buffer delivery: `CmiGetReference(msg) > CMK_PERSISTENT_REFBASE`.
 - Coupled reconverse+charm changes: `CHARM_REF: <branch>` in the reconverse PR body pairs them in charm-ci.yml; check `git ls-tree <head> contrib/reconverse`.
 - Count runs per CI step before crediting a "now also runs in N processes" Makefile line.
+
+## 2026-12-18, HAPI +gpumap none follows the current device (local branch hapi-gpumap-none-device, base e1fd11ef2 head b2e87c676)
+- For a change that reads the current device per call, look for per-PE caches of device-bound objects filled on an earlier device; a device switch mid-run is the shape that reaches them.
+- To know whether a pooled object is reused in the next round, check whether it is returned before or after the callback is sent (hapiPollEvents sends, then pushes the event back).

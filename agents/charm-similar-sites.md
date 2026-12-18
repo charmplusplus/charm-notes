@@ -174,3 +174,8 @@
 ## 2026-12-17, charm#4270 RDMA destination alignment (local pre-PR, reconverse rdma-align-64 014520e + charm rdma-align-64 e46914e3b)
 - For an "every NIC-written destination is aligned" rule, list issueAm/issueRget/issueRput outside comm_backend in reconverse, and in charm every CmiNcpyBuffer/CkNcpyBuffer destination built from a runtime- or library-allocated pointer (`malloc(`, `new char[`). pup_util.C pup_buffer and AMPI setSystemBuf buffers were the two outside ckrdma.C.
 - glibc allocations above the mmap threshold come back at page + 16.
+
+## 2026-12-18, HAPI +gpumap none follows the current device (local branch hapi-gpumap-none-device, base e1fd11ef2 head b2e87c676)
+- For an "event record failed" rule: git grep -n -E "EventCreate|thread_local hapiEvent|_event_pool" -- src. A record fails when the event's and the stream's devices differ, not when the current device differs (CUDA Programming Guide, "Stream and Event Behavior"); query/synchronize work across devices.
+- Grep CpvAccess(my_device in src/ck-core too: ckdyn.C keeps its own reader, exposed by charm4py.
+- Stream-handle caches keyed by handle treat stream 0 / cudaStreamPerThread as one stream across devices; check them whenever a rule allows device switches.

@@ -216,3 +216,8 @@
 - For an allocator layout change, list every address handed to another thread, the fields read before and after the handoff, and their byte ranges in the slot; disjoint ranges plus an unchanged handed address clears it.
 - `git grep -n -E "ALIGNBUF|sizeof\(mempool_header\)|out_of_pool_header|GetMemHndl" <sha> -- src` lists every pool-layout reader in reconverse.
 - Check `mempool_large_malloc` separately for slot-alignment claims.
+
+## 2026-12-18, HAPI +gpumap none follows the current device (local branch hapi-gpumap-none-device, base e1fd11ef2 head b2e87c676)
+- For a change that makes a per-PE notion follow "the current X" per call, list every per-PE cache of objects created under the old X (pools, cached handles, per-stream cached fields) and ask what each holds after X changes. The HAPI event pool had no device key while fence[dev] in the same file did.
+- Apply "mode off" to a device rule: comments that describe the rule as "the current context" may be true in one mapping only.
+- A newly checked return value: enumerate every way the call can fail, not only the one the author tested (a pooled event of another device fails the same record with a correct stream).

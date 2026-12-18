@@ -152,3 +152,8 @@ Every PE sending a message to PE 0, or PE 0 sending P (or E) point-to-point mess
 - reconverse `comm_backend::malloc`'s fallback is the allocator for every one-process run (init exits the backend when gNumNodes == 1) and every LCW run (no malloc override); a change there is on the common-regime hot path.
 - LCI slot = pow2(request + 48). To cost a header-layout change, write the request formula before and after.
 - glibc `posix_memalign` with alignment > 16 bypasses tcache and takes the arena lock (before 2.38); charm's reconverse build uses glibc unless RECONVERSE_USE_JEMALLOC.
+
+## 2026-12-18, HAPI +gpumap none follows the current device (local branch hapi-gpumap-none-device, base e1fd11ef2 head b2e87c676)
+- When a change touches an accessor that has a cached sibling (hapiMyDevice / hapiMyDeviceKey), grep the callers of both before costing LB and migration paths; here every LB caller used the cached key.
+- When a "reported once" flag changes from thread_local to a process-wide atomic, look for an unconditional exchange/fetch_or on a frequent path; recommend load-then-exchange, and list the file-scope statics the hot function reads as false-sharing candidates.
+- Before costing an added call per completion, note what the function already pays (here a 1-3 us driver call); that bounds the share without a run.

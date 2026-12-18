@@ -186,3 +186,6 @@
 - For "allocation failure returns NULL to the caller", read the last lines of the allocating function: CommBackendLCI::malloc ends with CmiAbort. Rejected the ordering pointer on this basis.
 - When two angles disagree on keep/drop, look for a third form that satisfies both and the cheapest measurement that decides.
 - For "is the backend null in one process", read the end of comm_backend::init (constructed, then deleted when gNumNodes == 1).
+
+## 2026-12-18, HAPI +gpumap none follows the current device (local branch hapi-gpumap-none-device, base e1fd11ef2 head b2e87c676)
+- Kept: A (pooled event abort, misleading text; pre-existing defect, symptom changed), C comment, D, E, F, G, H, I, J. Rejected B for CUDA: cudaEventQuery accepts an event of a non-current device (Programming Guide; hapiDevPoolReapLocked already relies on it); HIP unsettled.
