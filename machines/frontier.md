@@ -1077,3 +1077,19 @@ words in every-word kernel checks of 20,000 rounds of up to 4 MiB). HIP has no G
 HIP API note: `hipHostAllocMapped` does not exist (rocm 6.2.4: undeclared identifier); code written as
 `cuda`->`hip` token substitution of `cudaHostAlloc(..., cudaHostAllocMapped)` must use
 `hipHostMalloc(..., hipHostMallocMapped)`.
+
+## RDMA bandwidth: raw tools, and destination alignment (2026-12-17)
+
+HPE's libcxi tools are installed on compute nodes and need no libfabric: `cxi_read_bw`, `cxi_write_bw`,
+`cxi_stat` (`/usr/bin`). Server and client must be two ranks of ONE srun step (separate steps get separate
+VNIs and fail with VNI_NOT_FOUND); pass `-v ${SLINGSHOT_SVC_IDS%%,*}` and give the client the server's
+hostname. Measured host-memory rates, 2 nodes, one operation in flight: read 4 MB in 199-205 us (about 21
+GB/s), write in 177-182 us (23-24 GB/s); 16 in flight 22.5 / 24.2 GB/s. A minimal libfabric RMA program reaches
+the same (189.5 / 177.2 us). NIC address-translation counters are readable without privileges under
+`/sys/class/cxi/cxi0/device/telemetry/atu_*`.
+
+The NIC writes 2-3.5x slower into a destination that is not 64-byte aligned (see charm_best_practices.md,
+"RDMA destination alignment"). Compute-node facts checked the same day: THP `never`, `nr_hugepages=0` (so
+`--use-hp=2M` cannot run), cxi_ss1 `hugepage_threshold=1`, `device_hugepage_enable=Y`, ATS not available
+(`FI_CXI_ATS=1` gives `cxil_map: write error`). fabtests `fi_rma_bw` at `-W 1` reported only 5-7 GB/s
+everywhere; do not use it as the ceiling.

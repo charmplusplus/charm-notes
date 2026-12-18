@@ -130,6 +130,23 @@ runtime-level work.
   speed `BS_200G`) show one 200 Gb/s Slingshot NIC per A40 node, 25 GB/s.
   Anything faster is a benchmark defect, not a fast runtime.
 
+- **RDMA destination alignment: a Slingshot NIC writes into memory that is not
+  64-byte aligned 2-3.5x slower, and `CmiAlloc` buffers are not aligned
+  (2026-12-17, Frontier, reconverse/LCI on libfabric cxi, 2 nodes).** A plain
+  libfabric `fi_read` of 4 MB took 189.5 us into a 64-byte-aligned buffer and
+  619.8 us into one at 48 mod 64 (destination misaligned: 3.3x for reads, 2.1x
+  for writes; a misaligned SOURCE costs nothing). Charm++'s RDMA buffers come
+  from `CmiAlloc`, whose header leaves the user data at 16 or 48 mod 64, so the
+  zero-copy APIs ran at a third of the NIC's speed at 1-8 MB and lost to plain
+  messages. Two consequences for benchmarking: (1) the buffer offset depends on
+  what was allocated before, so the SAME binary on the SAME nodes gave a 4 MB
+  get of 198 us when run over a 4-16 MB size range and 632 us over 4-8 MB, and
+  that looked like slow nodes or slow allocations for most of a day; (2) before
+  attributing an RDMA bandwidth gap to the network, log the buffer addresses
+  mod 64 and compare against a raw tool (`cxi_read_bw`/`cxi_write_bw` from
+  libcxi) or a minimal libfabric program at the same offsets. Fix direction:
+  align RDMA destinations (at least large ones) to 64 bytes.
+
 ## Debugging on macOS
 
 - **lldb strips DYLD_LIBRARY_PATH** (SIP): set it inside lldb with
