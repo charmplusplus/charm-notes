@@ -1108,7 +1108,6 @@ Through Charm++ the same holds for CkPut into a device region at a misaligned of
 because that path is a get).
 
 **Slurm does not pass an exported `ROCR_VISIBLE_DEVICES` into `srun` steps.** The batch shell had
-`ROCR_VISIBLE_DEVICES=0,...,7` (set by Slurm); `export ROCR_VISIBLE_DEVICES=1` in the script did not reach
-the tasks (inside the step the variable was unset), and every process used GCD 0 (`c1:00.0`) instead of
-GCD 1. `HIP_VISIBLE_DEVICES=1` does reach the tasks (they reported `c6:00.0`). Gate on the PCI address the
+`ROCR_VISIBLE_DEVICES=0,...,7` (set by Slurm) and in a step launched from it the variable was unset; with
+`export ROCR_VISIBLE_DEVICES=1` in the script, every process still used GCD 0 (`c1:00.0`) instead of GCD 1. `HIP_VISIBLE_DEVICES=1` does reach the tasks (they reported `c6:00.0`). Gate on the PCI address the
 program reports (`hipDeviceGetPCIBusId`), not on the variable you set.
