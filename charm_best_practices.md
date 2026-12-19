@@ -4105,3 +4105,18 @@ C2a-3 (charm#4491) showed in-process 1D-array pingpong +5.7..6.7% at 64 B-4 KiB 
 `perf c2c` (false sharing between the two PE threads) did not record on Delta compute nodes at `perf_event_paranoid=2`; it needs a lower setting or another site.
 For a performance claim on a per-message path: compare objdump of the path's functions first, then timings in aligned builds (or base built twice, A/A) before attributing a few percent to the change. Absolute pingpong times also depend on CPU binding: `srun -c4` vs. running inside a 128-core allocation gave 0.95 vs 1.5 us for the same build; compare only within one job.
 Follow-up 2026-12-15 (charm-tests session, Kale's Mac, Apple clang arm64, recharm 995175218, 9 interleaved repeats, load below 3): the same alignment flags made the build SLOWER, 1.5-6.3% (median 3.9%) on 18 of 19 one-PE paths and median 2.5% with 2 PEs in one process; over TCP loopback between 2 processes, no consistent difference. The same build against itself differed by about 1% (median over paths) in one process, 3% across processes. So alignment flags are not a fix and their sign depends on CPU and compiler: they only show that a difference is placement. Compare builds only with identical flags. Report: ~/software/charm-tests/perf-pingpong-2026-12-15/REPORT.html.
+
+## 2026-12-18: work a group does for an array element counts as PE background, and a balancer that sees only object load can make things worse (Barnes-Hut, charm #4563)
+
+The load database computes each PE's background as total - idle - measured object time (`LBDatabase::GetTime`). Anything not timed as an array element's entry method lands there:
+- work done in a group entry method on an element's behalf, for example a cache manager or DataManager that resumes the element's tree walks, serves requests for its data, or builds the tree;
+- before charm #4563, all the time of an element with `usesAutoMeasure = false`, on top of its `UserSetLBLoad` value. Central balancers add background to PE load, so it was counted twice.
+
+Measured on UIUC-PPL/barnes (Anvil, 4.19M particles):
+- object load was 20-43% of busy time; the rest was DataManager work (96% of it decomposition, tree build and moment exchange at 512 PEs);
+- that work, charged to pieces, is uncorrelated or anti-correlated with their object load (Spearman 0.008 at 128 PEs, -0.48 at 512);
+- judged on object plus charged load, balancing on object load alone raised max/avg from 1.24 to 1.9-2.0, worse than not balancing. Deciding on object plus charged load gave 1.16-1.24.
+
+If a group does work for an element, charge it to the element: call `LBManager::ObjectStart(handle)` and `ObjectStop` around it in the group's entry method. Or report the element's load yourself, now through `predictLBLoad(measured)` (#4563). Measured loads also mean nothing across steps if the application renumbers its objects every step (barnes does; a piece's particle count correlates 0.06 with its count one period later): keep object identity stable, for example with bit-vector tree indices.
+
+UIUC-PPL/barnes b27a12d itself, on more than one PE: unopened Boundary nodes are applied by both the local and the remote walk (90th-percentile force error 13.6% at theta 0.5); TreePiece key ranges are never reset; and the per-PE tree build runs inside the last piece's entry method. Fixes are in the lb-strats patch, and an upstream PR is planned after the 9.0 beta2 tag.
