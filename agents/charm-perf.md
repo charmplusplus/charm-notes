@@ -157,3 +157,9 @@ Every PE sending a message to PE 0, or PE 0 sending P (or E) point-to-point mess
 - When a change touches an accessor that has a cached sibling (hapiMyDevice / hapiMyDeviceKey), grep the callers of both before costing LB and migration paths; here every LB caller used the cached key.
 - When a "reported once" flag changes from thread_local to a process-wide atomic, look for an unconditional exchange/fetch_or on a frequent path; recommend load-then-exchange, and list the file-scope statics the hot function reads as false-sharing candidates.
 - Before costing an added call per completion, note what the function already pays (here a 1-3 us driver call); that bounds the share without a run.
+
+## 2026-12-18, charm lb-predict-load (local, before its PR; 7d9ed0d1f, round 2 5eb211d05) and diffusionlb-port (local, before its PR; 81be2748a, verified at b26b021fc)
+- (predict) For a per-element hook added to a stats pass, count what a program pays when it overrides nothing (indirect call, manager map walk, one virtual call per bound array) and compare with the base per-object cost of the pass: here 2-3x `GetObjData`'s. Registering the callback only when a class overrides the hook removes the cost.
+- (difflb) For an iterative balancer, multiply PE 0's per-round gather (one message per process root, about 3 us each) by the round limit: 40 rounds at 8,000 processes is about 1 s per step. A tree that replaces the gather must keep its messages `[expedited]` (lb-strategies dropped a CkMulticast reduction that was not: 0.3 -> 64 ms).
+- (difflb) A convergence test that divides by `max(load, 1e-12)` lets the lightest process set the round count; check for exact-zero cutoffs before claiming it always runs to the round limit.
+- (difflb) Grep balancer constructors for `LBTurn*On`: an unconditional `LBTurnCommOn()` charges every array send of the program (about 0.2-0.5 us each), also in one-process runs where the records are never used.

@@ -208,3 +208,9 @@
 ## 2026-12-18, HAPI +gpumap none follows the current device (local branch hapi-gpumap-none-device, base e1fd11ef2 head b2e87c676)
 - For a change that reads the current device per call, look for per-PE caches of device-bound objects filled on an earlier device; a device switch mid-run is the shape that reaches them.
 - To know whether a pooled object is reused in the next round, check whether it is returned before or after the callback is sent (hapiPollEvents sends, then pushes the event back).
+
+## 2026-12-18, charm lb-predict-load (local, before its PR; 7d9ed0d1f, round 2 5eb211d05) and diffusionlb-port (local, before its PR; 81be2748a, verified at b26b021fc)
+- (predict) Addition to the 2026-12-17 Windows note: when a branch touches src/ck-core the PR tier gives the Windows job only SHORT_DIRS, so an ungated `TESTRUN_PROCS=3` line in a new TEST_DIRS directory passes the PR's Windows check and exits 127 (no lcrun) in every full-tier run.
+- (predict) For a user hook called inside a runtime loop, list what the hook may do (destroy, migrateMe, insert, send) and write one misuse test per action through the aborts macro; destroy and insert each corrupted `GetObjData` memory without an error.
+- (predict, difflb) Name a mutant for each decision and each one-sided assertion: an upper bound alone (`bg < bound`) passes a mutant that clamps at 0, so add the lower side with a deterministic quantity (a 40 ms spin outside any element); deleting DiffusionLB's "stay" pass or zeroing `commDelta` failed no row.
+- (difflb) A Makefile line prefixed with `$(RUN_PROCS3)` sets `TESTRUN_PROCS=3` itself, so it runs in every CI step that runs its block (x86 1p and 2p, syncft 1p and 2p, macOS nightly repeats); gate it with `ifneq ($(filter 2,$(TESTRUN_PROCS)),)` to run it once.

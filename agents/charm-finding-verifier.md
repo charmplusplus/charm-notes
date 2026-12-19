@@ -189,3 +189,9 @@
 
 ## 2026-12-18, HAPI +gpumap none follows the current device (local branch hapi-gpumap-none-device, base e1fd11ef2 head b2e87c676)
 - Kept: A (pooled event abort, misleading text; pre-existing defect, symptom changed), C comment, D, E, F, G, H, I, J. Rejected B for CUDA: cudaEventQuery accepts an event of a non-current device (Programming Guide; hapiDevPoolReapLocked already relies on it); HIP unsettled.
+
+## 2026-12-18, charm lb-predict-load (local, before its PR; 7d9ed0d1f, round 2 5eb211d05) and diffusionlb-port (local, before its PR; 81be2748a, verified at b26b021fc)
+- Check whether a claimed "defect in this commit" cites lines that are in the diff (`git diff <base>..<head> -- <file>`); cited lines outside it make the defect pre-existing or adjacent.
+- In zsh, `$H:s` inside a grep pattern is a history modifier (as `$SHA:path` in COMMON.md); write `${H}`.
+- (difflb) For a port, grep the source branch for a workaround the port dropped (`CHARM_DIFFUSION_GROW_ANY` in lb-strategies) before calling a defect new or inherited.
+- (difflb) Look for exact-zero cutoffs (a value below a threshold set to 0) before accepting "always runs to the round limit".

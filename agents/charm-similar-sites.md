@@ -179,3 +179,8 @@
 - For an "event record failed" rule: git grep -n -E "EventCreate|thread_local hapiEvent|_event_pool" -- src. A record fails when the event's and the stream's devices differ, not when the current device differs (CUDA Programming Guide, "Stream and Event Behavior"); query/synchronize work across devices.
 - Grep CpvAccess(my_device in src/ck-core too: ckdyn.C keeps its own reader, exposed by charm4py.
 - Stream-handle caches keyed by handle treat stream 0 / cudaStreamPerThread as one stream across devices; check them whenever a rule allows device switches.
+
+## 2026-12-18, charm lb-predict-load (local, before its PR; 7d9ed0d1f, round 2 5eb211d05) and diffusionlb-port (local, before its PR; 81be2748a, verified at b26b021fc)
+- (predict) When a change moves time from one category to another (background to object time), reread every test that creates the moved quantity and ask whether it can still fail: lbsweep `-spin` passed on head but no longer tested unit weights (removing `useUnitWeights ||` from the balancers failed no line).
+- (predict) For a documented exception named for one base class ("CentralLB skips the hook on 1 PE"), grep the sibling base classes for the same early return: `DistBaseLB::barrierDone` and `HybridBaseLB::InvokeLB` also return; TreeLB does not.
+- (difflb) For a new balancer, list the LBManager calls its siblings make each step (`stepSyncBit`, `setStepSyncResume`, `nextLoadbalancer` in DistributedLB, CentralLB, TreeLB) and grep the new one for each; DiffusionLB made none, which gave two defects (sync bit, balancer chain).

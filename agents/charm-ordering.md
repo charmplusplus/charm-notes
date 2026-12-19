@@ -221,3 +221,10 @@
 - For a change that makes a per-PE notion follow "the current X" per call, list every per-PE cache of objects created under the old X (pools, cached handles, per-stream cached fields) and ask what each holds after X changes. The HAPI event pool had no device key while fence[dev] in the same file did.
 - Apply "mode off" to a device rule: comments that describe the rule as "the current context" may be true in one mapping only.
 - A newly checked return value: enumerate every way the call can fail, not only the one the author tested (a pooled event of another device fails the same record with a correct stream).
+
+## 2026-12-18, charm lb-predict-load (local, before its PR; 7d9ed0d1f, round 2 5eb211d05) and diffusionlb-port (local, before its PR; 81be2748a, verified at b26b021fc)
+- (predict) For a user callback placed between a "size, then fill" pair (`GetObjDataSz`/`GetObjData`, `GetCommDataSz`/`GetCommData`), list which actions inside the callback change each count: a send adds a comm record through `recordSend(force=1)` under `+LBCommOn`; a local insert adds an object; a destroy frees the `LBObj` being read.
+- (predict) For a callback run from a group entry, write down `CkActiveLocRec()` at the call: null in a balancer entry (a send is recorded as from the PE), the calling element under an inline `CkStartLB`.
+- (predict) For "a second timer for kind K", grep every `StartTimer(` and `ObjectStart(` site, not only `startTiming`: `CollectStatsOn` and `SystemLoad` start the measured timer whatever the kind.
+- (difflb) With no cluster job possible, a short Python model of the handshake handlers run over 20,000 random delivery orders confirmed the mutual-ask edge loss, and showed that the existing 4-process test row (FIFO order) never reaches it.
+- (difflb) For a ported protocol, diff each changed bound against the source branch: the port's `(needed + 1) / 2` made reachable a mutual ask that the source's `needed / 2` never produced.

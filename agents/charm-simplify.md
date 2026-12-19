@@ -175,3 +175,10 @@ Angle added 2026-12-05 at Kale's request: keep the runtime from growing a branch
 - When a change adds an abort on a resource operation, trace where the resource comes from; a pool fed by earlier calls can hand over a resource made under different state, and the abort then names the wrong cause.
 - When a note branch exists only for a mismatch that a later check turns into an abort, see whether changing the comparison makes the mismatch impossible in every mode, so the note can go.
 - Grep CpvExtern(int, <name>) across src/ck-core to find readers of a HAPI Cpv outside hapi_impl.cpp (ckdyn.C here).
+
+## 2026-12-18, charm lb-predict-load (local, before its PR; 7d9ed0d1f, round 2 5eb211d05) and diffusionlb-port (local, before its PR; 81be2748a, verified at b26b021fc)
+- (predict) In a multi-commit branch, check whether a later commit's mechanism covers an earlier commit's case: commit 2's replacement point in `GetObjData` (after `+LBAsync` scaling) made commit 1's second timer unnecessary (one timer, about 45 lines fewer; adopted).
+- (predict) Before accepting a hand-written loop over an element's bound arrays, grep for `CkLocMgr::callMethod`: it applies `CkPersistentScope` and `CkDeviceChargeScope`, which the copy dropped.
+- (predict, difflb) Check that new guarded code is live in some build: `CMK_LB_CPUTIMER` is defined nowhere, so blocks under it compile in no build; a guard on `lbObjDeviceLoad` (0 without `CMK_GPU`) does nothing on CPU builds.
+- (difflb) Options a module parses belong in its own initnode (`DistributedLB::initnodeFn`, MetisLB): registered in LBManager, they are accepted silently when the module is not linked.
+- (difflb) When a simulator (lbsim) keeps a sequential copy of a distributed protocol that already differs from it, propose one pure function that both call, run centrally on data the step already gathers.
