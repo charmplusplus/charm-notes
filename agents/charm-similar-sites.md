@@ -184,3 +184,8 @@
 - (predict) When a change moves time from one category to another (background to object time), reread every test that creates the moved quantity and ask whether it can still fail: lbsweep `-spin` passed on head but no longer tested unit weights (removing `useUnitWeights ||` from the balancers failed no line).
 - (predict) For a documented exception named for one base class ("CentralLB skips the hook on 1 PE"), grep the sibling base classes for the same early return: `DistBaseLB::barrierDone` and `HybridBaseLB::InvokeLB` also return; TreeLB does not.
 - (difflb) For a new balancer, list the LBManager calls its siblings make each step (`stepSyncBit`, `setStepSyncResume`, `nextLoadbalancer` in DistributedLB, CentralLB, TreeLB) and grep the new one for each; DiffusionLB made none, which gave two defects (sync bit, balancer chain).
+
+## 2026-12-19, reconverse#406 (Windows hwloc affinity, ericjbohm, head c7d3d92)
+- charm's contrib/hwloc holds hwloc's per-OS backends. `git show HEAD:contrib/hwloc/hwloc/topology-<os>.c`, read at `hwloc_set_<os>_hooks`, shows which binding calls an OS supports and what they return, with no build. It showed that on Windows a thread query returns one processor group, that process binding exists only with one group, and that darwin has no binding hooks.
+- When a PR makes a guarded block compile on a new platform, list the callers of that block in the dependent repo. `git grep CmiCheckAffinity` found charm's init.C calling it on every PE, which turns a dormant check into a live abort path.
+- For a companion PR, grep its diff for the feature words; a changed file can still hold stale lines about the feature (charm#4554 README.windows.md still says no affinity).

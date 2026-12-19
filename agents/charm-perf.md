@@ -163,3 +163,6 @@ Every PE sending a message to PE 0, or PE 0 sending P (or E) point-to-point mess
 - (difflb) For an iterative balancer, multiply PE 0's per-round gather (one message per process root, about 3 us each) by the round limit: 40 rounds at 8,000 processes is about 1 s per step. A tree that replaces the gather must keep its messages `[expedited]` (lb-strategies dropped a CkMulticast reduction that was not: 0.3 -> 64 ms).
 - (difflb) A convergence test that divides by `max(load, 1e-12)` lets the lightest process set the round count; check for exact-zero cutoffs before claiming it always runs to the round limit.
 - (difflb) Grep balancer constructors for `LBTurn*On`: an unconditional `LBTurnCommOn()` charges every array send of the program (about 0.2-0.5 us each), also in one-process runs where the records are never used.
+
+## 2026-12-19, reconverse#406 (Windows hwloc affinity, ericjbohm, head c7d3d92)
+- For an affinity or porting PR, first grep the callers of every function in the diff. If all are init-time binding paths and the only messages are the existing physical-node-0 gather in `CmiCheckAffinity` (`CmiNumPesOnPhysicalNode(0)-1` senders, not P), the angle does not apply. That took 6 tool calls.

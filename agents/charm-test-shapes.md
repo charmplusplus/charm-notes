@@ -214,3 +214,8 @@
 - (predict) For a user hook called inside a runtime loop, list what the hook may do (destroy, migrateMe, insert, send) and write one misuse test per action through the aborts macro; destroy and insert each corrupted `GetObjData` memory without an error.
 - (predict, difflb) Name a mutant for each decision and each one-sided assertion: an upper bound alone (`bg < bound`) passes a mutant that clamps at 0, so add the lower side with a deterministic quantity (a 40 ms spin outside any element); deleting DiffusionLB's "stay" pass or zeroing `commDelta` failed no row.
 - (difflb) A Makefile line prefixed with `$(RUN_PROCS3)` sets `TESTRUN_PROCS=3` itself, so it runs in every CI step that runs its block (x86 1p and 2p, syncft 1p and 2p, macOS nightly repeats); gate it with `ifneq ($(filter 2,$(TESTRUN_PROCS)),)` to run it once.
+
+## 2026-12-19, reconverse#406 (Windows hwloc affinity, ericjbohm, head c7d3d92)
+- In a CMake module that saves and restores a list variable, look for an unquoted `${VAR}`: it drops empty elements. Native Windows CMake sets CMAKE_FIND_LIBRARY_PREFIXES to `"" "lib"`, so a restore through an unquoted save changes find_library for the rest of the scope.
+- To tell whether platform code is compiled in CI, read the job's configure line together with its package installs.
+- PASS_REGULAR_EXPRESSION makes ctest ignore the exit status; pair it with FAIL_REGULAR_EXPRESSION or match the final success line.

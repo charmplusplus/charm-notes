@@ -182,3 +182,8 @@ Angle added 2026-12-05 at Kale's request: keep the runtime from growing a branch
 - (predict, difflb) Check that new guarded code is live in some build: `CMK_LB_CPUTIMER` is defined nowhere, so blocks under it compile in no build; a guard on `lbObjDeviceLoad` (0 without `CMK_GPU`) does nothing on CPU builds.
 - (difflb) Options a module parses belong in its own initnode (`DistributedLB::initnodeFn`, MetisLB): registered in LBManager, they are accepted silently when the module is not linked.
 - (difflb) When a simulator (lbsim) keeps a sequential copy of a distributed protocol that already differs from it, propose one pure function that both call, run centrally on data the step already gathers.
+
+## 2026-12-19, reconverse#406 (Windows hwloc affinity, ericjbohm, head c7d3d92)
+- When a platform port fakes a type or macro so that an `#if defined(MACRO)` guard turns on, list what each guarded site actually uses. The guard may stand in for a capability the library reports at run time (`hwloc_topology_get_support()->cpubind`).
+- `git log -S"<guard>"` counts how many per-platform branches the stand-in has caused (#244 for macOS, #406 for Windows).
+- For a configuration path that never worked, grep the scripts for its users before accepting a repair; deleting it may beat turning it on (the ENV{HWLOC} fallback here).

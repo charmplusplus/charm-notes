@@ -195,3 +195,9 @@
 - In zsh, `$H:s` inside a grep pattern is a history modifier (as `$SHA:path` in COMMON.md); write `${H}`.
 - (difflb) For a port, grep the source branch for a workaround the port dropped (`CHARM_DIFFUSION_GROW_ANY` in lb-strategies) before calling a defect new or inherited.
 - (difflb) Look for exact-zero cutoffs (a value below a threshold set to 0) before accepting "always runs to the round limit".
+
+## 2026-12-19, reconverse#406 (Windows hwloc affinity, ericjbohm, head c7d3d92)
+- Run a CMake save/restore check under `cmake -P` with `cmake_minimum_required(VERSION <project minimum>)` as the first line; otherwise CMP0007 is OLD and list commands drop empty elements on their own. Try each platform's initial value (Platform/Windows.cmake, CYGWIN.cmake).
+- For "hwloc call X does Y on platform Z", read both the dispatcher in hwloc/bind.c and the hook installation at the end of topology-<os>.c.
+- For a "false abort" claim based on a mask the platform reports, ask whether the OS really confines the threads that way; on Windows 10 the one-group mask is the truth.
+- Rejected-finding reason, general: an abort path is not a finding unless some concrete input makes the call fail (rejected here: a new get_affinity abort on Windows; the hwloc reader is always installed on Windows 7 and later).

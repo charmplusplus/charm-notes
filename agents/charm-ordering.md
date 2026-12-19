@@ -228,3 +228,7 @@
 - (predict) For "a second timer for kind K", grep every `StartTimer(` and `ObjectStart(` site, not only `startTiming`: `CollectStatsOn` and `SystemLoad` start the measured timer whatever the kind.
 - (difflb) With no cluster job possible, a short Python model of the handshake handlers run over 20,000 random delivery orders confirmed the mutual-ask edge loss, and showed that the existing 4-process test row (FIFO order) never reaches it.
 - (difflb) For a ported protocol, diff each changed bound against the source branch: the port's `(needed + 1) / 2` made reachable a mutual ask that the source's `needed / 2` never produced.
+
+## 2026-12-19, reconverse#406 (Windows hwloc affinity, ericjbohm, head c7d3d92)
+- When a PR's change is a platform guard (`#if defined(X)` becoming true on a new platform), the ordering work is the shared code the guard newly enables, not the diff lines.
+- For process-wide binding calls, check every caller for the "rank 0 only, then barrier" pattern. cpuaffinity.cpp has it in `set_auto_affinity` and lacks it in the `bind_process_*` functions reached through `set_default_affinity`.
