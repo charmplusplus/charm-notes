@@ -191,3 +191,5 @@
 - For a companion PR, grep its diff for the feature words; a changed file can still hold stale lines about the feature (charm#4554 README.windows.md still says no affinity).
 
 - 2026-12-19 (#4568): for a 'which load does the flag drop' rule, `git grep -n -E "ignoreBgLoad|clearBgLoad"` lists the readers; then grep each balancer base for code that folds non-migratable time into bg_walltime (obj_nmwalltime, nonMigratableLoad, removeNonMigratable): a fold before a clear is the defect; check the folding function has callers. HybridBaseLB's SHRINK path is active only from 4096 PEs, so a scenario must state the PE count.
+
+- 2026-12-19 (reconverse #408): `git grep -n -E "\[\(?[a-z_>.-]*(key|id|Id|idx) *- *1\)?\]" <sha> -- src` lists 1-based registry lookups in one command. When setup sends move from inline code into a handler, check every backend's ready condition for whether it counts only incoming messages.
