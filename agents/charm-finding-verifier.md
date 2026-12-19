@@ -201,3 +201,5 @@
 - For "hwloc call X does Y on platform Z", read both the dispatcher in hwloc/bind.c and the hook installation at the end of topology-<os>.c.
 - For a "false abort" claim based on a mask the platform reports, ask whether the OS really confines the threads that way; on Windows 10 the one-group mask is the truth.
 - Rejected-finding reason, general: an abort path is not a finding unless some concrete input makes the call fail (rejected here: a new get_affinity abort on Windows; the hwloc reader is always installed on Windows 7 and later).
+
+- 2026-12-19 (#4568): check each proposed test against each proposed simplification (T1's -spin rows would abort under the GetTime simplification unless spin() reads BackgroundLoad). For 'row X does not fail without the fix', read the row's own options (-localfreq) before reusing another row's bound (rejected the 4level half of T4).

@@ -232,3 +232,5 @@
 ## 2026-12-19, reconverse#406 (Windows hwloc affinity, ericjbohm, head c7d3d92)
 - When a PR's change is a platform guard (`#if defined(X)` becoming true on a new platform), the ordering work is the shared code the guard newly enables, not the diff lines.
 - For process-wide binding calls, check every caller for the "rank 0 only, then barrier" pattern. cpuaffinity.cpp has it in `set_auto_affinity` and lacks it in the `bind_process_*` functions reached through `set_default_affinity`.
+
+- 2026-12-19 (#4568): for property tests over a protocol with broadcast phase changes (QD or reduction callbacks), list per receiver-side test which phase value a late receiver still holds; if it is always the stricter one, the assertion is order-independent; check the test's liveness condition uses the strictest value. Find the count that gates the contribute call (acks) to exclude late decision messages.

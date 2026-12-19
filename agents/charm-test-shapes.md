@@ -219,3 +219,5 @@
 - In a CMake module that saves and restores a list variable, look for an unquoted `${VAR}`: it drops empty elements. Native Windows CMake sets CMAKE_FIND_LIBRARY_PREFIXES to `"" "lib"`, so a restore through an unquoted save changes find_library for the rest of the scope.
 - To tell whether platform code is compiled in CI, read the job's configure line together with its package installs.
 - PASS_REGULAR_EXPRESSION makes ctest ignore the exit status; pair it with FAIL_REGULAR_EXPRESSION or match the final success line.
+
+- 2026-12-19 (#4568): for a balancer with random choices, write each guarantee as an upper and a lower bound per role (donor, receiver) and pair every bound with a mutant that breaks only it; the missing donor lower bound let 'delete the donor's decrement' pass. When a fix has two halves in one statement, name a mutant for each half. To test that a flag keeps measured time out: a -spin busy-wait in an untimed element gives a PE >= s background; with -scale making s larger than one element's load, the mutant fails by arithmetic and correct code cannot fail on a slow machine.

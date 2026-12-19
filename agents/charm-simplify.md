@@ -187,3 +187,5 @@ Angle added 2026-12-05 at Kale's request: keep the runtime from growing a branch
 - When a platform port fakes a type or macro so that an `#if defined(MACRO)` guard turns on, list what each guarded site actually uses. The guard may stand in for a capability the library reports at run time (`hwloc_topology_get_support()->cpubind`).
 - `git log -S"<guard>"` counts how many per-platform branches the stand-in has caused (#244 for macOS, #406 for Windows).
 - For a configuration path that never worked, grep the scripts for its users before accepting a repair; deleting it may beat turning it on (the ENV{HWLOC} fallback here).
+
+- 2026-12-19 (#4568): for 'a flag honoured at each framework', list GetTime callers separately from BackgroundLoad callers (MetaBalancer and DistBaseLB use the latter). CmiGetArgFlagDesc removes only the first occurrence: a test that adds a flag by default must avoid duplicates or set it in its initproc (_loadbalancerInit runs before enumerateInitCalls).

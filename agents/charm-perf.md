@@ -166,3 +166,5 @@ Every PE sending a message to PE 0, or PE 0 sending P (or E) point-to-point mess
 
 ## 2026-12-19, reconverse#406 (Windows hwloc affinity, ericjbohm, head c7d3d92)
 - For an affinity or porting PR, first grep the callers of every function in the diff. If all are init-time binding paths and the only messages are the existing physical-node-0 gather in `CmiCheckAffinity` (`CmiNumPesOnPhysicalNode(0)-1` senders, not P), the angle does not apply. That took 6 tool calls.
+
+- 2026-12-19 (#4568): a diff that only rearranges a scalar assignment in a per-step stats builder is settled 'not applicable' in a few calls: caller count, whether the message-allocation line changed, bit-identical value when the flag is off.
