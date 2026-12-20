@@ -193,3 +193,5 @@
 - 2026-12-19 (#4568): for a 'which load does the flag drop' rule, `git grep -n -E "ignoreBgLoad|clearBgLoad"` lists the readers; then grep each balancer base for code that folds non-migratable time into bg_walltime (obj_nmwalltime, nonMigratableLoad, removeNonMigratable): a fold before a clear is the defect; check the folding function has callers. HybridBaseLB's SHRINK path is active only from 4096 PEs, so a scenario must state the PE count.
 
 - 2026-12-19 (reconverse #408): `git grep -n -E "\[\(?[a-z_>.-]*(key|id|Id|idx) *- *1\)?\]" <sha> -- src` lists 1-based registry lookups in one command. When setup sends move from inline code into a handler, check every backend's ready condition for whether it counts only incoming messages.
+
+- 2026-12-19 (#4574): one git grep for std::sort|stable_sort|priority_queue|make_heap|push_heap|nth_element lists every ordering site in src/ck-ldb; then check each comparator's tie-break and the source of its input order (TreeLB fill, CentralLB depositData). Small hand examples pass arrival order straight through std::sort (n<=16).
