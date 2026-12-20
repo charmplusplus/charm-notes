@@ -784,9 +784,13 @@ Source: `~/software/changaCache/baselines/frontier/frontierReport1/REPORT.md`
   processes: every rank aborts with `_pmi2_add_kvs: The KVS data segment of
   1000 entries is not large enough for local entries` (job 5554802; 16
   processes worked). `PMI_MAX_KVS_ENTRIES=65536` worked up to 64 processes.
+  It also worked at 128, 256 and 512 processes (2026-12-19, 16-64 nodes x 8
+  processes).
 - Batch scripts do not inherit the `module` shell function from a tcsh login,
   although `LMOD_CMD` is inherited, so a `[ -z "$LMOD_CMD" ]` guard is wrong.
   Use `type module >/dev/null 2>&1 || source /opt/cray/pe/lmod/lmod/init/bash`.
+  Under bash `set -u`, sourcing that init prints `FPATH: unbound variable`;
+  the modules still load, and the message is harmless (2026-12-19).
 - The Core/26.05 stack now provides cmake 3.31.11, hwloc 2.13.0, python 3.14.3
   (PrgEnv-gnu/8.6.0; gcc 13.3.1), replacing the 3.30.5 / 2.11.1 / 3.13 above.
 - Batch policy observed: bin 5 (1-91 nodes) has a 2 h max walltime; four
@@ -807,6 +811,9 @@ Source: `~/software/changaCache/baselines/frontier/frontierReport1/REPORT.md`
   pieces/PE at 8 nodes triggers the flood deterministically (2 of 2 jobs);
   8 and 128 pieces/PE do not. The pool demand follows the number of
   in-flight exchange messages. Filed as charmplusplus/reconverse#257.
+  UPDATED 2026-12-19: at 512 processes the flood also comes with the pool
+  full, so the pool size is not the only cause; see "The LCI alert flood with
+  a full pool" below.
 - `+old-scheduler` does not affect the pool flood (same failure at 32 nodes
   with the default pool), but at 8x56 it was 13-21% faster than the default
   scheduler on every ChaNGa step, for both binaries tested (single rep;
@@ -1123,3 +1130,38 @@ because that path is a get).
 `ROCR_VISIBLE_DEVICES=0,...,7` (set by Slurm) and in a step launched from it the variable was unset; with
 `export ROCR_VISIBLE_DEVICES=1` in the script, every process still used GCD 0 (`c1:00.0`) instead of GCD 1. `HIP_VISIBLE_DEVICES=1` does reach the tasks (they reported `c6:00.0`). Gate on the PCI address the
 program reports (`hipDeviceGetPCIBusId`), not on the variable you set.
+
+## The LCI alert flood with a full pool, and a 4-PE-per-process map (2026-12-19)
+
+Barnes-Hut load-balancing runs (16.8M particles, about 40,000 tree pieces), reconverse `f336a26`,
+LCI `60e8298`, libfabric 2.3.1, 8 processes x 4 PEs per node. Campaign files: lbsim-experiments
+`frontier-bh/RESULTS.md`, sections 6.2, 6.3 and 7.
+
+- **The flood with the pool full.** At 2048 PEs (64 nodes, 512 processes) the `Deadlock alert`
+  flood came with `LCI_ATTR_NPACKETS=1048576`, and the alert line itself reported the pool full
+  (`current packet pool size 1048576`), up to 1.3M alert lines in 35 s. So at this scale the
+  pool is not what runs out. Reading of the LCI source (not tested): `refill_recvs` prints the
+  alert when the device has no posted receives after trying to post; it posts at most
+  `net_max_recvs` (default 4096, environment `LCI_ATTR_NET_MAX_RECVS`; reconverse clamps it to
+  npackets / 2 / devices). Raising `LCI_ATTR_NET_MAX_RECVS` is the untested next step.
+- **Where it starts.** In every 2048-PE run the first alert line was the line after the
+  application's "decomposition done" print, i.e. in the particle redistribution that follows. An
+  application change that cut that step's messages about 6x (each PE sends only to the pieces it
+  has particles for, instead of to every piece) did not stop the flood (one run each).
+- **At 1024 PEs (256 processes) the alerts are transient and not deterministic.** One run was
+  stopped by its alert guard and its rerun with the 1M pool passed; a pre-run with 63,949 alerts
+  completed with normal iteration times; two runs alerted in different steps. Gate every job on
+  zero alert lines and cap the log size, as above.
+- **512 and fewer processes:** no alerts with the 1M pool.
+
+A 4-PE-per-process map, verified by the `+showcpuaffinity` readback at 1, 2, 4, 16, 32 and 64
+nodes (every PE on its map entry, no "Multiple PEs assigned to same core"):
+
+    srun -N <n> -n <8n> --ntasks-per-node=8 -c 7 --cpu-bind=none --distribution=block:block \
+        app +ppn 4 +pemap 1-4,9-12,17-20,25-28,33-36,41-44,49-52,57-60 +showcpuaffinity
+
+(the first four cores of each L3 region, OS indices). plain `srun`; `--network=single_node_vni`
+on one-node runs only; `PMI_MAX_KVS_ENTRIES=65536`.
+
+The erand48 race that made identical multi-threaded runs diverge on this machine's glibc (2.38)
+is a general lesson: charm_best_practices.md, 2026-12-19.

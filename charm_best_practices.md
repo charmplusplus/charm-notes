@@ -4120,3 +4120,34 @@ Measured on UIUC-PPL/barnes (Anvil, 4.19M particles):
 If a group does work for an element, charge it to the element: call `LBManager::ObjectStart(handle)` and `ObjectStop` around it in the group's entry method. Or report the element's load yourself, now through `predictLBLoad(measured)` (#4563). Measured loads also mean nothing across steps if the application renumbers its objects every step (barnes does; a piece's particle count correlates 0.06 with its count one period later): keep object identity stable, for example with bit-vector tree indices.
 
 UIUC-PPL/barnes b27a12d itself, on more than one PE: unopened Boundary nodes are applied by both the local and the remote walk (90th-percentile force error 13.6% at theta 0.5); TreePiece key ranges are never reset; and the per-PE tree build runs inside the last piece's entry method. Fixes are in the lb-strats patch, and an upstream PR is planned after the 9.0 beta2 tag.
+
+## 2026-12-19: per-object `erand48` state is not thread-safe on its first call; identical SMP runs diverged
+
+A particle benchmark gave each array element its own `erand48` state, seeded from the element's
+index, so that its results would not depend on placement. On Frontier (glibc 2.38, x86-64,
+reconverse, 4 PEs per process), runs that moved nothing still diverged between identical repeats:
+particle totals were conserved and every in-cell check passed, but the per-cell counts differed
+from iteration 7-17 on. Two different load balancers therefore ended with different final counts
+(20 parts per million), which looked like a balancer bug.
+
+The cause is libc. `erand48(xsubi)` uses the caller's state but also the shared static
+`__libc_drand48_data` (multiplier and addend), and fills it in on the first call of any thread
+(`man erand48`: "MT-Unsafe race:drand48"; the same holds for `nrand48`, `jrand48`). In this
+glibc, `__drand48_iterate` stores the addend and the "initialized" flag in one 32-bit store and
+the multiplier after it. A thread whose first call falls between the two stores sees
+initialized = 1 with multiplier 0, and that one call sets its object's state to a constant, so
+that object's stream differs for the rest of the run. With several PEs per process making their
+first calls in constructors at the same moment, the chance per process is small, and runs with
+hundreds of processes hit it almost every time (6 of 8 runs at 32 processes; every run at 128 and
+256).
+
+Measured fix: call `erand48` once before any thread starts. With a 4-line `LD_PRELOAD` library
+whose constructor makes that call, 8 of 8 repeats were identical, against 2 of 8 without it, in
+the same job. In the program itself, make one call in `main` before creating the array, or use a
+per-object generator that keeps no shared state (splitmix64 or a PCG are a few lines).
+
+How it was found, and worth reusing for any "identical runs differ" report: fingerprint each run
+by the md5 of its per-iteration aggregate printout, run the same problem several times in one job,
+and vary one thing at a time (nodes, libfabric settings, preload). The fingerprints separated the
+runs within minutes, where comparing final totals had only said that they differed.
+
