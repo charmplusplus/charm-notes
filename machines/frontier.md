@@ -500,6 +500,18 @@ What this means in practice for the sessions run here:
   task and revoked after it. Never a token pasted into a prompt, a settings
   file, or the agent's memory directory.
 - No credentials of any kind in ~/.claude, CLAUDE.md, or the memory files.
+- Experiment repositories (Kale, 2026-12-19): since 2026-12-16 a laptop
+  session commits a task (prompt plus job scripts) to a transient
+  experiments repository, Kale starts the Frontier session with a one-line
+  prompt to read it there, and the Frontier session commits its outputs to
+  the same repository (first one: charmplusplus/commperf-experiments,
+  private). OLCF's answer does not distinguish public from private
+  repositories, and Kale accepts the same key for these. Code changes to
+  charm or reconverse still come back as a branch or patch in that
+  repository; a laptop session reviews them and pushes on Kale's word.
+- Frontier sessions may add the lessons they learn to charm-notes and push
+  them (Kale, 2026-12-19): machine facts to this file, general lessons to
+  charm_best_practices.md, with `git pull` first, as on any machine.
 - PI awareness: Kale is the PI of csc710, so the "PI should be aware"
   clause is satisfied by his running the sessions.
 - `gh` is installed at ~/.local/bin/gh (2.99.0, static binary, 2026-09-01;
