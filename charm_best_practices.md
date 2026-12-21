@@ -4151,3 +4151,10 @@ by the md5 of its per-iteration aggregate printout, run the same problem several
 and vary one thing at a time (nodes, libfabric settings, preload). The fingerprints separated the
 runs within minutes, where comparing final totals had only said that they differed.
 
+
+## 2026-12-21: two CI and test-tree traps (lb-strats session)
+
+- **A PR with merge conflicts runs no `reconverse-ci` at all.** GitHub runs `pull_request` workflows on the PR's trial merge, and a conflicting PR has none. Only checks that don't need it run: the feature-combinations check and the docs build. So a PR can show "2/2 passed" while its code was never built.
+  - Seen on charm #4513, which was stacked on another PR's commits that were later squash-merged.
+  - **Remedy without a force-push:** cherry-pick the PR's own commits onto the base. Then add a merge commit on the PR branch whose parents are (old head, rebuilt tip) and whose tree is the rebuilt tip's (`git commit-tree`). That is a fast-forward.
+- **A build tree configured before a test file was added has no link to it.** A build directory's `tests/` and `examples/` hold per-file symlinks made at configure time. After a merge adds a new input file (e.g. lbsweep's `lbcost.cfg`), the row that reads it fails locally ("cannot open 'lbcost.cfg'") but passes in CI, which builds fresh. Link the new file by hand, or reconfigure, before trusting a local failure after a merge.
