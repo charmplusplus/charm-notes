@@ -4158,3 +4158,23 @@ runs within minutes, where comparing final totals had only said that they differ
   - Seen on charm #4513, which was stacked on another PR's commits that were later squash-merged.
   - **Remedy without a force-push:** cherry-pick the PR's own commits onto the base. Then add a merge commit on the PR branch whose parents are (old head, rebuilt tip) and whose tree is the rebuilt tip's (`git commit-tree`). That is a fast-forward.
 - **A build tree configured before a test file was added has no link to it.** A build directory's `tests/` and `examples/` hold per-file symlinks made at configure time. After a merge adds a new input file (e.g. lbsweep's `lbcost.cfg`), the row that reads it fails locally ("cannot open 'lbcost.cfg'") but passes in CI, which builds fresh. Link the new file by hand, or reconfigure, before trusting a local failure after a merge.
+
+## A hang with no output at all: where it stopped, and where not to write the evidence (2026-12-22, Frontier)
+
+- **Reconverse flushes stdout after every `CmiPrintf`** (since late 2026: format, one `fwrite`, one
+  `fflush`), and the `Reconverse> Starting Reconverse with ...` banner is printed right after the
+  network backend initialises. So a run killed by a timeout with NO output at all stopped before or
+  inside launch, library loading, the PMI bootstrap or network bring-up, not in the program. Older
+  advice that the banner can be "lost in the buffer" of a killed or aborted run applies only to
+  builds before that change.
+- **A hang catcher must not depend on the thing that may be hanging.** On Frontier a wrapper that, after
+  40 s, was to write process states and gdb backtraces of a stalled launch to the shared run directory
+  wrote nothing during the one stall it saw, although it works otherwise: it most likely blocked on
+  the same filesystem. Write the record to node-local storage (`/tmp`) first and copy it later, keep
+  the wrapper script itself off the shared filesystem if you can, and give it a deadline shorter than
+  the launch's timeout minus the time the dump needs.
+- **Intermittent stalls cluster in time; count them per window, not per test.** Eight stalls in
+  about 4,000 launches fell in four short windows across five jobs on different nodes, and 60 targeted
+  repeats of the stalled command lines right after a window all passed. A rate per test would have
+  blamed the tests. Record the wall-clock time of every timeout and compare across concurrent jobs
+  before reading a stall as a code path.

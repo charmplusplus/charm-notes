@@ -1174,3 +1174,33 @@ on one-node runs only; `PMI_MAX_KVS_ENTRIES=65536`.
 
 The erand48 race that made identical multi-threaded runs diverge on this machine's glibc (2.38)
 is a general lesson: charm_best_practices.md, 2026-12-19.
+
+## The site test tier in late 2026: size, launcher width, launch stalls (2026-12-22)
+
+From the v9.0.0-beta2 pre-tag check (charm e9861807f, reconverse 93b6cbe; frontier-experiments
+`tasks/2026-12-21-beta2-sitecheck/RESULTS.md`, jobs 6217042-6217351).
+
+- **The tier is three times bigger than at beta1.** The CI list (82 directories, 81 without objloads)
+  makes about 1,300 launches per node count; `tests/reconverse-site-run.sh` with both passes took
+  27 min on 1 node and did not fit 45 min on 2 nodes (srun startup is about 1-2 s per launch;
+  tests/charm++/persistent alone is 95 launches). Size a job at about 30 min per pass pair, or run
+  only the multi-process pass at the larger node counts (the 1-process pass is `srun -N1 -n1` at
+  any node count). 2 nodes x 2 processes, multi pass only: about 15 min.
+- **The script's single-process width is too small now.** Its `-N1 -c8` was written when the
+  largest case was `+p6`; zc_post_async's `post_and_match` has `+p23` lines (since 2026-11-16) and
+  reconverse's oversubscription check aborts them ("Multiple PEs assigned to same core"). With
+  `-c32` they pass.
+- **Intermittent launch stalls.** 8 of about 4,000 launches printed nothing and stalled until the
+  60 s cap (reconverse flushes its banner, so they stopped before or inside network
+  initialisation), in time clusters (09:52-09:59, 10:27-10:29, 10:44, 10:58 EST) across 5 jobs and
+  12 nodes, with clean runs in between, including 60 targeted repeats. In one instance a launcher
+  wrapper with no Charm++ code also stalled: it never created its record file in the Lustre run
+  directory. Cross-node GPU runs of one command varied 2-59 s and twice stalled past 120 s in the
+  same period, under kdreg2 and userfaultfd alike. Most consistent with shared-filesystem stalls;
+  not proven (no backtrace was caught). Next time: copy binaries and libraries to node-local /tmp,
+  and have any hang catcher write to /tmp first.
+- gdb attaches to your own processes on compute nodes (`/usr/bin/gdb` 16.3, no Yama ptrace
+  restriction), from an overlapping step:
+  `srun --overlap --jobid=$SLURM_JOB_ID -N<n> --ntasks-per-node=1 bash -c 'gdb -p <pid> -batch -ex "thread apply all bt"'`.
+- An unquoted heredoc that writes a job script runs any backquoted text in it, including in a
+  comment: use a quoted delimiter (`<<'EOF'`) for script bodies.
