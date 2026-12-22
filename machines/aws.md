@@ -160,6 +160,13 @@ Stock Amazon Linux 2023 (x86_64) has no compiler. What a recharm build needs
 
 ## Launch on several instances (no scheduler)
 
+**Since 2026-12-21 the build ships this launcher as `<builddir>/bin/sshrun`
+(charm #4557, recharm `1a7f621b4`): `sshrun -n NPROCS -H hostfile [-x VAR=VALUE]
+./app +pe N`. Use it on trees at or after that commit; `crun.sh` below is its
+predecessor, still in the two images. `sshrun` at its merged head passed on
+2 x c5n.9xlarge on 2026-12-21 (megatest with tcp and efa settings, failing rank,
+signal, SIGINT, a host that does not answer); logs in `~/software/aws/logs/s1/`.**
+
 `~/software/aws/crun.sh` (also `~/crun.sh` in the image), run on the first
 node: `~/crun.sh -n NPROCS -H hostfile [-x VAR=VALUE] ./app +pe NPROCS`.
 
