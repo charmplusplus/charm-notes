@@ -240,3 +240,5 @@
 - 2026-12-19 (#4574): for an 'independent of arrival order' claim, list every container filled by iterating the received-message vector and every reader that runs before the new sort (NodeSetLevel removeObj objs.back(), group-root pairing). For a two-pass shared threshold, check tied elements are interchangeable (per-proc speed breaks it).
 
 - 2026-12-21 (restart-singleton-order): for a reorder of restore steps, list every per-PE variable the earlier step leaves behind (currentChareIdx after _processNewChareMsg) and grep its readers in the step that now follows; the site without the save/-1/restore pattern used elsewhere is the finding.
+
+- 2026-12-22 (reconverse#418): for a cache that cleans up "at the next miss", ask which sequence has no next miss (steady hits, or no calls) and what resource the stale entries hold meanwhile. For a use-counted registration cache, list every deregister call with the count/listed state it needs, every path that unlists without deregistering, and the caller pairs (`git grep -n "CmiSetRdmaBufferInfo\|CmiDeregisterMem"`). Check whether the backend's register is lazy (LazyMR) before reasoning about "check, then register".

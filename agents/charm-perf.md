@@ -177,3 +177,5 @@ Every PE sending a message to PE 0, or PE 0 sending P (or E) point-to-point mess
 - Function-local static accessor: count the guard-byte load when costing "a branch at most".
 - CUPTI record parsers: std::string from k->name + emplace into a string map = 2 malloc/free + hash per record; CUPTI shares the name pointer, so key a cache by pointer.
 - Process-wide consumers (one CUPTI thread): state cost against PEs per process, not P.
+
+- 2026-12-22 (reconverse#418): a standalone CUDA microbenchmark (nvcc, -lcuda, no charm build) settled driver-query costs in one Delta job: cuPointerGetAttribute 37.5 ns live, 1.16 us on a freed pointer; pointer queries serialize per process (8.1 M/s at 1 thread, 3.1 M/s at 32). Delta A100s report DMA_BUF_SUPPORTED=0. A cyclic working set larger than an LRU cache gives 0 hits, so "past the limit it behaves as before" is false when a miss costs O(L).

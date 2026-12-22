@@ -212,3 +212,5 @@
 - Rejected clause: "a later CCS completion may take the unconsumed section creation" — the match loop skips creations before the completion's seen time. Read the consumer's matching loop before accepting "steals" claims.
 - For a vendor flush flag, separate the code comment's wording from the vendor's documented condition (CUPTI plain flush keeps only buffers with an incomplete record).
 - Before rating "consumer gains records", read the consumer's arithmetic: HAPI's normalization credits only overlap, so gap kernels had almost no effect.
+
+- 2026-12-22 (reconverse#418): split "a registration keeps freed memory in use" by mechanism (DMA-BUF, peermem ibv_reg_mr, fi_mr_regattr) and read the fallback (LCI turns DMA-BUF off for the context after one failed export). For page-rounded registrations ask which bytes a transfer can address, not which the registration covers. Rejected a slot-count claim through a startup refusal elsewhere (VMM pool refuses >1 process): grep a feature's startup aborts before accepting a count. Check `git rev-parse HEAD` of each local _deps/lci-src before using it as the pin.

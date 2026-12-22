@@ -234,3 +234,5 @@
 - A script that switches on a runtime enum: list the header's values beside the script's constants (callbackType 17/18 swapped).
 - GPU stage tests without timing: spin until cudaStreamQuery says done (flag lands inside that entry); first of N fillers waits for the stream (exactly N-1 run between poll and callback; reconverse raises CcdSCHEDLOOP per message).
 - One-PE tests satisfy "launched by PE" and "close on last PE" mutants trivially; put the element on CkNumPes()-1 and switch tracing per PE.
+
+- 2026-12-22 (reconverse#418): with mock device memory, check whether the mock's free really returns pages; reconverse's mock keeps the block for the next same-size allocation and CI's software providers use virtual addresses, so a stale registration cannot corrupt bytes: only counts or handle identity can detect it. Add a released counter next to a made counter. Before asking a GPU site to detect stale data, check the fill depends on the round, not only the PE.

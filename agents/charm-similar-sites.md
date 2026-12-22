@@ -202,3 +202,5 @@
 - New consumers of hapiStreamDevice: HAPI_HAS_STREAM_GET_DEVICE is 0 before CUDA 12.8, so it returns -1; follow the -1 into every key, including Python post-processors.
 - Loops over gm.device_managers do nothing under +gpumap none (hapiMapping returns before filling it).
 - Shared CUPTI buffers: list every cuptiActivityFlushAll with its flag and decide who owns a buffer completing after it; check the start path for a missing flush.
+
+- 2026-12-22 (reconverse#418): when a cache is layered on a lower layer's cache, read the lower layer's bypass condition at the pin macro by macro (LCI device_inline.hpp bypasses only under LCI_USE_CUDA, so HIP still uses LCI's cache). Compare two caches built on one rule by key, miss sweep, limit/opt-out, and in-flight handling.
