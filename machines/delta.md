@@ -489,6 +489,9 @@ The cpu-interactive partition allows one submitted job per user, counted across 
 
 - Inside an allocation with 2 tasks and 2 GPUs per node, `srun --gpus=2 --gpu-bind=none` gave BOTH tasks
   `CUDA_VISIBLE_DEVICES=1`: one GPU, the same one for both tasks. `srun --gres=gpu:2` gave both tasks `0,1`.
+- 2026-12-21 (job 25559747, charm-tests): the same `srun --gpus=2 --gpu-bind=none` gave both tasks
+  `CUDA_VISIBLE_DEVICES=0,1`. The result is not stable across jobs (node, Slurm state or allocation shape may
+  differ); do not rely on either outcome.
 - Print CUDA_VISIBLE_DEVICES per task (for example `srun ... sh -c 'echo $SLURM_PROCID $CUDA_VISIBLE_DEVICES'`) before
   trusting a launch meant to show every GPU to every task.
 - Open item, not a conclusion: G0's E3 shape (b) was launched with `--gpus=2 --gpu-bind=none`, so its "both GPUs
