@@ -509,6 +509,15 @@ What this means in practice for the sessions run here:
   repositories, and Kale accepts the same key for these. Code changes to
   charm or reconverse still come back as a branch or patch in that
   repository; a laptop session reviews them and pushes on Kale's word.
+- Generic task repository (Kale, 2026-12-21): charmplusplus/frontier-experiments (private). A laptop
+  session adds `tasks/<YYYY-MM-DD>-<topic>/TASK.md` and a `new` row in `TASKS.md`; Kale tells the
+  Frontier session "git pull frontier-experiments and do the next new task"; the session marks the row
+  `started` (pushed before running), pushes `RESULTS.md` and `results/<jobid>/` into the task folder,
+  marks it `done`, and stops. On Frontier: clone at `/ccs/proj/csc710/$USER/frontier-experiments`,
+  builds under `/ccs/proj/csc710/$USER/experiments/<task-folder>/`, runs under
+  `/lustre/orion/csc710/proj-shared/$USER/experiments/<task-folder>/`. The routine is in its README.
+  Focused multi-prompt projects keep their own repos and folders (commperf-experiments,
+  lbsim-experiments, `/ccs/proj/csc710/$USER/<project>`).
 - Frontier sessions may add the lessons they learn to charm-notes and push
   them (Kale, 2026-12-19): machine facts to this file, general lessons to
   charm_best_practices.md, with `git pull` first, as on any machine.
