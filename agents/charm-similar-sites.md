@@ -197,3 +197,8 @@
 - 2026-12-19 (#4574): one git grep for std::sort|stable_sort|priority_queue|make_heap|push_heap|nth_element lists every ordering site in src/ck-ldb; then check each comparator's tie-break and the source of its input order (TreeLB fill, CentralLB depositData). Small hand examples pass arrival order straight through std::sort (n<=16).
 
 - 2026-12-21 (restart-singleton-order): for a restart-order fix, list user code run inline during the restore (migration constructors via CkInvokeEP / CkCreateLocalChare / CkCreateLocalGroup) and each id allocator it can reach (vidblocks.push_back in CkCreateChare, _numGroups++ in _groupCreate/_nodeGroupCreate); check that every allocator's counter moves past the restored ids on every PE, not only PE 0.
+
+## 2026-12-21, charm#4592 (+gputrace)
+- New consumers of hapiStreamDevice: HAPI_HAS_STREAM_GET_DEVICE is 0 before CUDA 12.8, so it returns -1; follow the -1 into every key, including Python post-processors.
+- Loops over gm.device_managers do nothing under +gpumap none (hapiMapping returns before filling it).
+- Shared CUPTI buffers: list every cuptiActivityFlushAll with its flag and decide who owns a buffer completing after it; check the start path for a missing flush.

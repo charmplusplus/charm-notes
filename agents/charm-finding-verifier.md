@@ -207,3 +207,8 @@
 - 2026-12-19 (reconverse #408): for "can two messages from one PE to one PE cross", check the sender's retry queue, the receiver's completion path (handler inside or after the receive lock: LCI holds the device lock across handlers; LCW/MPI signals after the unlock, so a cross is constructible with 2+ PEs per process), and the destination queue (a hidden ThreadQueue entry hides everything behind it, so it cannot expose a later message first). For a simplification that moves a Csv write, list every read on other ranks between the same node barriers. Local LCI trees are at different commits; compare with RECONVERSE_AUTOFETCH_LCI2_TAG before citing lines.
 
 - 2026-12-19 (#4574): partially rejected a 'base did X' claim about std::sort tie order: libstdc++ keeps input order only at n<=16 (insertion sort); above it base is arbitrary. For 'sort once before a helper that also sorts', confirm the helper's choices depend only on key values, including rate-aware instantiations.
+
+## 2026-12-21, charm#4592 (+gputrace)
+- Rejected clause: "a later CCS completion may take the unconsumed section creation" — the match loop skips creations before the completion's seen time. Read the consumer's matching loop before accepting "steals" claims.
+- For a vendor flush flag, separate the code comment's wording from the vendor's documented condition (CUPTI plain flush keeps only buffers with an incomplete record).
+- Before rating "consumer gains records", read the consumer's arithmetic: HAPI's normalization credits only overlap, so gap kernels had almost no effect.

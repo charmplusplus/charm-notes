@@ -172,3 +172,8 @@ Every PE sending a message to PE 0, or PE 0 sending P (or E) point-to-point mess
 - 2026-12-19 (reconverse #408): for a setup-only protocol change, cost it as added rounds and hops relative to what the base protocol already does on the same PE, and check the n=1 (one process per host) path. Ask whether holding the existing exchange's reply would give the same guarantee with zero added messages.
 
 - 2026-12-19 (#4574): check comparators for out-of-line CkNumPes()/CkMyPe() (nm the .o: _CmiNumPes undefined in reconverse builds); count tied comparisons as N*log2(run length); check whether a new sort repeats an existing one on the same primary key. Legacy LB names map to PE_Root at every scale (TreeLB.C:36-39).
+
+## 2026-12-21, charm#4592 (+gputrace)
+- Function-local static accessor: count the guard-byte load when costing "a branch at most".
+- CUPTI record parsers: std::string from k->name + emplace into a string map = 2 malloc/free + hash per record; CUPTI shares the name pointer, so key a cache by pointer.
+- Process-wide consumers (one CUPTI thread): state cost against PEs per process, not P.
