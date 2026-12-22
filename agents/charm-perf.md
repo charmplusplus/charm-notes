@@ -179,3 +179,5 @@ Every PE sending a message to PE 0, or PE 0 sending P (or E) point-to-point mess
 - Process-wide consumers (one CUPTI thread): state cost against PEs per process, not P.
 
 - 2026-12-22 (reconverse#418): a standalone CUDA microbenchmark (nvcc, -lcuda, no charm build) settled driver-query costs in one Delta job: cuPointerGetAttribute 37.5 ns live, 1.16 us on a freed pointer; pointer queries serialize per process (8.1 M/s at 1 thread, 3.1 M/s at 32). Delta A100s report DMA_BUF_SUPPORTED=0. A cyclic working set larger than an LRU cache gives 0 hits, so "past the limit it behaves as before" is false when a miss costs O(L).
+
+- 2026-12-22 (reconverse regcache follow-up): when a cache key changes from buffer to allocation, cost the registration size, not only the count: a whole-allocation key registers a user's 40 GB cudaMalloc for one 1 MB send, a failure is fatal (getDeviceMR passes no allow_fail), and a lazy per-device slot lets several PEs register the whole range before the CAS. nvcc rejects -Wl, flags: use -Xlinker. Delta gpuA40x4-interactive starts in minutes when A100 interactive does not.

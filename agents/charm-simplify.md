@@ -195,3 +195,5 @@ Angle added 2026-12-05 at Kale's request: keep the runtime from growing a branch
 - 2026-12-19 (#4574): when consumers look up data by key (obj_start[pe]), fixing the order at the producer (fill / depositData) covers every consumer; before accepting new range checks, look for an unchecked later use of the same index.
 
 - 2026-12-22 (reconverse#418): before judging a new cache, grep for existing caches of the same resource (`git grep -n "allocationId\|reg_cache\|registerMemory"` in reconverse and charm); #418 was the third device-registration cache (regions #391, charm's pool map). For a (ptr, size) key, ask what happens when the size changes for the same buffer. For "rely on the library's fix", check which networks the library's cache is even on (LCI's is off for OFI).
+
+- 2026-12-22 (reconverse regcache follow-up): before accepting a mitigation, read the review that asked for it for its precondition ("once V2's premise is measured") and trace whether it closes the motivating scenario (a drop run on uses cannot be ordered between a free and the next cudaMalloc). When deleting a cleanup, compare retention against main too, not only the branch head.

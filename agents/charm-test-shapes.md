@@ -236,3 +236,5 @@
 - One-PE tests satisfy "launched by PE" and "close on last PE" mutants trivially; put the element on CkNumPes()-1 and switch tracing per PE.
 
 - 2026-12-22 (reconverse#418): with mock device memory, check whether the mock's free really returns pages; reconverse's mock keeps the block for the next same-size allocation and CI's software providers use virtual addresses, so a stale registration cannot corrupt bytes: only counts or handle identity can detect it. Add a released counter next to a made counter. Before asking a GPU site to detect stale data, check the fill depends on the round, not only the PE.
+
+- 2026-12-22 (reconverse regcache follow-up): for an rmr.base change, only puts can detect it (gets subtract and add back the base). For a cache that checks K other entries per use, a test needs at least K+2 listed entries or the round robin and any "missed by the check" code (overlap removal) is never reached. A test-owned CmiDeviceOps over a malloc'd pool can place allocations (same base larger, base inside an old range) that the mock cannot.
