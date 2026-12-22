@@ -195,3 +195,5 @@
 - 2026-12-19 (reconverse #408): `git grep -n -E "\[\(?[a-z_>.-]*(key|id|Id|idx) *- *1\)?\]" <sha> -- src` lists 1-based registry lookups in one command. When setup sends move from inline code into a handler, check every backend's ready condition for whether it counts only incoming messages.
 
 - 2026-12-19 (#4574): one git grep for std::sort|stable_sort|priority_queue|make_heap|push_heap|nth_element lists every ordering site in src/ck-ldb; then check each comparator's tie-break and the source of its input order (TreeLB fill, CentralLB depositData). Small hand examples pass arrival order straight through std::sort (n<=16).
+
+- 2026-12-21 (restart-singleton-order): for a restart-order fix, list user code run inline during the restore (migration constructors via CkInvokeEP / CkCreateLocalChare / CkCreateLocalGroup) and each id allocator it can reach (vidblocks.push_back in CkCreateChare, _numGroups++ in _groupCreate/_nodeGroupCreate); check that every allocator's counter moves past the restored ids on every PE, not only PE 0.
