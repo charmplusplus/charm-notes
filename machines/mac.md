@@ -390,3 +390,10 @@ file counts) and move them in batches of about 2 GB, waiting for each batch to u
 local copies. ~/software/clusterFinding/upload-traces/upload.sh does this (PAUSE/STOP files, upload.log);
 33 GB in 85 archives went up in about 35 minutes on 2026-11-13. Each batch first reports "Couldn't access your
 iCloud account" for some files (server throttling); macOS retries and they complete.
+
+## Scheduled actions do not run while the laptop sleeps (2026-12-22)
+
+A background script on 12-21 at 23:16 was meant to merge a PR at 07:00 (`sleep` until then, then act). The Mac went into idle sleep overnight and woke only at 08:04, when Kale touched the trackpad (`pmset -g log`: "Wake from Deep Idle ... trackpadkeyboard"). Nothing ran at 07:00, and at 08:17 the script was still in its `sleep`, which on macOS does not count time spent in system sleep. So:
+- Run anything that must happen at a set time under `caffeinate -i <script>`, which keeps the Mac from idle sleep while the script runs (lid closed or on battery may still sleep).
+- Wait for a time with a wall-clock loop (`until [ $(date +%s) -ge $target ]; do sleep 60; done`), not one long `sleep`.
+- Tell Kale that a laptop-side scheduled action needs the Mac awake. For a firm deadline, ask whether a cloud-scheduled task fits better.
