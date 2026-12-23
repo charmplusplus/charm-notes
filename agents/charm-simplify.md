@@ -213,3 +213,7 @@ Angle added 2026-12-05 at Kale's request: keep the runtime from growing a branch
 - For cached "constants" that an init sets, grep their writers. A member written only from `_lb_args` or a literal need not be state, and then needs no restart code (DistributedLB `kUseAck`, `kPartialInfoCount`, `kMaxPhases`, `kTargetRatio`).
 - `git log -S"<member>"` on the original balancer commit dates a "mode with no caller" (`kUseAck` always true since f4b22af92).
 - Rejected by the verifier: "every new ckpt_async row checkpoints before any step". Before saying when a test checkpoints relative to a step, check whether `mystep` is pupped and read the restart's own `+LBDebug 1` output; the restart printed "Load balancing step 1 starting", so step 0 ran first.
+
+From charm#4618 (`+mpi_thread_multiple`, classic MPI-SMP, 2026-12-23):
+- When an option requests a capability a library may refuse, ask whether a safe fallback exists. If not, stop at startup. Then check whether the new test has a skip for the same condition.
+- Inside `LrtsInit` on classic MPI-SMP do not use `CmiAbort`: before threads start, `LrtsAbort` waits 10 s for the comm thread. Rank 0 prints and calls `MPI_Abort`.

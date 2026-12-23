@@ -256,3 +256,8 @@
 - Uninitialized-field fixes (not run; from glibc and clang behaviour, not read in this tree): `GLIBC_TUNABLES=glibc.malloc.tcache_count=0:glibc.malloc.perturb=254` fills every new malloc block with 0x01 (tcache skips the fill, hence `tcache_count=0`), so a bool reads true and an int reads 16843009. macOS `MallocPreScribble`'s 0xAA reads as false through a clang bool. The fill applies to every allocation of the runtime: show the head passing under it before putting it in CI.
 - restart_manual_lb's `CkStartQD` abort (restart_manual_lb.C:41, :50, :87-91) cannot be used with DistributedLB, which ends its gossip by quiescence (DistributedLB.C:160-162).
 - The in-memory checkpoint does not pup groups (ckmemcheckpoint.C:713-714), so a change to a group's pup is reached only by a disk `+restart`.
+
+From charm#4618 (`+mpi_thread_multiple`, classic MPI-SMP, 2026-12-23):
+- For a "computation runs while messages flow" test, list the PEs blocked in the long entry method, then follow one message. A ring over all PEs stops at the first blocked PE. Keep the traffic on PEs that never block, and count messages inside the measured interval.
+- A test that skips when a feature is absent cannot detect that the option enabling it broke. Compare the skip condition with what a broken option produces.
+- On classic, CI runs the whole DIRS list of `tests/charm++/Makefile`; the only MPI-SMP job is `mpi-linux-x86_64` (MPICH; `make test` runs `smptest` when CMK_SMP=1). The Open MPI job is non-SMP.

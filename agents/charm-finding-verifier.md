@@ -237,3 +237,8 @@
 - For "this row can pass on base", work out what the unfixed object does with every unpupped member zero (DistributedLB: `kTargetRatio` 0 and `kMaxPhases` 0, so no underloaded PE, no move, PASS) and compare with the author's base-run counts (7 of 10 at +pe 2, 3 of 10 at +pe 4).
 - For "a forced load must make the balancer move", check whether the strategy is randomized before confirming (DistributedLB seeds `rand` from the wall clock and picks two random gossip neighbours). Mark it PLAUSIBLE and ask for 30 or more runs per row.
 - When a report gives a count from a grep, recount with a stated grep and give both numbers (class-name assignments in src/ck-ldb besides BaseLB.C:17: 21 in the report, 22 here, 19 in .C files and 3 in headers).
+
+From charm#4618 (`+mpi_thread_multiple`, classic MPI-SMP, 2026-12-23):
+- "A blocked PE holds up a broadcast" on classic SMP: check `CMK_OFFLOAD_BCAST_PROCESS` (0 by default: the comm thread forwards, so a blocked rank delays only its own copy).
+- "A worker calls MPI in the timer" claims: look up `CMK_TIMER_USE_SPECIAL` per arch directory and in `conv-mach-smp.h`, which overrides `conv-mach.h`; only the Cray MPI archs compile that code in SMP.
+- Loops made of MPI collectives: every loop condition must come from a value all ranks hold identically.
