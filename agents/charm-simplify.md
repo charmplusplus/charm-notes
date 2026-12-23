@@ -206,3 +206,10 @@ Angle added 2026-12-05 at Kale's request: keep the runtime from growing a branch
 ## 2026-12-23, charm#4435
 - Before accepting "declare the members in every build", check the gated feature can be built at all (grep each identifier for a declaration; count callers; find who defines the macro). An unbuildable feature is deleted, not preserved.
 - List a library's PRIVATE compile definitions: each is a possible layout split; deleting dead ones narrows the hazard more than a runtime check.
+
+## 2026-12-23, local fix for charm#4565 (DistBaseLB restart)
+- For a "restart sets what the constructor sets" fix, list first what `CBaseT1` already sets and restores: its constructor runs `thisProxy = this` for every constructor, and `parent_pup` does `p|thisProxy` after the parent's pup (charm++.h:486-491), so a `thisProxy` assignment in a pup is redundant. Then grep the class header for its own `thisProxy` member, which hides the CBase one and is set only where the class assigns it. 443cbeb6d (2017) deleted these members from eleven LB headers; DiffusionLB's came back with the port in cb4f6530e (#4566), found with `git log -S`.
+- For an on/off flag in LBManager, list which dispatches use `currentLBIndex` (`InvokeLB`, `Migrated`, `nextLoadbalancer`) and which read the flag (`StartLB` only, LBManager.C:845). A flag with one reader that mirrors the index is a second record of the same fact, and here it was the record the restart had to rebuild.
+- For cached "constants" that an init sets, grep their writers. A member written only from `_lb_args` or a literal need not be state, and then needs no restart code (DistributedLB `kUseAck`, `kPartialInfoCount`, `kMaxPhases`, `kTargetRatio`).
+- `git log -S"<member>"` on the original balancer commit dates a "mode with no caller" (`kUseAck` always true since f4b22af92).
+- Rejected by the verifier: "every new ckpt_async row checkpoints before any step". Before saying when a test checkpoints relative to a step, check whether `mystep` is pupped and read the restart's own `+LBDebug 1` output; the restart printed "Load balancing step 1 starting", so step 0 ran first.
