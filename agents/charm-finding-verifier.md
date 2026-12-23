@@ -224,3 +224,7 @@
 - Struct size by hand needs the nested POD's padded size, not its last member's end: `LDObjData` is 36 bytes of members padded to 40, and its tail padding is not reused.
 - Downgraded 3a (ordering F3a: an AtSync element inserted after the barrier fired and before the statistics is counted as running with `usesAtSync` set) to "not a finding against this PR". It needs an insertion between AtSync and ResumeFromSync, which the manual already forbids (rule M13 in `doc/internals/feature-combinations.md`: no insertion and no migrateMe between AtSync and ResumeFromSync; `doneInserting()` before AtSync), and the base behaves the same.
 - Rule (general): before counting a finding against the PR, check the finding's program shape against the documented programmer rules (the M rules in `doc/internals/feature-combinations.md`, the manual). A shape that breaks one is at most a request for an assert or a doc sentence; then compare with the base, and if the base behaves the same, it is not introduced by the PR.
+
+## 2026-12-23, charm#4435
+- "Two declarations with different parameter types do not compile" is wrong in C++ when the definition is outside extern "C": it becomes a separate C++-linkage overload. The real effect is a link-time gap (the C symbol is never defined). Settle linkage claims with a 3-line compile.
+- Check proposed test patches for macros that break compilation on their own (HAPI_DEBUG calls an undeclared cutGetTimerValue in gpumanager.h).

@@ -202,3 +202,7 @@ Angle added 2026-12-05 at Kale's request: keep the runtime from growing a branch
 - Question (d) on a per-step "do X together" bit: list every reason a step is already synchronized (here `+LBSyncResume`, `+LBAsync` at `LBManager.C:479`, rescale steps, the persistent bit). The steps left over are all the per-step machinery buys. `git grep -c -E "<identifiers>" -- src` sizes the plumbing in each file (118 lines in 19 files here).
 - In-tree reliance on per-PE resume: grep tests for `ReadyMigrate(false)`. A hold released by an element on a PE that has already resumed (`period_selection -ahead`, 4 rows in meta_lb_test/Makefile, `period_selection.C:72-76`) hangs under a global resume barrier. Do this before proposing one.
 - Read the decision file the PR answers (`REVIEW-charm-patch.md` in the inbox) to see which design was asked for. Here the scan was the reviewed design and the counter was optional, so "scan instead of counter" reverses a review item rather than adding a new idea.
+
+## 2026-12-23, charm#4435
+- Before accepting "declare the members in every build", check the gated feature can be built at all (grep each identifier for a declaration; count callers; find who defines the macro). An unbuildable feature is deleted, not preserved.
+- List a library's PRIVATE compile definitions: each is a possible layout split; deleting dead ones narrows the hazard more than a runtime check.

@@ -243,3 +243,7 @@
 - For a change to the gathered sync bit, list each balancer path that can zero or drop it, not only the ones that gather it. TreeLB's cutoff step zeroes it (`TreeLB.C:325`), and the default TreeLB tree (`TreeLB.C:79-86`) is 3-level with root `step_freq` 3 whenever there are at least 2 processes of at least 2 PEs. Rows that name a legacy strategy build `PE_Root` and never reach it; a row with `+balancer TreeLB +TreeLBFile 3level.json` (root `step_freq` 2) does.
 - Addition to the "read the PR's own CI log first" note: `gh run view --log` refuses while any job of the run is still going; `gh api repos/charmplusplus/charm/actions/jobs/<job-id>/logs` returns a finished job's log at once.
 - Counting a test's summary line per job (`grep 'sync_resume_check: mode' | sort | uniq -c`) shows both coverage and duplicate shapes per CI step without a run. Here it showed the 2-process step running the mode loop twice: the unprefixed loop (lbsweep/Makefile:330-332) already runs at 2 processes under CI's `TESTRUN_PROCS=2`, and the `$(RUN_PROCS)` loop (:491-493) repeats it.
+
+## 2026-12-23, charm#4435
+- GPU CI jobs are build-only and Debug (TRACING=1 -> hybridapi PRIVATE HAPI_TRACE): an asymmetric configuration is compiled but a runtime check never runs. A compile-only probe (extern "C" char probe_X[sizeof(X)], charmc -c per macro set, nm -S compare) tests layout rules without a device.
+- sizeof(Outer) does not cover element types in std::vector members; probe them separately.
