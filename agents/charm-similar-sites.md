@@ -204,3 +204,9 @@
 - Shared CUPTI buffers: list every cuptiActivityFlushAll with its flag and decide who owns a buffer completing after it; check the start path for a missing flush.
 
 - 2026-12-22 (reconverse#418): when a cache is layered on a lower layer's cache, read the lower layer's bypass condition at the pin macro by macro (LCI device_inline.hpp bypasses only under LCI_USE_CUDA, so HIP still uses LCI's cache). Compare two caches built on one rule by key, miss sweep, limit/opt-out, and in-flight handling.
+
+## 2026-12-22, charm#4609 (stepSyncBit for non-AtSync migratable objects)
+- For a new source of a gathered "resume together" bit, grep every place the bit is ORed and every place it is reset: `git grep -n -E "stepSync|levelSync|commSync|sync_resume|syncBit" <sha> -- src/ck-ldb`. TreeLB zeroes it at cutoff levels (`TreeLB.C:325`). The persistent family's abort text (`ckpersistent.C:2993-3000`) and `manual.rst:12196-12200` already list the step kinds that do not gather such a bit; check every new source against that list.
+- `+balancer TreeLB` with no tree file chooses the tree by job shape (`TreeLB.C:66-93`): `PE_Process_Root` with root `step_freq` 3 whenever there is more than one process with more than one PE each, so subtree-only steps happen in default multi-process runs. The legacy names (FOREACH_STRATEGY in `TreeStrategyFactory.h`) always build `PE_Root`, which is why rows that select a strategy by name never reach a cutoff step.
+- For a per-record flag shared by bound arrays, read the destructor path in which the record survives: `CkLocMgr::reclaim` returns early while any bound array still has the id (`cklocation.C:4549-4553`).
+- `git grep -n "LBRegisterBalancer<"` lists the selectable balancers, base classes included: HybridBaseLB registers itself (`HybridBaseLB.C:14`) and is selectable with `+balancer HybridBaseLB`, although no class derives from it.
