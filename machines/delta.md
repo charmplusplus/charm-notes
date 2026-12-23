@@ -496,3 +496,13 @@ The cpu-interactive partition allows one submitted job per user, counted across 
   trusting a launch meant to show every GPU to every task.
 - Open item, not a conclusion: G0's E3 shape (b) was launched with `--gpus=2 --gpu-bind=none`, so its "both GPUs
   visible" result should be rechecked.
+
+## A CUDA context on GPU 0 in every process, from libfabric's cxi provider (2026-12-22, jobs 25603949 and 25604548)
+
+On an A40 node, 4 processes of a reconverse CUDA build (LCI over ofi/cxi), each seeing all 4 GPUs (`srun --gres=gpu:4 --gpu-bind=none`), each opened a full CUDA context on GPU 0, about 262 MiB each, at startup. That happened before the program chose its own GPU, and even for a program that makes no CUDA call.
+
+- **Cause** (gdb backtrace, the same with LCI 92c1b70 and 60e8298, and without Cray GTL): during LCI's `fi_enable`, Cray libfabric 2.3.1 sets up its receive buffer pool (`cxip_rxc_enable`, then `cxip_ptelist_buf_alloc`). Because CUDA HMEM is on, it registers those host buffers with `cudaHostRegister`. That is the process's first CUDA runtime call, and no device is current, so cudart retains GPU 0's primary context.
+- `FI_HMEM=system` removes the contexts, but it also turns off libfabric's device-memory support. Use it only as a diagnostic.
+- Workarounds: give each process only its own GPU (`--gpus-per-task=1` or a per-process `CUDA_VISIBLE_DEVICES`), at the cost of the CUDA IPC path. Or make the process's GPU current before the network is initialized, a reconverse change.
+- Same jobs: cxi on Delta provides MR mode `[FI_MR_ALLOCATED, FI_MR_PROV_KEY, FI_MR_ENDPOINT]`, without `FI_MR_VIRT_ADDR`, so remote addresses are offsets from a registration's base. LCI's probe reports no `nvidia_peermem` and no CUDA DMA-BUF support on the A40 nodes, yet device puts over cxi work.
+- gpuA40x4-interactive waited 35-40 min on 12-22 (about 90 GPU nodes draining for a reboot).
