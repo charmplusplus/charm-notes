@@ -4216,3 +4216,18 @@ runs within minutes, where comparing final totals had only said that they differ
   - **What to do:** for ordering by a 64-bit key, use `CK_QUEUEING_LFIFO` with exactly 64 bits. Classic Converse accepts that too.
   - **Overflow:** an integer priority is read as a signed int. A priority like `1 + 1e7 * time` turns negative at t ≈ 214.7 and then runs before unprioritized messages.
   - Found while building a time-ordered priority for SpECTRE's boundary messages.
+
+- **2026-12-24: a language binding must not run the user's main program inside the main chare's
+  constructor if that program can pause.** After the constructor, `_initCharm` goes on to
+  `_initDone`, which waits in `CmiNodeBarrier` (a loop in C++). A user-level task of PE 0 that paused
+  cannot continue there. If a constructor on another PE of the process waits for something that task
+  holds, the job hangs before the scheduler starts (Charm.jl with CUDA.jl: one task compiles a GPU
+  kernel in a subprocess, the others wait for it). Start the main program from the scheduler, for
+  example with `CkDynCallAfter(fn, arg, 0.0)` from the main chare hook. `test/startup.jl` in Charm.jl
+  shows it without a GPU.
+- **2026-12-24: GPU memory from a CUDA memory pool (`cuMemAllocFromPoolAsync`, the default in CUDA.jl)
+  cannot be sent by LCI over cxi.** `CU_POINTER_ATTRIBUTE_CONTEXT` returns a null context for it, and
+  LCI finds the buffer's device through the context: "CUDA failure ... cuCtxPushCurrent(ctx)". Asking
+  for `CU_POINTER_ATTRIBUTE_DEVICE_ORDINAL` works, but then the registration itself is refused
+  ("cxil_map: write error") and reconverse stages through the host. Use memory outside the pool for
+  buffers that go to another process; in CUDA.jl, `JULIA_CUDA_MEMORY_POOL=none`.
