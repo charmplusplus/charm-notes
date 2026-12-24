@@ -4231,3 +4231,18 @@ runs within minutes, where comparing final totals had only said that they differ
   for `CU_POINTER_ATTRIBUTE_DEVICE_ORDINAL` works, but then the registration itself is refused
   ("cxil_map: write error") and reconverse stages through the host. Use memory outside the pool for
   buffers that go to another process; in CUDA.jl, `JULIA_CUDA_MEMORY_POOL=none`.
+
+- **2026-12-24: redirecting `std::cerr` or `std::cout` in an SMP build is a race between PEs, even if
+  the redirection itself is done once per process.** Found in Quinoa's unit tests, which crashed in 13 of
+  2,700 runs at 4 processes x 8 PEs and in 0 of 1,200 after both fixes.
+  - **Shared target:** `std::cerr.rdbuf(some_stringstream.rdbuf())` makes all PEs append to one
+    `std::stringstream` without a lock, which corrupts the heap. To discard output, use a `streambuf`
+    that stores nothing (`overflow` returns `not_eof(c)`, `xsputn` returns `n`).
+  - **Tied streams:** `std::cerr` is tied to `std::cout`, so every write to `cerr` first flushes
+    `cout`. If another PE is replacing `cout`'s buffer at that moment, the flush uses a destroyed buffer.
+    Call `std::cerr.tie(nullptr)`, and do not swap `cout`'s buffer in code that several PEs can run.
+  - **Rare crashes need enough runs:** the first fix alone still crashed in 7 of 1,500 runs, about the
+    original rate. Compare original and fixed side by side, with enough runs that the original is
+    expected to crash at least 5 times, and read the stacks of what remains.
+  - **Counting:** search for the application's own signal message as well as Charm++'s ("Caught signal"
+    and "Fatal signal"), and give each parallel job its own working directory.
