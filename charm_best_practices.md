@@ -4196,3 +4196,16 @@ runs within minutes, where comparing final totals had only said that they differ
   inline. Find inline calls from the CREATION record with msglen 0 that the generated inline path
   writes, followed by a BEGIN with msgType 21 from the same PE. Count calls, not records: one
   inline call can split its caller into several records.
+
+- **2026-12-24: a CkDyn binding must be able to pack without a sizing call.** For a migration CkDyn
+  calls the hook `pack_size` with `CKDYN_PUP_SIZING`, then again without it, then `pack`, so a
+  binding can serialize once in the sizing call and keep the bytes. `CkDynCheckpoint` writes to the
+  file with no sizing pass: the first call for an object is `pack_size` with only
+  `CKDYN_PUP_CHECKPOINT`. A binding that serializes only when `CKDYN_PUP_SIZING` is set then writes
+  the bytes of the object packed before, with no error; the restart fails later while unpacking an
+  unrelated object (seen in Charm.jl). Serialize when either flag is set. Test a restart, not only
+  the checkpoint, and on another PE count too.
+- **2026-12-24: a load-balancing step waits for every element of every AtSync array, also of arrays
+  whose work is finished.** A program that runs the same array type twice, for example a small run
+  first to compile or warm up, hangs in the second run's first `AtSync`. Reuse the one array, delete
+  the finished elements, or create the first array with `usesAtSync` off.
