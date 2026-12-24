@@ -4178,3 +4178,11 @@ runs within minutes, where comparing final totals had only said that they differ
   repeats of the stalled command lines right after a window all passed. A rate per test would have
   blamed the tests. Record the wall-clock time of every timeout and compare across concurrent jobs
   before reading a stall as a code path.
+
+- **2026-12-23, Anvil (Slurm): `timeout -s KILL srun ...` can leave the job step running.** It kills
+  only the local `srun`, not the remote tasks. In a SpECTRE study, two hung 64-rank runs kept their
+  cores after the timeout and stalled the later runs in the same allocation: seven runs were lost, and
+  others were timed next to a hung run. Bound a run with `srun --time=<min>`, or send `timeout -s TERM`
+  (srun then forwards the signal and cleans up). After every bounded run, `scancel` any step of the job
+  still listed by `squeue -s -j $SLURM_JOB_ID`. Before trusting a timing, check that no other step of
+  the allocation is still running.
