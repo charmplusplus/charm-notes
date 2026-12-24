@@ -267,3 +267,8 @@ From reconverse#428 + charm#4626 (a poll source in the scheduler, 2026-12-23):
 From reconverse#428 + charm#4626, second round (2026-12-23):
 - For a new depth counter or "active" flag in a scheduler loop, grep `longjmp` (rescale) and `CthStandinCode` first: each leaves a loop, or parks one for good, without passing the decrement. State that every iteration sets again needs no cleanup.
 - For a claim "never entered while X is on the stack", list every `CsdScheduler(-1)` caller and the place each can be reached from; the start function runs before any loop.
+
+From the CkDyn regions branch (C wrapper over CkRegion/CkCounter/CkTarget, 2026-12-24):
+- For an API that names its object by a lookup key, tabulate per object kind when the lookup succeeds: constructor, entry, pack, unpack at arrival and at restart, destructor on each deletion path. `CkArray::deleteElt` erases the map entry before `delete`; `~Chare` clears its table last.
+- For a C wrapper over a class whose rules say "check X before Y", compare the wrapper's function list with the class's public methods: a missing accessor (`ready`, `whenReady`) is a race the binding cannot avoid.
+- Word a "delete object" rule in terms of messages handled, not sent.

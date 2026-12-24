@@ -225,3 +225,8 @@ From reconverse#428 + charm#4626 (a poll source in the scheduler, 2026-12-23):
 - Charm++ protects start-up by swapping message handlers (`_bufferHandler`). Work that reaches a PE other than as a message is not covered: list every `CsdSchedulePoll` and `CsdScheduler(` caller in both repositories (`conv-topology`, `cpuaffinity`, `cmishmem`, `isomalloc`) and place each against the slot-table build in `converseRunPe`, `Cmi_startfn` and the main chare.
 - For "call this before X" in CkDyn check both start-up paths: a shared library with `CkDynStart`, and a C++ program with `CkDynInit` from an `initnode`, which is after ConverseInit began. A rule only one path can follow suggests a per-PE call made while running.
 - `doc/ckdyn/manual.rst` claims to list every function of `ckdyn.h`: grep it for each new name.
+
+From the CkDyn regions branch (C wrapper over CkRegion/CkCounter/CkTarget, 2026-12-24):
+- When a new kind of message can reach a CkDyn entry, list each inline delivery function (`CkSendMsgInline`, `CkSendMsgBranchInline`, `CkSendMsgNodeBranchInline`, array `ckSend`) and check that it writes the entry index into the envelope: charmxi entries never read it, `viewAny` does. `CkSendMsgInline` did not.
+- Evaluate a number carried in the envelope's reference number at 0 and at all ones with the 2-byte default: `refOf` in ckdyn.C treats both as "none".
+- For a new CkDyn call also grep the manual for sentences saying the operation does not exist ("has no call to").

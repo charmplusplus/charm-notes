@@ -221,3 +221,7 @@ From charm#4618 (`+mpi_thread_multiple`, classic MPI-SMP, 2026-12-23):
 From reconverse#428 + charm#4626 (a poll source in the scheduler, 2026-12-23):
 - For a new "poll this in the scheduler" hook, first consider `CcdSCHEDLOOP` (all three schedulers raise it every iteration). Here it was measured and rejected: 100-170 ns more per message while armed, on 365 ns.
 - A new "is this mode active?" query, a "too late" flag and a "before ConverseInit" rule together suggested a different call: set per PE, while running, with the answer as return value. All three went away.
+
+From the CkDyn regions branch (C wrapper over CkRegion/CkCounter/CkTarget, 2026-12-24):
+- When a wrapper branches to choose a C++ overload, read the overloads' common private function and the sentinel's value; but check that the merged form is one the C++ API documents (an uncounted whole-region target is not, so the branch stayed).
+- Grep the bindings that exist for each new C function, to find modes nobody calls.

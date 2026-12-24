@@ -269,3 +269,7 @@ From reconverse#428 + charm#4626 (a poll source in the scheduler, 2026-12-23):
 From reconverse#428 + charm#4626, second round (2026-12-23):
 - `CthYield()` from a handler suspends the PE's main thread and starts a stand-in scheduler loop: a one-line way to test any per-loop state.
 - When mutating a source file to check a test, confirm in the build output that the file was recompiled: two edits within a second of the last build gave the previous mutation's result.
+
+From the CkDyn regions branch (C wrapper over CkRegion/CkCounter/CkTarget, 2026-12-24):
+- For a C wrapper over a tested C++ protocol, make the matrix object kind x hook the call is made from (construct, unpack, destruct, deliver, plain callback), not the protocol's shapes. Both runtime defects came from that matrix.
+- If the test itself maintains the "object is gone" counter, try the mutant "the delete does nothing": some assertion must fail.

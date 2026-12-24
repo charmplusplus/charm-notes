@@ -203,3 +203,7 @@ From reconverse#428 + charm#4626 (a poll source in the scheduler, 2026-12-23):
 
 From reconverse#428 + charm#4626, second round (2026-12-23):
 - When a new handler's slots each precede the PE queue's slots, also compute the PE queue's share while the handler always has work (here 9 of 64 turns). The bound on the new handler's wait does not show it.
+
+From the CkDyn regions branch (C wrapper over CkRegion/CkCounter/CkTarget, 2026-12-24):
+- For a C API that wraps a C++ handle API compare three things: the lookup done on every call, the allocator that turns handles into integers (does `add` scan from 0?), and the closure allocated for a C function callback.
+- For any "destroy a singleton chare" path count what stays in `chare_objs`, `chare_types` and `vidblocks`; none shrinks, and `CkPupChareData` walks them all.

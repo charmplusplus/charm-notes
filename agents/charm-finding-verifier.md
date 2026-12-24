@@ -242,3 +242,7 @@ From charm#4618 (`+mpi_thread_multiple`, classic MPI-SMP, 2026-12-23):
 - "A blocked PE holds up a broadcast" on classic SMP: check `CMK_OFFLOAD_BCAST_PROCESS` (0 by default: the comm thread forwards, so a blocked rank delays only its own copy).
 - "A worker calls MPI in the timer" claims: look up `CMK_TIMER_USE_SPECIAL` per arch directory and in `conv-mach-smp.h`, which overrides `conv-mach.h`; only the Cray MPI archs compile that code in SMP.
 - Loops made of MPI collectives: every loop condition must come from a value all ranks hold identically.
+
+From the CkDyn regions branch (C wrapper over CkRegion/CkCounter/CkTarget, 2026-12-24):
+- "QD hangs on dropped messages": check where `create()` and `process()` stand relative to the buffering point (ck.C `VidBlock` paths: the counts balance, the messages are lost without notice).
+- For "X equals Y in the layer below" read the Converse predicate itself (`stream != nullptr` in conv-region.cpp), not the Ck wrapper.
