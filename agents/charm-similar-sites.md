@@ -220,3 +220,8 @@
 From charm#4618 (`+mpi_thread_multiple`, classic MPI-SMP, 2026-12-23):
 - For a variable set under a mode condition (`_thread_provided` in the MPI layer), grep every reader and evaluate it at its initial value in the modes that skip the assignment (`CharmLibInit`: stays -1).
 - For a thread-level rule, first find which OS thread is the main one: `CmiStartThreads` in `machine-smp.C`. Interop makes the main thread worker rank 0, not the comm thread.
+
+From reconverse#428 + charm#4626 (a poll source in the scheduler, 2026-12-23):
+- Charm++ protects start-up by swapping message handlers (`_bufferHandler`). Work that reaches a PE other than as a message is not covered: list every `CsdSchedulePoll` and `CsdScheduler(` caller in both repositories (`conv-topology`, `cpuaffinity`, `cmishmem`, `isomalloc`) and place each against the slot-table build in `converseRunPe`, `Cmi_startfn` and the main chare.
+- For "call this before X" in CkDyn check both start-up paths: a shared library with `CkDynStart`, and a C++ program with `CkDynInit` from an `initnode`, which is after ConverseInit began. A rule only one path can follow suggests a per-PE call made while running.
+- `doc/ckdyn/manual.rst` claims to list every function of `ckdyn.h`: grep it for each new name.

@@ -259,3 +259,7 @@
 From charm#4618 (`+mpi_thread_multiple`, classic MPI-SMP, 2026-12-23):
 - `grep -n "_thread_provided\|Cmi_smp_mode_setting"` over `src/arch/mpi/*.C` and `machine-common-core.C` separates paths that depend on the provided MPI level (only `LrtsAbort`) from paths that depend on the SMP mode (all send, receive, one-sided and drain paths).
 - The MPI layer's communicator is a dup (`charmComm`), so application traffic on `MPI_COMM_WORLD` cannot match the runtime's receives.
+
+From reconverse#428 + charm#4626 (a poll source in the scheduler, 2026-12-23):
+- "Replaces a timer by a polled source": compare what the timer was guaranteed (`CsdPeriodic` on every iteration) with the condition under which the new slot is reached (`!workDone` after the urgent, thread and node queues). Each exemption written for `CsdSchedQueue` (the `node_queue_max` streak) is a place the new source may lack.
+- For a new hook of a binding, list the state it reads and the first hook that writes that state, then ask whether the new hook can run earlier.

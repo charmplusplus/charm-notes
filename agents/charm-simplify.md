@@ -217,3 +217,7 @@ Angle added 2026-12-05 at Kale's request: keep the runtime from growing a branch
 From charm#4618 (`+mpi_thread_multiple`, classic MPI-SMP, 2026-12-23):
 - When an option requests a capability a library may refuse, ask whether a safe fallback exists. If not, stop at startup. Then check whether the new test has a skip for the same condition.
 - Inside `LrtsInit` on classic MPI-SMP do not use `CmiAbort`: before threads start, `LrtsAbort` waits 10 s for the comm thread. Rank 0 prints and calls `MPI_Abort`.
+
+From reconverse#428 + charm#4626 (a poll source in the scheduler, 2026-12-23):
+- For a new "poll this in the scheduler" hook, first consider `CcdSCHEDLOOP` (all three schedulers raise it every iteration). Here it was measured and rejected: 100-170 ns more per message while armed, on 365 ns.
+- A new "is this mode active?" query, a "too late" flag and a "before ConverseInit" rule together suggested a different call: set per PE, while running, with the answer as return value. All three went away.

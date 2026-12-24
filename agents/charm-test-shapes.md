@@ -261,3 +261,7 @@ From charm#4618 (`+mpi_thread_multiple`, classic MPI-SMP, 2026-12-23):
 - For a "computation runs while messages flow" test, list the PEs blocked in the long entry method, then follow one message. A ring over all PEs stops at the first blocked PE. Keep the traffic on PEs that never block, and count messages inside the measured interval.
 - A test that skips when a feature is absent cannot detect that the option enabling it broke. Compare the skip condition with what a broken option produces.
 - On classic, CI runs the whole DIRS list of `tests/charm++/Makefile`; the only MPI-SMP job is `mpi-linux-x86_64` (MPICH; `make test` runs `smptest` when CMK_SMP=1). The Open MPI job is non-SMP.
+
+From reconverse#428 + charm#4626 (a poll source in the scheduler, 2026-12-23):
+- "Work already pending at start-up" is a standard shape for any scheduler hook.
+- When a test has a "feature not active" branch, check that some run line requires the feature to be active, and that the branch does not return before checks that apply there too.

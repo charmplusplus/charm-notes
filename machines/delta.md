@@ -506,3 +506,11 @@ On an A40 node, 4 processes of a reconverse CUDA build (LCI over ofi/cxi), each 
 - Workarounds: give each process only its own GPU (`--gpus-per-task=1` or a per-process `CUDA_VISIBLE_DEVICES`), at the cost of the CUDA IPC path. Or make the process's GPU current before the network is initialized, a reconverse change.
 - Same jobs: cxi on Delta provides MR mode `[FI_MR_ALLOCATED, FI_MR_PROV_KEY, FI_MR_ENDPOINT]`, without `FI_MR_VIRT_ADDR`, so remote addresses are offsets from a registration's base. LCI's probe reports no `nvidia_peermem` and no CUDA DMA-BUF support on the A40 nodes, yet device puts over cxi work.
 - gpuA40x4-interactive waited 35-40 min on 12-22 (about 90 GPU nodes draining for a reboot).
+
+## /work/hdd/mzu over its byte quota (2026-12-23)
+
+`quota` on Delta showed `/work/hdd/mzu` at 1017 GB of a 1000 GB soft quota
+(hard limit 1.074 TB). `/scratch/mzu` is the same space. Small files could be
+written, large ones stopped part way: `curl: (23) Failure writing output`, or
+an empty file with `curl -s`, which hides the error. Run `quota` first (`lfs
+quota -g` shows no limit) and put builds in `/projects/mzu`.

@@ -195,3 +195,8 @@ Every PE sending a message to PE 0, or PE 0 sending P (or E) point-to-point mess
 From charm#4618 (`+mpi_thread_multiple`, classic MPI-SMP, 2026-12-23):
 - For a change of MPI thread level, count MPI calls per message and per comm-thread pass. In the classic MPI layer the multiplier is `ReleasePostedMessages`: one `MPI_Test` per outstanding send per pass, caps compiled out. A ping-pong keeps that count near 1; `benchmarks/converse/ping_ack -msg_count N` does not.
 - If an option is required for correctness, the application has no valid "off" baseline: measure its cost with a program that does not need it.
+
+From reconverse#428 + charm#4626 (a poll source in the scheduler, 2026-12-23):
+- Slot-table changes: port `add_list_of_handlers` to a few lines of Python, print the 64 slots, and count the start indices from which a sweep reaches the new handler before a `CsdSchedQueue` slot. The slot count alone misleads: a handler pushed after `pollProgress` lands at the end of the table, so weights 1 to 8 gave the same service.
+- A timer's delay is bounded in time, a slot's delay in messages. Compare them over a range of entry-method lengths; empty messages show only the slot's favourable end.
+- A managed-language callback polled on idle may be a garbage-collection safepoint: idle PEs then join every collection.
