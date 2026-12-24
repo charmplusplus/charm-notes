@@ -4186,3 +4186,13 @@ runs within minutes, where comparing final totals had only said that they differ
   (srun then forwards the signal and cleans up). After every bounded run, `scancel` any step of the job
   still listed by `squeue -s -j $SLURM_JOB_ID`. Before trusting a timing, check that no other step of
   the allocation is still running.
+
+- **2026-12-23: Projections logs never show one entry nested inside another.** With the default
+  `traceNestedEvents` (only `+notracenested` turns it off), `beginExecute` writes an END record for
+  the running entry before the nested entry's BEGIN, and `endExecute` begins the outer entry again
+  under the same event number (src/ck-perf/trace-projections.C:1325-1335, 1362-1372). So a parser
+  that finds nesting from a BEGIN/END stack reports every inline call as top level. A study of
+  SpECTRE concluded from this that inline delivery never happened, when 63 of 64 same-PE sends were
+  inline. Find inline calls from the CREATION record with msglen 0 that the generated inline path
+  writes, followed by a BEGIN with msgType 21 from the same PE. Count calls, not records: one
+  inline call can split its caller into several records.
