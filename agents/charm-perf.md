@@ -207,3 +207,7 @@ From reconverse#428 + charm#4626, second round (2026-12-23):
 From the CkDyn regions branch (C wrapper over CkRegion/CkCounter/CkTarget, 2026-12-24):
 - For a C API that wraps a C++ handle API compare three things: the lookup done on every call, the allocator that turns handles into integers (does `add` scan from 0?), and the closure allocated for a C function callback.
 - For any "destroy a singleton chare" path count what stays in `chare_objs`, `chare_types` and `vidblocks`; none shrinks, and `CkPupChareData` walks them all.
+
+From message mode S1 (+region_messages, 2026-12-24):
+- For a run-time mode test on a hot path, disassemble the head object already in the worktree build (newer than the source, `git status src` clean) and find the inserted test by field offset and global load; a file-scope bool is a plain load.
+- For "messages instead of RDMA" modes, trace the in-transit case: with the default _messageBufferingThreshold every message goes to the home and back to the destination until the migration message is unpacked; +objid_diag's lookupMiss counts these.

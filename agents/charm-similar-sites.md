@@ -230,3 +230,9 @@ From the CkDyn regions branch (C wrapper over CkRegion/CkCounter/CkTarget, 2026-
 - When a new kind of message can reach a CkDyn entry, list each inline delivery function (`CkSendMsgInline`, `CkSendMsgBranchInline`, `CkSendMsgNodeBranchInline`, array `ckSend`) and check that it writes the entry index into the envelope: charmxi entries never read it, `viewAny` does. `CkSendMsgInline` did not.
 - Evaluate a number carried in the envelope's reference number at 0 and at all ones with the 2-byte default: `refOf` in ckdyn.C treats both as "none".
 - For a new CkDyn call also grep the manual for sentences saying the operation does not exist ("has no call to").
+
+From message mode S1 (+region_messages, 2026-12-24):
+- For a new transport that skips access updates, grep every origin-side read of fields only updates refresh (ownerPe, epoch) and pair each with its receiver's acceptance test; the deleted-origin count report went stale.
+- For counts compared as totals (applied >= expected), list every way a message can be applied without being reported; one unreported message hides an in-flight one.
+- For a new hold cause handled only in the recheck, read every other caller of the cause function (the stuck-hold warning) for buffers filled only when a cause is found.
+- For a new ifNotThere policy, read every place that holds a message, not only the home's decision (sendToPe's bound-element hold, the home's by-index requestLocation hold).

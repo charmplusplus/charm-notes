@@ -246,3 +246,7 @@ From charm#4618 (`+mpi_thread_multiple`, classic MPI-SMP, 2026-12-23):
 From the CkDyn regions branch (C wrapper over CkRegion/CkCounter/CkTarget, 2026-12-24):
 - "QD hangs on dropped messages": check where `create()` and `process()` stand relative to the buffering point (ck.C `VidBlock` paths: the counts balance, the messages are lost without notice).
 - For "X equals Y in the layer below" read the Converse predicate itself (`stream != nullptr` in conv-region.cpp), not the Ck wrapper.
+
+From message mode S1 (+region_messages, 2026-12-24), general rejection reasons:
+- A scenario that breaks a documented rule (manual or Converse header: grep "either order", "shared counter") is not a defect of the change; one grep settles it. Conversely a documented "either order" makes a mode-only abort a real regression.
+- "State X is not restored after migration": read the Move/CreateFrom pair for a flags word that travels (kStateInTarget) before accepting.

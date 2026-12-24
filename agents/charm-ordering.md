@@ -272,3 +272,9 @@ From the CkDyn regions branch (C wrapper over CkRegion/CkCounter/CkTarget, 2026-
 - For an API that names its object by a lookup key, tabulate per object kind when the lookup succeeds: constructor, entry, pack, unpack at arrival and at restart, destructor on each deletion path. `CkArray::deleteElt` erases the map entry before `delete`; `~Chare` clears its table last.
 - For a C wrapper over a class whose rules say "check X before Y", compare the wrapper's function list with the class's public methods: a missing accessor (`ready`, `whenReady`) is a race the binding cannot avoid.
 - Word a "delete object" rule in terms of messages handled, not sent.
+
+From message mode S1 (+region_messages, 2026-12-24):
+- When a new transport replaces a lower layer that had its own wait (Converse's destroy waits for notices), list each wait the lower layer gave and name the statement that gives it now; the Charm-side count was a backup in direct mode and is the only wait in message mode.
+- For a check added on one side of a request/reply pair (owner incarnation), look for the same check on the other side; a per-record token that restarts at 1 is the sign.
+- For a "drop if the home knows it deleted" policy, read the predicate's own comment for its stated exception and ask what the new policy does there: an abort can become a silent loss.
+- For two destroys in one handler, order them both ways and follow a message in flight through each guard between the calls.

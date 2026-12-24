@@ -225,3 +225,8 @@ From reconverse#428 + charm#4626 (a poll source in the scheduler, 2026-12-23):
 From the CkDyn regions branch (C wrapper over CkRegion/CkCounter/CkTarget, 2026-12-24):
 - When a wrapper branches to choose a C++ overload, read the overloads' common private function and the sentinel's value; but check that the merged form is one the C++ API documents (an uncounted whole-region target is not, so the branch stayed).
 - Grep the bindings that exist for each new C function, to find modes nobody calls.
+
+From message mode S1 (+region_messages, 2026-12-24):
+- For a reply addressed to an object that is held in place until the reply arrives, a Converse message to the issuing PE looked up by a job-unique key replaces location-manager routing and removes token collisions between incarnations (verified).
+- For a new "policy X, but drop instead of abort" enum value, list the hooks the policy already calls; if every hook already decides, "the hook returns, so drop" replaces the value (verified).
+- Before proposing "one counter, receiver splits by mode", check what the receiver's predicate answers for keys whose record is erased and which unsolicited messages arrive after the erase (rejected here).

@@ -273,3 +273,8 @@ From reconverse#428 + charm#4626, second round (2026-12-23):
 From the CkDyn regions branch (C wrapper over CkRegion/CkCounter/CkTarget, 2026-12-24):
 - For a C wrapper over a tested C++ protocol, make the matrix object kind x hook the call is made from (construct, unpack, destruct, deliver, plain callback), not the protocol's shapes. Both runtime defects came from that matrix.
 - If the test itself maintains the "object is gone" counter, try the mutant "the delete does nothing": some assertion must fail.
+
+From message mode S1 (+region_messages, 2026-12-24):
+- For "does the test prove the event happened", check which counter each assertion can be satisfied by besides the event under test (kDestroys came from the teardown alone; nothing showed a transfer in flight at the balancer migration).
+- When a mode switch turns abort lines into skipped lines, look for another public call that rebuilds the same hazard in the new mode (.local contribution inside CkPut).
+- Check that a new test target actually runs in CI (grep .github for it), not only that it exists.
