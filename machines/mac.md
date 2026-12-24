@@ -291,11 +291,15 @@ reconverse is `lcrun -n <procs> env DYLD_LIBRARY_PATH=<build>/lib ./app
 
 ## Project folders
 
-- `~/software/papers/` — the ONE store of papers for every project (Kale,
-  2026-12-16), indexed in `INDEX.md` there. A project links the papers it uses
-  from its own `papers/` folder with symlinks; its notes on them stay in the
-  project. Put a new PDF here, add an INDEX.md row, then link it; do not keep
-  a second copy in a project folder.
+- `~/software/papers/` — the store of OTHERS' papers (Kale, 2026-12-16; split
+  2026-12-24), indexed in `INDEX.md` there. The group's papers (any paper with
+  Kale or a PPL student or postdoc as an author, and PPL theses) come from
+  `~/book/papers`, the CHARM publications collection kept by the book session
+  (catalog `index.csv` there; read it, do not add files to it). A project links
+  the papers it uses from its own `papers/` folder with symlinks into whichever
+  store holds each one; its notes on them stay in the project. Put a new
+  external PDF in ~/software/papers, add an INDEX.md row, then link it; do not
+  keep a second copy in a project folder.
 - `~/software/clusterFinding/` — paratreet2 (public, UIUC-PPL) and
   siblings: `unionfind`, `htram`, old `paratreet` (comparison oracle),
   inputs, design docs.
