@@ -263,3 +263,7 @@ From charm#4618 (`+mpi_thread_multiple`, classic MPI-SMP, 2026-12-23):
 From reconverse#428 + charm#4626 (a poll source in the scheduler, 2026-12-23):
 - "Replaces a timer by a polled source": compare what the timer was guaranteed (`CsdPeriodic` on every iteration) with the condition under which the new slot is reached (`!workDone` after the urgent, thread and node queues). Each exemption written for `CsdSchedQueue` (the `node_queue_max` streak) is a place the new source may lack.
 - For a new hook of a binding, list the state it reads and the first hook that writes that state, then ask whether the new hook can run earlier.
+
+From reconverse#428 + charm#4626, second round (2026-12-23):
+- For a new depth counter or "active" flag in a scheduler loop, grep `longjmp` (rescale) and `CthStandinCode` first: each leaves a loop, or parks one for good, without passing the decrement. State that every iteration sets again needs no cleanup.
+- For a claim "never entered while X is on the stack", list every `CsdScheduler(-1)` caller and the place each can be reached from; the start function runs before any loop.

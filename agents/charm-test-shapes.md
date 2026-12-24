@@ -265,3 +265,7 @@ From charm#4618 (`+mpi_thread_multiple`, classic MPI-SMP, 2026-12-23):
 From reconverse#428 + charm#4626 (a poll source in the scheduler, 2026-12-23):
 - "Work already pending at start-up" is a standard shape for any scheduler hook.
 - When a test has a "feature not active" branch, check that some run line requires the feature to be active, and that the branch does not return before checks that apply there too.
+
+From reconverse#428 + charm#4626, second round (2026-12-23):
+- `CthYield()` from a handler suspends the PE's main thread and starts a stand-in scheduler loop: a one-line way to test any per-loop state.
+- When mutating a source file to check a test, confirm in the build output that the file was recompiled: two edits within a second of the last build gave the previous mutation's result.
