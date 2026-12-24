@@ -795,6 +795,11 @@ Source: `~/software/changaCache/baselines/frontier/frontierReport1/REPORT.md`
   processes worked). `PMI_MAX_KVS_ENTRIES=65536` worked up to 64 processes.
   It also worked at 128, 256 and 512 processes (2026-12-19, 16-64 nodes x 8
   processes).
+  LIMIT (jobs 5640009, 5640011 of 2026-10-08, read back 2026-12-24): 65536 was
+  too small for ChaNGa at 512 processes x 7 PEs (64 nodes): every rank aborted
+  at launch with the same message. The 512-process runs that worked had 4 PEs
+  per process and a newer reconverse. Raise it for 512 x 7; the value that is
+  enough was not tested.
 - Batch scripts do not inherit the `module` shell function from a tcsh login,
   although `LMOD_CMD` is inherited, so a `[ -z "$LMOD_CMD" ]` guard is wrong.
   Use `type module >/dev/null 2>&1 || source /opt/cray/pe/lmod/lmod/init/bash`.
@@ -1076,6 +1081,16 @@ Same lesson as Delta's 2026-12-14 note: print the visibility variable per task b
 Under Slurm's DEFAULT CPU binding (no `SLURM_CPU_BIND=none`), `srun -N1 -n2 -c 8 --gpus-per-task=1 --gpu-bind=closest`
 gave task 0 `ROCR_VISIBLE_DEVICES=0` and task 1 `0,1` (CPU sets 1-2,49-54 and 55,57-63): "one GPU per task" is not
 what each task got there either (2026-12-15, jobs 6186528, 6186530).
+
+## GPU clock and network-written flags on MI250X (2026-12-24, jobs 6227723, 6227750)
+
+- `wall_clock64()` runs at 25 MHz here, not 100 MHz: `hipDeviceAttributeWallClockRate` reports 25000 kHz, and a check
+  against the host clock over 2 s agreed to 1 part in 100,000 (rocm/6.2.4).
+- A running kernel sees a flag that the NIC writes into its GPU's memory, also in ordinary coarse-grained `hipMalloc`
+  memory. In 2-node runs (8 B to 1 MB, GCDs 0 and 1) it never saw the flag before the data, whether the flag was sent after
+  the data was reported delivered or right behind it (0 wrong in 612,000 exchanges per mode, GCD and memory type). The
+  kernel used atomic loads on the flag and a system-scope fence before reading the data. Flag right behind the data:
+  about 10 us per small exchange, against 16 us when waiting for delivery.
 
 ## Which GCD sits next to which NIC (2026-12-15, job 6186469)
 
