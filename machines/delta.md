@@ -160,6 +160,13 @@ charm's `tests/reconverse-site-run.sh` on the reviewed line now defaults
 `SITE=delta` to `srun --mpi=pmix` (PR #3982, merged 2026-09-16), so
 `LAUNCHER=` no longer has to be set there.
 
+**A step on fewer nodes than the allocation can hang at start-up (2026-12-23,
+reported second-hand, not reproduced here).** In a 4-node allocation, 2-node
+`srun --mpi=pmix -N 2 ...` steps sometimes hung before the program started,
+with a PMIx `collective timeout`. Naming the nodes of the step,
+`srun -w <node1>,<node2> -N 2 ...`, avoided it. This is Slurm/PMIx behaviour,
+not Charm++'s: if a step hangs before the "N processes" line, name its nodes.
+
 Unlike Frontier, Delta does **not** need `--network=single_node_vni`:
 single-node steps under the cxi provider work without it.
 
