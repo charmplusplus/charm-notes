@@ -236,3 +236,22 @@ From message mode S1 (+region_messages, 2026-12-24):
 - For counts compared as totals (applied >= expected), list every way a message can be applied without being reported; one unreported message hides an in-flight one.
 - For a new hold cause handled only in the recheck, read every other caller of the cause function (the stuck-hold warning) for buffers filled only when a cause is found.
 - For a new ifNotThere policy, read every place that holds a message, not only the home's decision (sendToPe's bound-element hold, the home's by-index requestLocation hold).
+
+From the DiffusionLB within-process churn fix (local branch diffusionlb-churn 0fa22a56a, later #4627, 2026-12-23):
+- For a "move only if it lowers the larger load" rule, grep the fallbacks to a lighter destination (`procHeap.top()`, `llp`, `lightest_gi`, `least.top()`) and check each for a stay-on-tie comparison. Then grep token loops of the form `while (transferred < load)` for overshoot with no receiver check. That found the TreeLB group-transfer overshoot (#4629) and the TreeLB GreedyRefine tolerance (#4630).
+- GreedyRefineCentralLB's `PHeap` breaks ties by heap position; tracing `pop`/`push`/`remove` on 2 PEs by hand settles which tied PE heads the heap. TreeLB's `ProcHeap` breaks ties by lower id.
+- Compare each strategy's default tolerance at every call site: TreeLB `GreedyRefine` 1.0 (`greedy.h:119`; the default trees set none), GreedyRefineCentralLB 1.1 (`LBManager.h:143`). `+LBGreedyRefineTolerance` does not reach the TreeLB version.
+- `git grep -n <helper> origin/lbsim-sim -- tests/charm++/load_balancing/lbsim` finds simulator copies of balancer drivers that need a new check added.
+- Rejected by the verifier: F4, "inflow credited but refused upstream". The upstream process had no positive quota at the default floor, so the scenario could not start. Compute the sender's quota before writing "X sends one to Y".
+
+From charm#4609 round 2 (synchronized resume by default, c5706be03, 2026-12-24):
+- For a change that turns an opt-in behaviour into the default, grepping the flag's name is not enough. Also grep tests for comments describing the order the old default produced ("can resume", "handed back on", "resumes before", "shows only under +randomized_msgq"). That found the migmanifest CHANROT rows, which can no longer reach the order they were written for.
+- Before accepting a CHANGES placement, check whether the section's release is already tagged: `git log -1 v<ver>` and `git merge-base --is-ancestor v<ver> HEAD`. #4609's entry sat under the tagged beta2.
+- For a removed abort, grep doc/internals for its location words ("aborts here", "hence the check in step N", "a step not resumed together") rather than the identifier; the prose referred to the removed checks only by position.
+- For a refusal, list every writer of the guarded flag (`git grep -n -E "flag\(\) *="`) and every caller of the apply function, including `pup` on restart, then check what message each path prints.
+
+From the DiffusionLB between-process check v2 (local branch diffusionlb-improvecheck2 68109b28f, later draft #4643, 2026-12-24):
+- When a change adds an after-last-round copy of a per-round neighbour value, grep every reader of the old per-round array after the rounds end (`grep -n "loadNeighbors\|myPseudoLoad\|stepTarget(" DiffusionLB.C`). `stepTarget()` still read the values from before the last round (GPU builds only; follow-up).
+- For a check placed in one subclass of a strategy interface, grep the subclasses on development branches too: `git grep -n -E "class +[A-Za-z]+ *: *public +DiffusionMetric" origin/diffusionlb` found `MetricCentroid`, which a later port would run without the check.
+- In phased balancers, pair every receiver-side threshold read with the phase in which the sender computed its own. A phase-less `[expedited]` request beside a plain per-phase broadcast (DistributedLB `InformMigration` against `AfterLBReduction`) lets the two differ.
+- `git branch -a --contains <withdrawn sha>` shows where a withdrawn version still lives, so a pushed branch can be checked for it before merges.

@@ -211,3 +211,24 @@ From the CkDyn regions branch (C wrapper over CkRegion/CkCounter/CkTarget, 2026-
 From message mode S1 (+region_messages, 2026-12-24):
 - For a run-time mode test on a hot path, disassemble the head object already in the worktree build (newer than the source, `git status src` clean) and find the inserted test by field offset and global load; a file-scope bool is a plain load.
 - For "messages instead of RDMA" modes, trace the in-transit case: with the default _messageBufferingThreshold every message goes to the home and back to the destination until the migration message is unpacked; +objid_diag's lookupMiss counts these.
+
+From the DiffusionLB within-process churn fix (local branch diffusionlb-churn 0fa22a56a, later #4627, 2026-12-23):
+- Lazy-deletion heaps (push the new entry, skip stale ones at the top): sort the stale entries into smaller and larger than the live entry of the same key. Smaller ones reach the top and are popped at once. Larger ones (a count that drops) stay until the end, so the heap is O(keys + updates), not O(keys). The verifier measured about +0.1 s per 10^6 objects that leave their PE; accepted.
+- Selection loops that end on a "tried" set: check first whether the base already leaves through the all-tried exit. If it does, a new refusal filter adds no failing passes.
+- DiffusionLB's pieces (`DiffusionWithin.h`, `DiffusionSelect.h`, `DiffusionMetric.{h,C}`) use only the standard library. A base-against-head microbenchmark needs no charm build (`git show <base>:<path>` into a scratch include directory and a 40-line driver), and origin/lbsim-sim drives the same headers at multi-process scale.
+- lbsweep step time on the shared 8-core Mac (load 10-20) bounds nothing below tens of percent: one binary differed from itself by -58% to +48% between two sets of 5 runs. Report the function's own time from a driver (0.1-1.4 us per root and step here) and leave step time to an exclusive node.
+
+From charm#4609 round 2 (synchronized resume by default, c5706be03, 2026-12-24):
+- The legacy names (`+balancer GreedyLB | GreedyRefineLB | RefineLB | RandCentLB | DummyLB | RotateLB`) run TreeLB with a PE_Root tree (`LBManager.C:303-325`; see the 2026-12-19 note). Check which class a measurement ran before attributing it: the PR's "GreedyRefineLB" row was presented as CentralLB, and the table had no CentralLB row.
+- Judge a claimed per-step synchronization cost against δ (one empty reduction plus a broadcast) before reading the table. Nearest measured value for reconverse: 0.7-0.8 ms at 1,024 processes on Frontier (charm_best_practices, 2026-11-02). Differences of 7-110 ms per step, and -36.7% for TreeLB at 1 node from an added wait, show the noise floor, not the cost.
+- Without a common clock, measure per PE `t_resume - t_done` on the local clock. The minimum over PEs is about δ (the last PE to finish waits only for the collective); the sum is the imposed idle core-time.
+- "57 steps" pooled from 3 runs are a sample of 3 when the strategy is seeded from the wall clock (`DistributedLB.C:87`). Ask for per-run medians.
+- `sacct -j <ids> -X --format=JobID,JobName,Partition,NNodes,AllocTRES,WorkDir -P` shows the partition, nodes and work directory of another agent's measurement jobs, for checking its method.
+- For a "skip when nothing moved" proposal, look first for where a global move count already exists: CentralLB's broadcast decision carries every move (`n_moves`, `CentralLB.C:1411`); DistributedLB's phase reduction carries `total_migrates` only under `+LBDebug`.
+- TreeLB's `cutoff()` depends only on the step number, so every PE agrees which steps are subtree steps. A per-tree "resume subtree steps locally" option would be consistent across PEs, unlike a bit gathered per step.
+
+From the DiffusionLB between-process check v2 (local branch diffusionlb-improvecheck2 68109b28f, later draft #4643, 2026-12-24):
+- For an exchange added after an SDAG round loop, check whether the next iteration's first message carries the same value. If it does, sending that message before the convergence collective makes the post-loop exchange free and removes one hop from every round. Adopted (76e78b4e2); simplify proposed the same change.
+- A wait for neighbours after a tree verdict loses overlap: shallow tree nodes that worked while the verdict went down the tree now wait for the deepest neighbour. Cost it as 1 hop typical and (1 + d) hops as the bound.
+- When a branch's commits separate a protocol change from the logic that uses it (dee371d9b), build the intermediate commit as a third binary to isolate the protocol cost.
+- DiffusionLB round cap and tree depth: d = floor(log2 P) for parent (k-1)/2, cap = min(200, max(40, 10*ceil(log2 P))). P = 1000: d 9, cap 100. P = 8000: d 12, cap 130. P = 1e5: d 16, cap 170.

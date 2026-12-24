@@ -230,3 +230,22 @@ From message mode S1 (+region_messages, 2026-12-24):
 - For a reply addressed to an object that is held in place until the reply arrives, a Converse message to the issuing PE looked up by a job-unique key replaces location-manager routing and removes token collisions between incarnations (verified).
 - For a new "policy X, but drop instead of abort" enum value, list the hooks the policy already calls; if every hook already decides, "the hook returns, so drop" replaces the value (verified).
 - Before proposing "one counter, receiver splits by mode", check what the receiver's predicate answers for keys whose record is erased and which unsolicited messages arrive after the erase (rejected here).
+
+From the DiffusionLB within-process churn fix (local branch diffusionlb-churn 0fa22a56a, later #4627, 2026-12-23):
+- For a new filter added to several candidate scans of one pass, check whether it folds into a per-pass bound every scan already tests (`capacity`). Keep a strict inequality exact with `nextafter(x, -inf)`, and pin the equality case with a test. The v2 branch adopted the fold (next entry).
+- For a "stay on ties" rule in a greedy placement: with measured loads exact ties happen only at load 0. Test any simpler phase-1 form against LPT order with a hand example in which an arrival heavier than a non-fitting local object is the only object that can take that local's PE.
+- Before calling a library mode unused, check out-of-tree simulator branches: `git grep -n MetricComm origin/lbsim-sim`, and `git merge-base --is-ancestor <port> origin/lbsim-sim` to see whether the branch has the code at all.
+- When a debug counter sits inside a multi-pass scan, work out how many times one object can be counted per step before reading it as a count of objects.
+
+From charm#4609 round 2 (synchronized resume by default, c5706be03, 2026-12-24):
+- When a PR turns a per-step decision into a run constant, check each cached copy of the old value: `barrier_after_lb` became equal to the call it was ORed with. Also find the comments that justify reading the value late ("can be turned on after construction"); they go stale at the same time.
+- When a PR deletes the reader of a flag, `git log -S` the setter's side effect. `setStepRescale` set the sync bit only for the persistent aborts; the term outlived its reason and was kept only by a test branch that no Makefile row runs.
+- For an opt-out flag with a documented user guarantee, check whether any program could meet the guarantee as written. A guarantee that restates what the runtime does under the flag cannot be met. The proposal to drop `+LBNoSyncResume` went to Kale, who chose the middle form: keep the flag, call it unsupported for single-trigger programs and non-AtSync migratable objects, and state a rule a program can meet.
+- For duplicated refusals in creation functions, look for the private helper every public constructor calls (`runningRecord`), and count its callers with `git grep` across src.
+
+From the DiffusionLB between-process check v2 (local branch diffusionlb-improvecheck2 68109b28f, later draft #4643, 2026-12-24):
+- For a new filter at several scans, check whether a margin already makes strict and non-strict comparison equivalent. If it does, `capacity = min(quota, room)` folds the filter with no `nextafter` (adopted in 8f32c977d). Then look for a scan site no test reaches: a fixed-input harness with an empty communication graph never exercises a boundary-only prescan.
+- A debug count that needs a per-object flag set inside the scans can be computed once from the end state, inside the debug-only accessor, which removes the side effect from the scans. The verifier found that the end-state count differed from the scan count on 9,592 of 40,000 random inputs: state the count's new definition before a test pins it.
+- For a new "one more exchange after the loop" message, compare its payload and send point with the loop's own first exchange. If it equals the exchange for iteration R, run the loop's exchange once more and skip the body. Then list the readers of the overwritten vectors after the loop (`stepTarget`).
+- Read the rounds' stopping rule before proposing a stand-in for a neighbour's value. A stop at "the heaviest is within 1.1 x the mean" leaves light processes unequal, so "assume converged" is wrong there.
+- `grep -rhoE "[0-9]+ round\(s\)" <logs> | sort | uniq -c` on the author's `+LBDebug` logs gives rounds per step, which prices a per-step addition against the per-round cost.

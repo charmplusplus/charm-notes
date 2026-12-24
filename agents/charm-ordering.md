@@ -278,3 +278,31 @@ From message mode S1 (+region_messages, 2026-12-24):
 - For a check added on one side of a request/reply pair (owner incarnation), look for the same check on the other side; a per-record token that restarts at 1 is the sign.
 - For a "drop if the home knows it deleted" policy, read the predicate's own comment for its stated exception and ask what the new policy does there: an abort can become a silent loss.
 - For two destroys in one handler, order them both ways and follow a message in flight through each guard between the calls.
+
+From the DiffusionLB within-process churn fix (local branch diffusionlb-churn 0fa22a56a, later #4627, 2026-12-23):
+- For a check built from per-edge flow accumulators, write each accumulator as (net before the last round) + (own last-round send) - (peer's last-round send) and substitute it into the new formula. That showed the extra last-round term in `recvLoad` in a few lines; the verifier made it the reason to split the between-process check out of the PR.
+- For "is the sender's view equal to the receiver's", establish three facts first: both ends stop at the same round (the verdict comes down one tree); the per-edge accumulator is exactly antisymmetric (one of the two per-round terms is always 0.0, so even floating point is exact); and which side's planned outflow each view assumes will happen.
+- For a new threshold `x >= a - b` in a balancer, ask whether `a` and `b` are the same real quantity summed in different orders on different processes, and whether any sum runs in arrival order (`+=` inside a counted `when` loop). Exact ties come from synthetic test loads, not measured ones.
+- A lazy-deletion heap is settled by one check: every statement that changes an element's key is followed, in the same iteration, by a push of that element's current key. The check misses keys that compare unequal to themselves: with a NaN load `least.top() != slot(c)` is always true, the skip loop pops the heap empty, and `top()` on an empty `priority_queue` is undefined. The fix compares a per-entry version number instead of the key.
+
+From charm#4609 round 2 (synchronized resume by default, c5706be03, 2026-12-24):
+- For a change of default, the review is the old opt-in flag's path applied to every program. List each way an ordered move is deferred (`nextPe`, holds, the `+LBAsync` post, the GPU safe point), who releases it, and whether the release needs a ResumeFromSync. `orderedMoveWaiting` (`cklocrec.h:197`) shows which deferrals keep the step from the element.
+- `grep -n "contribute" src/ck-ldb/*.C`, then each PE's contribution sequence for one step, settles reduction pairing for a balancer family in a few minutes.
+- The DistBaseLB move ledger records asynchronous (`AtSync(0)`) moves too; CentralLB does not count them. The same program shape therefore behaves differently per family under a synchronized resume.
+- Verifier correction: a blocking `AtSync()` reopens the migration window itself (`cklocation.C:2439, 2488`), so the CentralLB/TreeLB hang needs `ReadyMigrate(false)` called after AtSync returns. Read the join function before writing the scenario.
+
+From charm#4609 round 3 (4deeedb1f, 2026-12-24):
+- Per-PE arm/clear flags: ask "can this PE begin step s+1 before its own resume of s?". `CkSyncBarrier::startedAtSync`, reset only in `resumeClients`, settles it for PEs with and without elements.
+- Process-wide atomics in a one-process test ("started == landed at resume"): besides the reduction's happens-before, list which arrival kinds the end-of-step count covers (`waitBarrier` against `future_migrates`), and whether the next step waits for every resume.
+- "Element X joins last" tests: check that X's insert is ordered against the chain that reaches the other elements' AtSync. Separate `insert(idx, pe)` calls are separate group messages (`ckarray.C:866`). This was the late_target handshake finding.
+- On reconverse `CsdPeriodic()` is called only in the scheduler loops (`git grep CsdPeriodic` at the pin), so no `CcdPERIODIC_*` callback runs inside progress.
+
+From the DiffusionLB between-process check v2 (local branch diffusionlb-improvecheck2 68109b28f, later draft #4643, 2026-12-24):
+- For "the result varies from run to run", first count the neighbours per root in the varying row. With 2 processes every per-neighbour arrival order is fixed, so the source is elsewhere: LBDatabase reuses freed slots last in, first out (`objsEmptyHead`), and that `objData` order feeds index-order tie-breaks. This corrected the author's "token arrival order" explanation.
+- To explain a shift in a distribution caused by an added exchange, write a per-process timeline in units of one-way latency for base and head. It showed which process sends `ReceiveOrders` first reversing.
+- A worktree's `contrib/reconverse` may be empty: read the pin with `git ls-tree <sha> contrib/reconverse`, then `git -C ~/software/recharm/charm/contrib/reconverse show <pin>:<file>`.
+
+Round 2 (c049eec17, the final loads carried on the rounds' `ReceiveLoadInfo`):
+- For an exchange folded into an existing reference space, write per root the set of references sent and taken per neighbour per step (here 0..R both ways). Then name the one message of step s+1 that must come before reference 0 is reused (`stepDown[stepNo]`) and what it waits on (every root's `stepUp`).
+- For "send the next round's data before the verdict", check that nothing between the new and old send points changes the value, and that the unconditional send in the last round has a matching receive on both exits (converged and round cap).
+- Buffering depth: find the neighbour's first `when` that needs a message this root has not sent yet; it bounds how far ahead the neighbour can run.
