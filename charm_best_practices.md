@@ -4212,7 +4212,7 @@ runs within minutes, where comparing final totals had only said that they differ
 
 - **2026-12-24: reconverse honours integer and 64-bit message priorities, but not bitvector ones.**
   - **What is supported:** at pin 01cffb4, `CqsEnqueueGeneral` (src/scheduler.cpp:127) queues IFIFO/ILIFO by `(int)prioptr[0]` and LFIFO/LLIFO by a 64-bit value.
-  - **What is ignored:** BFIFO/BLIFO, the bitvector priorities that `CkEntryOptions::setPriority(bits, ptr)` gives for more than 32 bits, are queued at priority 0 with no warning. Code that relies on them loses its ordering silently on reconverse. In the tree that is CkDyn (charm4py), liveViz3d and the state-space search engine.
+  - **What is ignored:** BFIFO/BLIFO, the bitvector priorities that `CkEntryOptions::setPriority(bits, ptr)` gives for more than 32 bits, are queued at priority 0 with no warning. Code that relies on them loses its ordering silently on reconverse. In the tree that is the state-space search engine (BLIFO), liveViz3d (BFIFO) and the default-queueing option in init.C. charm4py is not affected: its only priority API sends a 32-bit IFIFO priority (checked at 92528dd).
   - **What to do:** for ordering by a 64-bit key, use `CK_QUEUEING_LFIFO` with exactly 64 bits. Classic Converse accepts that too.
   - **Overflow:** an integer priority is read as a signed int. A priority like `1 + 1e7 * time` turns negative at t ≈ 214.7 and then runs before unprioritized messages.
   - Found while building a time-ordered priority for SpECTRE's boundary messages.
