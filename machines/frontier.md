@@ -1229,3 +1229,13 @@ scope, cost 7-32 us. On 2 nodes that change took an iteration from 107 to 18 us 
 (256x256 cells). Caution: at 8 and 16 nodes 5 of 17 runs of the one-fence version gave wrong results or got stuck, cause
 not established (the fence change itself, or a network race that shorter iterations expose), so verify results at
 scale before using the pattern. Code: frontier-experiments `tasks/2026-12-24-device-dag-fence`.
+
+## Reaching a port on a compute node from a laptop (tested 2026-12-24)
+
+A login node can open TCP connections to a user's compute node, so ssh forwarding works; the only cost is one
+passcode per ssh login. `ssh -D 127.0.0.1:18080 USER@frontier.olcf.ornl.gov` (a SOCKS proxy on the laptop, through
+that one login) reaches any node and port, including jobs started after the login: from the laptop,
+`curl --socks5-hostname 127.0.0.1:18080 http://frontier00337:8765/` got answers from a python http.server in a batch
+job, about 0.1 s per request. A port with nothing listening shows up as "connection to proxy closed".
+`ssh -L PORT:NODE:PORT` is what OLCF documents (Vampir page), but it must name the node at login time.
+Use this for CCS (`++server ++server-port N`, always with `++server-auth`), profilers and web interfaces.
