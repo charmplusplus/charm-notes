@@ -337,3 +337,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Before crediting a randomized detection rate, count how many times the line runs per CI run and in which tier (here 4 identical one-process runs per full run, 0 per PR run). Check the PR's own CI log for `TEST_TIER`; a full-tier-only line runs only after the merge.
 - A counter incremented next to a guarded call (`stepBarrierHolds++` beside `hold()`) does not prove the call took effect. Observe the guarded object itself (here the barrier's receivers).
 - When a check is repeated in a later function (`originArrayGone` at two sites), the earlier copy is an equivalent mutant for the visible event. Look for its side effect before calling it untested or redundant, and check that something reads that side effect: here the balance it keeps out of `stagedOwed` matters only for a region whose Converse destroy has begun (verifier correction; `dataLate` runs only for a missing or destroying region or counter).
+
+### 2026-12-25, reconverse#185 (neighborhood seed balancer, 8fc4941..8a48b6f)
+- Test a balancer with repeated small bursts of leaf work, not only with a tree or one large burst: in a tree, loads move by 2 or more and reset stale records. `seed_waves` failed at the second burst; `seed_tree` passed throughout.
+- A property the algorithm needs of a generated structure (connected graph) can be tested without the runtime, for many sizes, in under a second.

@@ -333,3 +333,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - When a mode's early `continue` skips a block of refusals (`msgOwner(po)` in `CkPersistentBeforeMigrate`), read each abort in the skipped block and ask whether the new mode still needs it.
 - For a per-object counter that gates replies to several peers (`stepDue`), ask whether one peer that never answers blocks the replies to the others.
 - TLC is the wrong tool when the open question is which messages can be lost: that is a property of the surrounding layers, and a model of the feature's own message types would assume the answer. If the protocol has no cycle by inspection (the acknowledgement path waits on message handling only), enumerate the free sites instead (about ten tool calls here).
+
+### 2026-12-25, reconverse#185 (neighborhood seed balancer, 8fc4941..8a48b6f)
+- For a load protocol in which the sender adjusts its own record of a neighbor, write three numbers per pair: the true load, the value the neighbor last reported, and the sender's record. Ask which events change the third without the second. A "changed since last report" test cannot see that gap.
+- For a new scheduler source, grep every predicate that means "this PE has local work" (`QueueEmpty(CpvAccess(CsdSchedQueue))`, `QueueTopPriority`), and check whether the source's take function is also the only caller of its maintenance work: then starvation stops that too.
+- `_processBufferedMsgs` (init.C) re-enqueues buffered `CK_PE_ANY` creations with `CLD_ANYWHERE`; that settles a seed that arrives before `_initDone`.
