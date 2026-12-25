@@ -294,3 +294,10 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - When a format version is bumped, grep every outside reader's version gate: lbsim rejects format 5 (`lbsim_dump.C:50`), so the "simulator gets positions" purpose waits for an lbsim change.
 - For "does the restart row fail without the claim", follow the unclaimed value to its first use (a null write at `hello.C:293`, not a named abort).
 - A new accessor that reads a Cpv: check the off-thread strategy path. On reconverse a Cpv is a thread-local pointer (converse.h:136, 182), null on the strategy helper thread (`CentralLB.C:797-815`); a balancer with `strategyOffThreadOk` (MetisLB only) reading a slot in `strategyCompute` would dereference null.
+
+### 2026-12-25, reconverse#434 (CmiWallTimer on steady_clock)
+- Check each proposed simplification against each proposed test as a pair, with a mutant table. When a perturbation changes from alternating to a constant offset, check which reads are baselines: a baseline taken inside the perturbed window shifts with it and the comparison can never fire.
+- A claim from memory about which OS clock a C++ library's steady_clock reads must be checked before it enters a commit message. Settled for Apple libc++: `lldb -b -o "disassemble -n std::__1::chrono::steady_clock::now" /Library/Developer/CommandLineTools/usr/bin/c++filt` shows `mov w0, #0x4` (CLOCK_MONOTONIC_RAW; 6 is MONOTONIC, 8 UPTIME_RAW). Two angles named different clocks with opposite sleep behaviour.
+- "LB instrumentation is on by default": read both `_lb_args.statsOn()` (the option) and `LBDatabase::statsAreOn` (what ObjectStart/Stop test).
+- A doc finding against the consuming repository: check the submodule pin; the sentence stays true until the pin moves, so the fix belongs to the pin-bump PR.
+- Do not run `find /` on the Mac (ran past 180 s).

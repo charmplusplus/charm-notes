@@ -240,3 +240,10 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - "Nothing claimed" still cost PE 0 an O(N) loop and one empty buffer per message. Before calling an on-demand feature free, look for an early return when the size is 0 and a push only when it is not.
 - Claimed slots add 32 B per object to every CentralLB statistics message: about 32 MB more into PE 0 per step at 10^6 objects.
 - Measurement plan kept, not run (on 12-24 `sbatch --test-only` on Anvil gave debug the next day and wholenode 13 days out): atsync_step `+pe 128 +pemap 0-127 +balancer GreedyRefineCentralLB -steps 500 -warmup 50`, E = 1, 16, 256, 1024, no flag against `+LBDump 1000000`, ABBA x 5, median of run medians; then E = 1024 at 2, 4 and 8 nodes. Predicted: unclaimed within ±1%; claimed, PE 0 pays N x (5-10 ns + 32 B) and each PE E x 11-50 ns.
+
+### 2026-12-25, reconverse#434 (CmiWallTimer on steady_clock)
+- Clock cost on Linux x86 (EPYC 7543, tsc, glibc 2.28): CLOCK_REALTIME and CLOCK_MONOTONIC through the vDSO about 29-33 ns, most of it an ordered TSC read; plain rdtsc 10 ns; lfence;rdtsc / rdtscp 25 ns; CLOCK_MONOTONIC_COARSE 8.6 ns at 1 ms resolution (unusable). Mac: CmiWallTimer 24-26 ns, mach_absolute_time 11.6 ns.
+- Raw counters are not NTP-disciplined: `chronyc tracking` (unprivileged) gives the drift bound; Anvil login nodes were corrected by 10-13 ppm, so raw counters on two nodes drift apart by up to about 10 ms per hour. A counter for LB timing belongs behind a separate per-PE tick API, not as CmiWallTimer's clock.
+- "2 timer reads per entry" (LBObj.h StartTimer/StopTimer) holds only when `LBDatabase::statsAreOn` is set (a balancer constructed, or LBTurnInstrumentOn); with no balancer an entry reads the clock 0 times.
+- Anvil login nodes cap each user at 2 cores (CPUQuotaPerSecUSec=2s): runs above +pe 2 measure the cap, not contention. Pinning to core 0 doubled per-call times; use a middle core. `ssh anvil` lands on a random login node, so keep build and runs in one ssh session.
+- `nm -n -S` plus gawk strtonum groups globals by cache line; on the Mac, map `__MergedGlobals` offsets from PAGEOFF12 relocations with their addend.

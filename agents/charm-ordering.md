@@ -319,3 +319,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Check whether a message is marshalled before reasoning about pointers that cross PEs: `CkMarshalledCLBStatsMessage` is packed even from PE 0 to PE 0.
 - A vector of holders whose inner buffers are pointed into needs a noexcept move constructor: otherwise vector growth copies the holders and the pointers into the old buffers dangle. `static_assert(std::is_nothrow_move_constructible<T>::value)` keeps it so.
 - `git grep "public CBase_<Base>"` shows whether a base balancer has an in-tree subclass (grep the out-of-tree clones too). `grep -n -i survivor src/ck-core/init.C` shows what a rescale pass repeats (the survivor pass skips `_loadbalancerInit`, init.C:1437).
+
+### 2026-12-25, reconverse#434 (CmiWallTimer on steady_clock)
+- For a process-wide value written once at startup: find the write, then `git grep "std::thread|pthread_create|_beginthreadex"` to place every thread creation against it. Reconverse has only `CmiStartThreads` and no comm thread.
+- "Is a cross-process comparison of timer values now invalid": write each value as (now on host i) minus (start on host i) for base and head. If both subtract a start taken on the same host clock at the same program point, comparability cannot change; only accessors returning the unsubtracted value change meaning.
+- `ConverseInitSurvivor` returns at the top of `ConverseInit`, so nothing below runs again in a rescale pass; `converseResumePe` lists what is reset.

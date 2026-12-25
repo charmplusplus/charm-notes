@@ -262,3 +262,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a check made at unpack against the receiver's state, list every receive path and ask whether the receiver can unpack before its own first collection.
 - A rule "claim in the constructor" must also name the migration constructor (a disk restart builds groups through it, and `LBMgrInit` does not run). Check how the outside user does it (ChaNGa calls `init()` from both) and whether a repeated claim is idempotent.
 - For an automatic claim triggered by a flag (`+LBDump` claimed both slots at the first collection), compare each way a value enters: a hook runs after the claim; a setter can write before it and was silently dropped.
+
+### 2026-12-25, reconverse#434 (CmiWallTimer on steady_clock)
+- For a change of clock source, grep every clock call over src once into a file and count hits per file (`cut -d: -f2 | sort | uniq -c`): vendored code (openmp_llvm, GKlib, ROMIO) separates from runtime code at a glance. Grep `CmiWallTimer\(\)` separately: those sites follow the change by themselves.
+- Look for code that pairs the timer with another clock that used to share its base (hapi_gputrace fits CUPTI timestamps against TraceTimer): that pairing is the one place a move to a steady clock can make a result worse.
+- "Who relies on the absolute value": grep the accessors' readers (CmiInitTime, getCurrentTime, the global), their gate (CmiTimerAbsolute), PUP sites with time fields, and stores of timer values into fields (`(->|\.)\w+ *= *C[km]iWallTimer\(\)`).
+- The pinned LCI is in any configured build tree at `<build>/_deps/lci-src`; check its HEAD against `RECONVERSE_AUTOFETCH_LCI2_TAG` before reading it.
