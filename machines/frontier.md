@@ -1219,3 +1219,13 @@ From the v9.0.0-beta2 pre-tag check (charm e9861807f, reconverse 93b6cbe; fronti
   `srun --overlap --jobid=$SLURM_JOB_ID -N<n> --ntasks-per-node=1 bash -c 'gdb -p <pid> -batch -ex "thread apply all bt"'`.
 - An unquoted heredoc that writes a job script runs any backquoted text in it, including in a
   comment: use a quoted delimiter (`<<'EOF'`) for script bodies.
+
+## System-scope fences in MI250X kernels are expensive: issue one, not one per thread (2026-12-24, jobs 6228838, 6228859)
+
+On gfx90a a system-scope fence compiles to `buffer_wbl2` / `buffer_invl2`: write back and invalidate the level-2 cache of the
+whole GCD. In a long-running Jacobi kernel (one node, no network, rocm/6.2.4), fences issued by every thread cost 185-470 us
+per iteration. One fence per block of data and direction, with the other threads synchronizing with that thread at device
+scope, cost 7-32 us. On 2 nodes that change took an iteration from 107 to 18 us (64x64 cells) and from 272 to 49 us
+(256x256 cells). Caution: at 8 and 16 nodes 5 of 17 runs of the one-fence version gave wrong results or got stuck, cause
+not established (the fence change itself, or a network race that shorter iterations expose), so verify results at
+scale before using the pattern. Code: frontier-experiments `tasks/2026-12-24-device-dag-fence`.
