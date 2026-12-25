@@ -4266,3 +4266,10 @@ runs within minutes, where comparing final totals had only said that they differ
   default, so it finishes the transfer; no delay with 2 PEs per process, one idle), or
   `LCI_ATTR_PACKET_SIZE=65536`, which made 33 KB messages quick without `+ipc` (66 KB still waited) and costs
   registered memory per process. Neither helps when all PEs compute and the message is above the packet size.
+
+## 2026-12-25: reconverse's CmiWallTimer reads CLOCK_REALTIME, which jumps on macOS under contention (lb-strats session)
+
+A test asserting "an element is billed at least the wall time it spun" failed in about 1% of runs on a loaded Mac (billed 26 of 50 ms, 7.5 of 10). The runtime was not losing time: the spin itself ended early. Reconverse's `getCurrentTime` (`src/convcore.cpp`, behind `CmiWallTimer`/`CkWallTimer`) calls `clock_gettime(CLOCK_REALTIME)`. On macOS with the CPU oversubscribed, that clock sometimes returns one read 1-27 ms ahead of its neighbours, and steps back slightly (forward spikes of 6.9 and 26.9 ms and 205 backward steps in 2.4e9 reads over 15 s); `CLOCK_MONOTONIC`, `CLOCK_MONOTONIC_RAW`, `CLOCK_UPTIME_RAW` and `mach_absolute_time` showed none in 4.2e10 reads. A `while (CkWallTimer() < end)` spin exits on the spike, and LB loads read with the same clock come out short. Classic Converse used a steady clock (`hrctimer.C`).
+- Evidence technique: a per-PE in-memory event ring in LBObj/LBDatabase/CentralLB, dumped only when the test sees a loss, showed timer start, spin start, spin end and timer stop with no event in between: the clock, not the bookkeeping. A deterministic reproduction: an interposed `clock_gettime` (DYLD_INSERT_LIBRARIES) that adds 25 ms to one realtime read in two million fails the test every time; with `std::chrono::steady_clock` it passes.
+- A "measured >= 0.3 x spin" floor in a test hid this: every loss was 52-88% of the spin.
+- Proposed fix (Kale to decide, 12-25): `getCurrentTime` returns `std::chrono::steady_clock` time. Until then, any test or benchmark that spins on `CkWallTimer` on a loaded Mac can see a short spin; never use such a spin's length as ground truth.
