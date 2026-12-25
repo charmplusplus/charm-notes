@@ -4246,3 +4246,18 @@ runs within minutes, where comparing final totals had only said that they differ
     expected to crash at least 5 times, and read the stacks of what remains.
   - **Counting:** search for the application's own signal message as well as Charm++'s ("Caught signal"
     and "Fatal signal"), and give each parallel job its own working directory.
+
+### A large message sent just before a long computation waits for that computation (2026-12-24)
+
+- **Setting:** reconverse, several processes, Delta (cxi), one PE per process. PE A sends n bytes and then computes
+  for 20 ms without returning to the scheduler. The receiver on PE B waited 0.2 ms for messages up to 4 KB, and the
+  whole 20 ms from 8 KB up. With `+ipc` 16 KB was still quick and 33 KB was not. MPI never showed it, because the
+  sender sits in `MPI_Waitall` until the send is complete.
+- **Likely mechanism (from the thresholds, not traced):** LCI rendezvous needs the sender to poll after the receiver
+  has answered, and reconverse has no comm thread to do it.
+- **How it looks in an application:** the median exchange is short and many exchanges take the length of one
+  computation. A mean over steps hides this; print the median and the largest few.
+- **What helped in Charm.jl's MPI-style ranks:** the receiver's PE acknowledges large messages and the sending rank
+  suspends until then, so its PE polls. 30-32 ms per step became 20.9 (MPI: 20.4).
+- **Ordinary chares** that send a large message and compute in the same entry method can be expected to have the
+  same delay (not measured separately). Computing in a later entry method gives the scheduler a chance to poll.
