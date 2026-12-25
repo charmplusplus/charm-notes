@@ -4253,11 +4253,16 @@ runs within minutes, where comparing final totals had only said that they differ
   for 20 ms without returning to the scheduler. The receiver on PE B waited 0.2 ms for messages up to 4 KB, and the
   whole 20 ms from 8 KB up. With `+ipc` 16 KB was still quick and 33 KB was not. MPI never showed it, because the
   sender sits in `MPI_Waitall` until the send is complete.
-- **Likely mechanism (from the thresholds, not traced):** LCI rendezvous needs the sender to poll after the receiver
-  has answered, and reconverse has no comm thread to do it.
+- **Mechanism (read in the code):** LCI rendezvous handles the receiver's RTR inside `progress()` on the sender's
+  process, the scheduler calls that only between entry methods, and reconverse has no comm thread.
 - **How it looks in an application:** the median exchange is short and many exchanges take the length of one
   computation. A mean over steps hides this; print the median and the largest few.
 - **What helped in Charm.jl's MPI-style ranks:** the receiver's PE acknowledges large messages and the sending rank
   suspends until then, so its PE polls. 30-32 ms per step became 20.9 (MPI: 20.4).
-- **Ordinary chares** that send a large message and compute in the same entry method can be expected to have the
-  same delay (not measured separately). Computing in a later entry method gives the scheduler a chance to poll.
+- **Ordinary chares have the same delay** (measured with two chares and plain entry-method messages). Computing in
+  a later entry method that the sender sends to itself does NOT help: the scheduler runs it before the receiver's
+  answer is back.
+- **What avoids it:** another PE of the sender's process that is idle (all PEs of a process share one LCI device by
+  default, so it finishes the transfer; no delay with 2 PEs per process, one idle), or
+  `LCI_ATTR_PACKET_SIZE=65536`, which made 33 KB messages quick without `+ipc` (66 KB still waited) and costs
+  registered memory per process. Neither helps when all PEs compute and the message is above the packet size.
