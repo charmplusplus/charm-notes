@@ -346,3 +346,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Before rating a depth hazard, check which generation of tree already had the shape: the initial trees were always deep.
 - For "does the test reach it", read where the test takes its cookie and how many multicasts each round leaves outstanding.
 - In the first ssh call, run `sbatch --test-only` for the debug, shared and wholenode partitions, to decide early between a static review and a run.
+
+### 2026-12-25, charm#4653, section commits (rescale)
+- For "A sends state to B ahead of an event that may not happen", list every end of the event (carried out, postponed, refused, superseded, test-only no-op) and ask who clears B's copy at each.
+- If the receiver is chosen by `index % count-of-available`, ask whether the next attempt chooses the same one. The guard of the unpack loop must be "I am the sender's receiver for this step", not only "the sender left".
+- For a map filled by unpacking, ask what a second arrival with the same key does.

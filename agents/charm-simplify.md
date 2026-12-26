@@ -278,3 +278,6 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a copy-constructor omission, sort the fields into "section parameter" and "state of this tree". If every reader of the parameters is on the root and a per-section record that is never freed lives on the same PE, the parameters belong on that record and the copy can go.
 - For question (d) on a locality feature, read its trigger first: `needRebuild` is set only by a completed reduction or by the public call.
 - To find users outside the charm tree, grep local application clones (~/software/changaAlltoall/changa) for `ckSectionDelegate` and `CkGetSectionInfo`: ChaNGa's -fPush relies on rebuilding.
+
+### 2026-12-25, charm#4653, section commits (rescale)
+- For "has this state changed since I sent it", compare the packed bytes with those sent. It replaces a flag that every writer must clear.

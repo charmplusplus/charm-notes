@@ -346,6 +346,11 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - A stacked reconverse PR (base not main or next) runs only the advisory Charm++ job, not `ci.yml`, and changing the base does not start it: a push or close and reopen does. `ci.yml` builds only the static library.
 
 ### 2026-12-25, charm#4666 (CkMulticast copy constructor bfactor)
-- `CkGetSrcPe(msg)` in a CkMulticast member's entry method gives the PE of its tree parent, a check of tree shape that user code can make. It does not work on the root PE, nor with CMK_SMP_TRACE_COMMTHREAD=1.
+- Tree shape is not visible to the members of an array section: `CkGetSrcPe(msg)` in the entry method gives the member's own PE, not its tree parent (measured 2026-12-25, reconverse-darwin-arm8, 2 processes x 2 PEs, CMK_SMP_TRACE_COMMTHREAD 0; an earlier version of this note said the parent). A test built on it passed with and without the fix. To check a shape, print or count in the manager.
 - `CkMulticastMgr::rebuild(CkSectionInfo&)` forces a rebuild without migration. Pair it with a check that the entry pointer changed: it does nothing, silently, when the root is not ready.
 - Within one host the tree is capped at the number of processes, and one process is always flat. At 2x2 every factor >= 2 (and <= 0) gives the same tree; factor 1 at 2x2 is the cheapest CI shape that tells factors apart.
+
+### 2026-12-25, charm#4653, section commits (rescale)
+- For state sent ahead of an event that can still be refused, write the sequence refused, changed, then carried out with a different receiver.
+- A test that is expected to be postponed must check the cause in the reply: a postponement for another cause gives the same count.
+- Switch each fix off, one at a time, and run the cases named for it. A case that did not run (lock busy) is neither caught nor missed; report it apart.

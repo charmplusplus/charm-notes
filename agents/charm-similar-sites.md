@@ -284,3 +284,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a copy-constructor fix, list every member in declaration order and classify each: copied; reset; set later before any read (name the setter); or never read for this kind of entry.
 - For "a rebuild hands over state", follow what teardown re-sends and check that each re-sent message carries the fields the receiver's completion test reads. `CkReductionMsg::buildNew(..., buf)` resets gcount to 0.
 - `git show origin/classic:<file>` and `git show origin/next:<file>` show quickly whether a fix needs a backport to classic or a merge into next.
+
+### 2026-12-25, charm#4653, section commits (rescale)
+- When a refusal is narrowed ("sections" to "sections that cannot move"), list everything the old one covered. Here CkDyn's section table and ids, which hold PE numbers, were no longer covered.
+- For a group whose pup counts restarts, look at every other path that unpacks it: a PE that joins a running job is not a restart.
