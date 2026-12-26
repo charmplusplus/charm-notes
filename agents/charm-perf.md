@@ -273,3 +273,6 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Include Anvil's `standard` partition in the `sbatch --test-only` loop: on 2026-12-25 its estimate was the next day, against January 5 for `wholenode`.
 
 - 2026-12-25, reconverse efa-put-delivery: for a completion-semantic change, check the provider flags before costing traffic (the inject write already carried delivery completion, so only the completion report moved). The base's step between an 8 B and a 4 KB put, minus the get row's step, predicts the added latency without a run. Check runtime-internal users of small puts beyond the obvious: CkDyn's CK_BUFFER_UNREG zero-copy sends become small puts (the verifier corrected the "no internal user" claim).
+
+### 2026-12-26, charm#4675
+- Before costing a new CkNumPes()-sized array in a TreeLB strategy, check ProcHeap::getProc: its slot 0 is a default processor, so it already gives a PE-id lookup with a fallback. When timings on a shared node disagree in sign between sets, compare the two binaries' disassembly of the changed function (otool -tV -p <symbol>; llvm-objdump --disassemble-symbols did not match Mach-O names here) and check that the decisions (migration sequences) are identical.

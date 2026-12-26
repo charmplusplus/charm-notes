@@ -306,3 +306,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-26, audit for process-location section 3.7 (no PR yet)
 - For a rule "node X is no longer told Y", list the receivers that drop the alternative message. `CkLocCache::updateLocation` drops by-id repairs in the home's process, which was safe only because the home was told directly.
 - For a stale-location rule, grep the libraries that do their own forwarding (NDMeshStreamer `misdeliveredItems`, `processLocationRequest`) as well as the callers of `lastKnown`.
+
+### 2026-12-26, charm#4675 (TreeLB speed units)
+- For a units fix, grep every place a load becomes an integer (FLOAT_TO_INT_MULT, (int), roundf) and check its range in the new units: TreeLevel.h:607 overflows when loads are multiplied by a measured speed of 10^6-10^8, and on x86 the INT_MIN result hangs the 4-level group step.
+- Grep the "stays if it fits" tests across all balancers (`load *\+ *(obj->|o\.|ptr\(o\)->)(load|getLoad)`) and, per balancer, whether object loads are time x old speed or raw time.

@@ -372,3 +372,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - To test "X is counted while in flight", first compare the started and finished sums at quiescence: no control over timing is needed, and a missing count on either side shows.
 - To hold one runtime message deterministically, register a wrapper for `_charmHandlerIdx` on the receiving PE with `CmiNumberHandlerEx`, keep that envelope and pass all others to `_processHandler`. Install it after `_initDone`, which registers the handler again.
 - When a fix saves and restores state around a constructor, ask for a test whose constructor runs the scheduler.
+
+### 2026-12-26, charm#4675 (TreeLB speed units), own fix
+- Exact-arithmetic models of the strategy (Python, from greedy.h/refine.h) found which inputs separate the fix from single-site mutants; then check each mutant against the built test. Keep only cases whose expected result does not depend on priority_queue tie order (libc++ vs libstdc++).
+- For "the measured value cancels" arguments, look for exact ties in the inputs (equal integer loads, a final max/avg of 1.000): float rounding of t*s/s can tip a tie, so a count bound with a margin is not proof. Drop or rework such rows.
+- `Proc::populate` sets only the background; a fixed-input test with background must call resetLoad(), as LBStatsMsg_1::fill does.
