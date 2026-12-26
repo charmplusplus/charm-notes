@@ -257,3 +257,5 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-25, reconverse#185 (neighborhood seed balancer, 8fc4941..8a48b6f)
 - For a slot-table claim, port `add_list_of_handlers` (reconverse scheduler_registry.cpp) to Python and count the first productive handler per starting slot. The last handler added gets the leftover adjacent slots, and so far fewer turns than its weight suggests (weight 8 against 16 gave 7 of 64).
 - For a model with per-item costs, rerun it with each cost at 0 and with the grain at 1x, 5x and 20x before quoting numbers. Here the headline value moved about 10x while the direction held.
+- When a PR links or registers more modules by default, read each module's `initnode` functions: they run whether or not the module is selected. `LBTurnCommOn()` in the `lbinit` of MetisLB and RecBipartLB records every send under any balancer; measured on a Mac, one PE: 160 to 230 ns on a 360 ns message (charm#4657).
+- For a change to polling order, turn the gaps between polls into a mean wait (sum of gap squared / 2 / 64), and repeat the count with the table reached only at every 2nd, 3rd and 4th iteration.

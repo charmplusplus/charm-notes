@@ -311,3 +311,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-25, reconverse#185 (neighborhood seed balancer, 8fc4941..8a48b6f)
 - For "replay stalls", first check that the message type gets a nonzero event (`envelope::alloc` under `CMK_REPLAYSYSTEM`); messages with event 0 pass the replay watcher unordered.
 - For "ran on base" in a node-first scheduler step, separate the Converse node queue from the node priority queue: the first starved the second on base too.
+- When two angles disagree on a rate from a slot table, print the table as one letter per slot for base and head: the two that said 'unchanged' had counted only the progress slots (reconverse#433).
+- A counter that indexes a table but also advances on iterations that do not use the table falls into step with periodic traffic: model periods 2, 3 and 4.
+- For 'did workflow W run on this PR', compare the run's createdAt with `base_ref_changed` in the PR's timeline: a branch filter read from the present base can contradict a run made under the earlier one (charm#4657).
+- For 'move a flag set from an initnode function to a constructor', check what prints or reads the flag in between, and the migration constructors, since a restart restores mainchares by pup.

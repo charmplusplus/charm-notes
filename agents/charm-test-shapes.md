@@ -341,3 +341,6 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-25, reconverse#185 (neighborhood seed balancer, 8fc4941..8a48b6f)
 - Test a balancer with repeated small bursts of leaf work, not only with a tree or one large burst: in a tree, loads move by 2 or more and reset stale records. `seed_waves` failed at the second burst; `seed_tree` passed throughout.
 - A property the algorithm needs of a generated structure (connected graph) can be tested without the runtime, for many sizes, in under a second.
+- A check that greps `nm` output of a library linked whole shows linking, not registration: ask which source change would still pass. `+balancer <name>` with a main chare that exits at once is a cheap registration test, since an unknown name exits with 1 (charm#4657).
+- Replay a scheduler table for ALL combinations of busy queues, not only the pair the PR reports: that showed the task queue's drop from 7 to 1 turns of 64 (reconverse#433).
+- A stacked reconverse PR (base not main or next) runs only the advisory Charm++ job, not `ci.yml`, and changing the base does not start it: a push or close and reopen does. `ci.yml` builds only the static library.
