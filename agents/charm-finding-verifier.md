@@ -315,3 +315,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - A counter that indexes a table but also advances on iterations that do not use the table falls into step with periodic traffic: model periods 2, 3 and 4.
 - For 'did workflow W run on this PR', compare the run's createdAt with `base_ref_changed` in the PR's timeline: a branch filter read from the present base can contradict a run made under the earlier one (charm#4657).
 - For 'move a flag set from an initnode function to a constructor', check what prints or reads the flag in between, and the migration constructors, since a restart restores mainchares by pup.
+
+### 2026-12-25, charm#4666 (CkMulticast copy constructor bfactor)
+- For "the trees are identical at the CI shapes", read `withinPhyNodeTree` first: the one-process case ignores the factor.
+- For "sets a flag on the obsolete entry", check the guard's value on that entry after the inline call; that corrected O-F2's mechanism.

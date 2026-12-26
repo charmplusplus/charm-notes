@@ -340,3 +340,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - `_processBufferedMsgs` (init.C) re-enqueues buffered `CK_PE_ANY` creations with `CLD_ANYWHERE`; that settles a seed that arrives before `_initDone`.
 - For a slot table, print the table and count who is served from each of the 64 start slots; when a slot's index moves, check every loop that restarts its counter at 0. A handler with its own alternation state (`t_sourceRan`) needs a simulation: slot counts gave 54 to 9, the simulation 2800 to 3600 (reconverse#433).
 - For 'iterate by index because a callee may rebuild the list', write the list before and after and step the index: a removal at or before `i` skips one entry. Then ask what the caller concludes from a pass that found nothing.
+
+### 2026-12-25, charm#4666 (CkMulticast copy constructor bfactor)
+- For a change that alters a tree's shape, write each completion condition per entry as the set of members that must arrive through the same path (lcount/ccount against gcount), then ask how that set grows with depth.
+- Before rating a depth hazard, check which generation of tree already had the shape: the initial trees were always deep.
+- For "does the test reach it", read where the test takes its cookie and how many multicasts each round leaves outstanding.
+- In the first ssh call, run `sbatch --test-only` for the debug, shared and wholenode partitions, to decide early between a static review and a run.

@@ -273,3 +273,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a weighted table with a fallback list, recompute the shares with each weight set to 1: weights that change nothing can go. Count how many later PRs placed work outside the mechanism; that is evidence for question (d) (reconverse#433).
 - For a sentinel that guards a scale factor, substitute the clamps: with a reset value of 1 and a factor in 0.5..2 the guard changes the result by at most 1.
 - When a library is newly linked whole, list its sources that no registration reaches.
+
+### 2026-12-25, charm#4666 (CkMulticast copy constructor bfactor)
+- For a copy-constructor omission, sort the fields into "section parameter" and "state of this tree". If every reader of the parameters is on the root and a per-section record that is never freed lives on the same PE, the parameters belong on that record and the copy can go.
+- For question (d) on a locality feature, read its trigger first: `needRebuild` is set only by a completed reduction or by the public call.
+- To find users outside the charm tree, grep local application clones (~/software/changaAlltoall/changa) for `ckSectionDelegate` and `CkGetSectionInfo`: ChaNGa's -fPush relies on rebuilding.

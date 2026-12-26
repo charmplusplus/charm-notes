@@ -259,3 +259,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a model with per-item costs, rerun it with each cost at 0 and with the grain at 1x, 5x and 20x before quoting numbers. Here the headline value moved about 10x while the direction held.
 - When a PR links or registers more modules by default, read each module's `initnode` functions: they run whether or not the module is selected. `LBTurnCommOn()` in the `lbinit` of MetisLB and RecBipartLB records every send under any balancer; measured on a Mac, one PE: 160 to 230 ns on a 360 ns message (charm#4657).
 - For a change to polling order, turn the gaps between polls into a mean wait (sum of gap squared / 2 / 64), and repeat the count with the table reached only at every 2nd, 3rd and 4th iteration.
+
+### 2026-12-25, charm#4666 (CkMulticast copy constructor bfactor)
+- `ST_RecursivePartition` uses the branching factor only between hosts and between the processes of a host, so a one-process run cannot show any bfactor effect. The root's fan-out for a "flat" request is (hosts - 1) + local PEs, not P - 1.
+- A/B for a factor that is ignored, with one build: `ckNew(-1)` against `ckNew(2)`.
+- `entry->children` is in recvCookie arrival order, local leaves first. Cost each level as local fan-out x (copy + enqueue) + remote sends + latency.

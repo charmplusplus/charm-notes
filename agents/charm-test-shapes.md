@@ -344,3 +344,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - A check that greps `nm` output of a library linked whole shows linking, not registration: ask which source change would still pass. `+balancer <name>` with a main chare that exits at once is a cheap registration test, since an unknown name exits with 1 (charm#4657).
 - Replay a scheduler table for ALL combinations of busy queues, not only the pair the PR reports: that showed the task queue's drop from 7 to 1 turns of 64 (reconverse#433).
 - A stacked reconverse PR (base not main or next) runs only the advisory Charm++ job, not `ci.yml`, and changing the base does not start it: a push or close and reopen does. `ci.yml` builds only the static library.
+
+### 2026-12-25, charm#4666 (CkMulticast copy constructor bfactor)
+- `CkGetSrcPe(msg)` in a CkMulticast member's entry method gives the PE of its tree parent, a check of tree shape that user code can make. It does not work on the root PE, nor with CMK_SMP_TRACE_COMMTHREAD=1.
+- `CkMulticastMgr::rebuild(CkSectionInfo&)` forces a rebuild without migration. Pair it with a check that the entry pointer changed: it does nothing, silently, when the root is not ready.
+- Within one host the tree is capped at the number of processes, and one process is always flat. At 2x2 every factor >= 2 (and <= 0) gives the same tree; factor 1 at 2x2 is the cheapest CI shape that tells factors apart.

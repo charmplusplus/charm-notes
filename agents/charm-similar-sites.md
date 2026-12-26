@@ -279,3 +279,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - `scheduler_old.cpp` holds inline copies of the idle block and does not call `CmiSchedulerSetIdle`: grep `CmiGetIdleTime|CmiSetIdleTime` when a PR edits an idle or clock helper (reconverse#433).
 - For a thread-local-model or symbol-visibility flag in reconverse, read charm's `cmake/detect-features-cxx.cmake` (the charm4py exclusion) and `cmake/reconverse/CMakeLists.txt` (forces a shared library) first. `readelf -lW lib.so | grep TLS` gives the segment size; `python3 -c 'import ctypes; ctypes.CDLL(...)'` tests the load.
 - A short script that intersects the .C names of `ck-cxx-sources` with those of each `add_library(module...)` finds sources compiled into both (charm#4657).
+
+### 2026-12-25, charm#4666 (CkMulticast copy constructor bfactor)
+- For a copy-constructor fix, list every member in declaration order and classify each: copied; reset; set later before any read (name the setter); or never read for this kind of entry.
+- For "a rebuild hands over state", follow what teardown re-sends and check that each re-sent message carries the fields the receiver's completion test reads. `CkReductionMsg::buildNew(..., buf)` resets gcount to 0.
+- `git show origin/classic:<file>` and `git show origin/next:<file>` show quickly whether a fix needs a backport to classic or a merge into next.
