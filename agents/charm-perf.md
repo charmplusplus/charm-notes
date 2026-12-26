@@ -284,3 +284,11 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - `objid_bench -k bounded` inserts every element on its home PE, so the first migration has the home as source. Use `-k unbounded` for home-update questions, and 2 processes for the case where every remote sender is in the home's process.
 - `hashedHomePe` spreads homes over the ranks of a process, not onto rank 0. Read it before claiming a hot home PE.
 - zsh: quote grep's `'--include=*.C'`, or the command fails with "no matches found".
+
+### 2026-12-26, S1b: device regions of array elements under +region_messages (charm local branch on #4656 + reconverse#439)
+- When a change routes traffic through a reconverse resource whose docs call it "not a hot path" (the staging pool), compute the working set per iteration against its cap at the large-regime layout; with one process per node, cap per process / GPUs per process = cap per GPU.
+- Find where a pinned buffer is taken relative to the stream wait; one taken at the call is held through the program's kernel and the scheduler queue, so a burst's total is the working set. Apply power-of-two rounding to realistic face sizes (258^2*8 B -> 1 MiB).
+- reconverse records a batch's event when CmiRegionDevicePoll closes it at the next scheduler iteration, not at issue; copies that capture their data at the call (kNotify n > 0, kStagedPut) could record the event at the call (check persistent-family.md:953-962 first).
+- Before proposing a later copy or another stream, check the source-reuse rule (src read until .local's decrement); a burst still takes all buffers in one pass, so W shrinks only with a per-PE in-flight cap.
+- Owner-side batching is per scheduler iteration, so each arriving message gets its own event: count driver calls per arrival, not per batch.
+- A design doc's cost section and planned benchmark give a ready baseline; check the benchmark was added before citing numbers as measured.

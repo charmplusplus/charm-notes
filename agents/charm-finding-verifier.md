@@ -358,3 +358,17 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For "the spins make the order certain", write each PE's queue after the spin ends and find the next message on the spinning PE; if it changes the state the other PE must read, the order is not fixed.
 - When one angle clears "not reachable in the default build" and another reaches it, list every sender of the message type to every PE class (here by-index `updateLocation` to non-home PEs through `requestLocation(idx)`, `requestLocationAtHome` and `bufferedLocationRequests`).
 - The ordering angle read the live worktree (`wt-procmoves`), not the frozen one. Its line numbers matched ff1740b53e, but check `git rev-parse HEAD` of whatever tree an angle cites.
+
+### 2026-12-26, S1b: device regions of array elements under +region_messages (charm local branch on #4656 + reconverse#439)
+- When two angles disagree on "the flag stays set across the deferral", read the predicate's last conjunct (orderedMoveWaiting() ends with && !lbOrderedAsync, so the guard at cklocation.C:2581 protects blocking joins only); then ask which join kinds reach the check at all.
+- For a refusal evaluated inside emigrate, list every re-entry (hold release, checkBufferedMigration, the +LBAsync post) and find a trigger that needs no timing: AtSync(0) with ReadyMigrate(false) reaches the bug with no copy in flight.
+- For "data read after the origin is deleted", split deletion into single element (already aborts while targets are live) and whole array; grep the manual for the whole-array rule before calling it a defect.
+- After settling a rule from one manual paragraph, read the neighbouring bullets of the same section for a sentence the change made false (Completions still promised a copy inside CkPut).
+- For "no test fails without hold X", run the mutant by hand through stepHoldCause in order: another cause (Contributions via .local's localIssued) can hold the element, so the test fails only at a counter check and its comment's stated failure never occurs.
+- For "the call returns < 0 and aborts", read the n = 0 branch of the native function (it reached currentDevice() with its own abort); check whether the direct path makes the same call, to separate new from inherited.
+- For a perf claim on batching, read the lower layer's header for the same behaviour described for the older path; then the finding is "now also delays the message".
+- For a mock-based read-after-free test, read the mock's free/alloc pair (mockFreeDevice keeps the last freed block, mockAllocDevice reuses it).
+- A simplification that aborts earlier (in recvMigrate) can exclude a design option raised by another finding (the safe-point route): check each simplification against each open design question.
+- Rejected 2026-12-26 (S1b C4): "a host source is read after the origin's deletion" is a breach of the manual's whole-array destroy rule (destroy only after .local/.done), not a defect in a legal program; kept as a hardening abort and a doc fix, because a neighbouring manual bullet still promised a copy inside CkPut.
+- Rejected 2026-12-26 (S1b C5): "arrivals can defer a migration indefinitely" when the internals chapter already states it as a limit ("until they pause"). Check the chapter's Holds bullets before keeping such a finding.
+- Settled 2026-12-26 (S1b C1): similar-sites cleared "AtSync(0) joins stay AtSyncStepInFlight across hold deferral"; wrong, because orderedMoveWaiting() excludes lbOrderedAsync. A clearance is a claim too: verify it when another angle reports the opposite.

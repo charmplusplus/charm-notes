@@ -300,3 +300,10 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For an exception justified as "costs nothing", check whether the sibling case without it is already accepted as correct; if so, the exception can go.
 - Before proposing "ignore this update", list the readers for which "no location" means "does not exist" (`requestDemandCreation`, `homeKnowsDeleted`).
 - For a null or equality guard in a function called only on delivery, list the callers and check it against the model's invariants; it may be an assert.
+
+### 2026-12-26, S1b: device regions of array elements under +region_messages (charm local branch on #4656 + reconverse#439)
+- When a refusal reads per-step element state (lbStepPending / AtSyncStepInFlight) inside a function emigrate re-enters (hold deferrals, nextPe safe point), list the writers that clear that state between the order and the departure (ResumeFromSyncHelper clears it for async joins since orderedMoveWaiting excludes lbOrderedAsync). Decide such refusals in recvMigrate.
+- A guard copied from migratesAtSyncStep (`_lb_args.lbAsync() ||`) reverses its meaning when the function's early return means "accept". git log -S"<guard text>" dates the original.
+- Before accepting a runtime test gate, check whether the mock keeps copies and completions as separate entries (mockPoll); if so a test-side table wrapped through CkPersistentUseDeviceOpsForTest can hold onComplete with the same meaning and no runtime API.
+- Compare a design document's summary with its decisions section (S1B-DESIGN summary line 16 "or with a stream" was the simpler rule section 4 dropped).
+- When an internal function's signature changes only to pass a value up to a new exported call, grep both trees for readers of that value.

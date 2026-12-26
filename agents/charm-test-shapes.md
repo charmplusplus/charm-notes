@@ -383,3 +383,10 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - When a protocol stops reporting an event, list each later event that relied on the report (death, re-creation, bound insertion, leaving the process) and test each one directly after an unreported event. A reported event in between hides the defect.
 - A spin that orders messages on one PE does not order them against another PE's queue. For "handled there before X here", send a second message behind the first and spin on its flag.
 - `COMMON.md` says other tests never run 3 or more processes. That is out of date: `lbsweep`, `model_load` and `async_arrival` have 3-process lines. The pattern for running one once per CI run is in the `async_arrival` Makefile.
+
+### 2026-12-26, S1b: device regions of array elements under +region_messages (charm local branch on #4656 + reconverse#439)
+- When a new hold sits beside an existing mechanism, check whether another hold cause already keeps the element (.local's localIssued -> counterLanded false -> Contributions hold); choose a completion option that adds no other hold (.done).
+- A test gate parking "the step after the device copy" cannot show a hold that protects the copy itself (the source read); migrate in the same entry as the transfer instead; with the mock fill the freed source with a marker in the destructor and do not free it (mockAllocDevice hands a freed block of the same size back at once).
+- The mock runs all of a PE's streams in one FIFO and lands copies two polls after issue: "waits for work already queued on the stream" is testable by queuing a mock copyAsync into the source just before the transfer; not which stream.
+- For a refusal with early returns, compare each with the manual's and the matrix's wording of the rule.
+- Under message mode the AtSync(0) side of a join rule needs a CentralLB strategy: TreeLB (RotateLB, STEP) aborts on AtSync(0) arrivals (TreeLB.C:523-530).

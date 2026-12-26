@@ -318,3 +318,10 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For every hold, name the event that releases it, then list what can remove the reason for the hold (sibling moves, sibling dies). `emigrate` and `reclaim` release nothing.
 - For "came by message, so out of date", also ask whether the update can be early: the home and the balancer's announcement both know of a move before the landing.
 - To judge a commit meant for another branch, diff the two trees for the touched files, and grep the target branch for every file name the commit's doc text mentions.
+
+### 2026-12-26, S1b: device regions of array elements under +region_messages (charm local branch on #4656 + reconverse#439)
+- For a refusal guarded by "the element did not join", read the guard's early returns against the function it was copied from (migratesAtSyncStep's lbAsync() means "not a blocking step"; copied into refuseUnjoinedDevice it means "never refuse"); then check whether the join flag survives until emigrate in each mode (posted moves under +LBAsync, hold deferral via orderedMoveWaiting).
+- For "the element cannot know it is about to migrate", list the existing ways an element chooses its migration moment: ReadyMigrate(false/true) -> checkBufferedMigration, which keeps isLBOrderedMigrate() set.
+- When a host-only feature gains device memory, git grep -n -E "host regions? only|no device region|regions are host memory" over src and doc; the public header ckpersistent.h was missed.
+- When a doc says "as reconverse does", read reconverse's dispatch for every path (CmiPut sends 0 bytes to deviceTransfer which waits, and to putDeviceNetwork which does not).
+- When a structure's erase moves later (msgGets after the copy), grep every reader and decide for each whether the new window changes its meaning.
