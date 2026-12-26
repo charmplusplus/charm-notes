@@ -521,3 +521,13 @@ On an A40 node, 4 processes of a reconverse CUDA build (LCI over ofi/cxi), each 
 written, large ones stopped part way: `curl: (23) Failure writing output`, or
 an empty file with `curl -s`, which hides the error. Run `quota` first (`lfs
 quota -g` shows no limit) and put builds in `/projects/mzu`.
+
+## Joining processes from separate srun steps over cxi (2026-12-26)
+
+A rescalable job (`+rescalable +coordinator`) took in processes started by
+separate `srun` steps, over two CPU nodes and the cxi provider, with
+`srun --mpi=pmix --network=job_vni --overlap ...` on every step, and
+`FI_PROVIDER=cxi FI_CXI_RX_MATCH_MODE=hybrid LCI_ATTR_BACKEND=ofi`: 57 of 57
+runs, up to 32 processes. Other `--network` settings were not tried.
+`cpu-interactive` (1 hour limit) started within minutes at 01:00 when `cpu`
+gave 13 hours; a `-g` build with `-j32` in the job took 4.5 minutes.
