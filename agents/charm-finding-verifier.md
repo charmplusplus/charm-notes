@@ -329,3 +329,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Check the proposals against each other as well as against the code: here the address-range fix excluded one proposed assert, and the "sender asked" bit excluded deleting the envelope flag.
 
 - 2026-12-25, charm#4666 (miss): I called the proposed `-rebuild -bf 1` test "looks right" without checking its observable. `CkGetSrcPe(msg)` in an array-section member gives the member's own PE (local delivery re-sends), so the test passed with and without the fix (rescale ran it). When a proposed test rests on an observable, trace that the observable reaches the entry method unchanged before endorsing it.
+
+- 2026-12-25, charm#4656 round 5:
+  - `git grep -E` on macOS does not support `\b`, so an id search returned nothing without any error. Use `M12[01]([^0-9]|$)`, and test the pattern on a commit known to contain the id first.
+  - For "a destroy that reached X waited for Y", read the wait predicate's early returns. `stagedDone` returns true once the owner's record is gone, so a destroy started by a deletion does not wait. The claim holds only for a destroy the program started and waited for.
+  - For "the hook cannot fire after the signal", trace the hook's only sender back to its event (`requestCounts` from `CkPersistentBeforeMigrate` at a step). Then check that a step without a synchronized resume is stopped by the P4 check rather than passing (the balancer's gather of the sync bit).
+  - A counter that a test only prints (`putsCrossed`) gives coverage only when the event happens to occur. Compare it with the author's mutant table to see which configurations never trigger it.
