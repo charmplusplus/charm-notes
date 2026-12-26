@@ -292,3 +292,11 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Before proposing a later copy or another stream, check the source-reuse rule (src read until .local's decrement); a burst still takes all buffers in one pass, so W shrinks only with a per-PE in-flight cap.
 - Owner-side batching is per scheduler iteration, so each arriving message gets its own event: count driver calls per arrival, not per batch.
 - A design doc's cost section and planned benchmark give a ready baseline; check the benchmark was added before citing numbers as measured.
+
+### 2026-12-26, hapi-map-shm-fixes (own 9.0 fixes from Aditya's rate-aware-gpu-lb: +gpumap block, +gpushm)
+
+- For a HAPI mapping fix, first list the shapes in which the old and new rules differ. Here procs_per_host = 1 or D = 1 gives identical devices, representatives, slots, pool and peers. Where they differ, the base was broken (IPC slots out of range), so there is nothing to time: cost the head against its design and settle the review in about 20 calls.
+- +gpushm segment size = D x procs_per_host x (96 + 176 x pool_total) + procs_per_host^2 bytes on x86_64 glibc, with pool_total = +gpuipceventpool x ceil(PEs/D). `hapi_ipc_event_shared` is 176 B (two 64 B IPC handles, two bools padded to 8, a 40 B `pthread_mutex_t`), 184 B on aarch64. Every slot is written at startup, so the whole file is resident.
+- On reconverse, `CpvAccess(v)` is `*Cpv_v` through a `__thread` pointer (converse.h:182 at e1eeada), while `CkMyRank()` is the out-of-line `CmiMyRank()`. Swapping one for the other on a send path costs nothing.
+- In a peer-access loop, check whether the loop variable is a local index or a global device number. Enabling access to a device the process does not drive likely makes that device's primary context exist in the process (device memory and startup time on every node); `nvidia-smi --query-compute-apps` shows it.
+- The HAPI stream division by PEs per device (gpumanager.h:469) is under `#if !CMK_SMP`, dead code on recharm. Do not cost stream counts through it.

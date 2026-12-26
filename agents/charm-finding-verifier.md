@@ -385,3 +385,12 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a remedy text keyed on a flag computed elsewhere (absent from migratesAtSyncStep), read that function's early returns and what "absent" means there (includes AtSync(0) joiners; empty under +LBAsync).
 - For a constant announced as the single switch of an open design question, list every site that turns a move into the kind the constant is about, not only the reader.
 - The mock device defers every copy to the second poll after issue and keeps issue order per PE (mockPoll swaps due and issued).
+
+### 2026-12-26, hapi-map-shm-fixes (own 9.0 fixes from Aditya's rate-aware-gpu-lb: +gpumap block, +gpushm)
+
+- Vendor documentation can be read without a job: `ssh anvil 'grep -n -A30 "brief Records an event" /apps/cuda/12.6/include/cuda_runtime_api.h'`. The driver header cuda.h states the error where the runtime header states only the requirement.
+- "Is variable X set in shell Y" under Slurm: check which man page lists it under OUTPUT ENVIRONMENT VARIABLES, then `scontrol show config | grep -i LaunchParameters` for `use_interactive_step`.
+- For "record fails across devices", look for a fallback that is right whether or not it fails, and check the other side's query against "never recorded" and "last record already complete".
+- For a refusal on uneven hosts, find the exact condition that produces the out-of-range index (local rank >= ratio). It refuses only what already fails.
+- In zsh, `git show $P:path` fails with "bad substitution"; write `"${P}:path"`.
+- A proposed Makefile line kills a mutant only if the PE the test uses is the one the mutant moves. Work out the sender's rank and slot per line.

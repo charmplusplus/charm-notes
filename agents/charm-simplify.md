@@ -307,3 +307,13 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Before accepting a runtime test gate, check whether the mock keeps copies and completions as separate entries (mockPoll); if so a test-side table wrapped through CkPersistentUseDeviceOpsForTest can hold onComplete with the same meaning and no runtime API.
 - Compare a design document's summary with its decisions section (S1B-DESIGN summary line 16 "or with a stream" was the simpler rule section 4 dropped).
 - When an internal function's signature changes only to pass a value up to a new exported call, grep both trees for readers of that value.
+
+### 2026-12-26, hapi-map-shm-fixes (own 9.0 fixes from Aditya's rate-aware-gpu-lb: +gpumap block, +gpushm)
+
+- For a header of pure mapping rules, check whether derived quantities (representative, slot) are generic functions of the base rule (each rank's device). "Index among the ranks with the same value" replaces per-mapping closed forms, and representative = index 0.
+- For a host-only test of a helper that receives already converted values, check that the bug lived inside the helper. peerDevices received global indices built by its caller, so its test pins nothing.
+- Compare every "count of processes on this host" with every "rank on this host". A ratio CmiNumNodes()/CmiNumPhysicalNodes() beside an enumerated rank means a crash on hosts with different process counts. A guard such as `i < host_procs` shows that an earlier author met the mismatch.
+- For a shared name derived from the environment, check what the opener does on a mismatch: shm_open with O_CREAT plus a size busy-wait turns it into a hang. The barrier before the open makes both unnecessary.
+- `git grep shm_open -- src` finds sibling segments with their own naming rules (ckdevicechannel.C).
+- For "one PE per device does X" roles, check whether rank 0 looping over device_managers with hapiSetDevice (the hapiGpuTraceFinish idiom) removes the role.
+- The only +gpushm-versus-RDMA measurements are in charm_best_practices.md (search "+gpushm"). Cite them in any question (d) on that path.

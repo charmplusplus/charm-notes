@@ -325,3 +325,16 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - When a host-only feature gains device memory, git grep -n -E "host regions? only|no device region|regions are host memory" over src and doc; the public header ckpersistent.h was missed.
 - When a doc says "as reconverse does", read reconverse's dispatch for every path (CmiPut sends 0 bytes to deviceTransfer which waits, and to putDeviceNetwork which does not).
 - When a structure's erase moves later (msgGets after the copy), grep every reader and decide for each whether the new window changes its meaning.
+
+### 2026-12-26, hapi-map-shm-fixes (own 9.0 fixes from Aditya's rate-aware-gpu-lb: +gpumap block, +gpushm)
+
+- For a mapping change that turns "one device per process" into "several devices per process", list every GPU object one PE creates for the whole process, and every use from other PEs:
+  - start with `grep -n -E "CmiMyRank\(\) == 0" hapi_impl.cpp` near `EventCreate|IpcOpen|StreamCreate|Malloc`;
+  - add the Csv pools in gpumanager.h (`streams_`);
+  - check each use against "an event record or kernel launch needs the object's device to equal the stream's device; waits and queries do not".
+  That found F1 and F2.
+- When fixes are taken from another branch, `git show origin/<branch>:<file>` of the functions next to the ported hunks shows what the source branch changed beside them. Aditya's receiver no longer records IPC-opened events, which is why his ipcHandleOpen could stay on rank 0.
+- `git grep -n -E "shm_open|getppid\(|SLURM_JOB_ID"` over charm src and the reconverse pin lists every segment-name builder in one command (HAPI, CkChannel, reconverse cmishm and regions).
+- Run the processes-per-host grep alone, `git grep -n -E "NumNodes\(\) */ *\(?C[km]iNumPhysicalNodes"`. Combined with other patterns behind `head`, the src hits were cut off by the examples sorting first.
+- In a worktree of /Users/kale/software/lb-strats/charm there is no contrib/reconverse clone. Read the pin from /Users/kale/software/recharm/charm/contrib/reconverse.
+- For a test said to cover a fix, work out which PE receives and on which device. The 2-GPU Anvil job has D = 1 and cannot show any of the cross-device findings; only the 4-GPU job can.

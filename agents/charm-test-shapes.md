@@ -405,3 +405,17 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a counter that drives an abort, pair each increment and decrement with a test: the abort test covers one increment; a "destroy after .done" must-pass test covers the decrements.
 - Bound elements share readiness through CkLocRec::ReadyMigrate, so a partner's blocking AtSync reopens a closed window; an "unjoined + window closed" shape needs a non-bound element.
 - A deleted element's persistent record leaves rec->persistent at its destructor, so code that walks rec->persistent at a balancer's order never sees one.
+
+### 2026-12-26, hapi-map-shm-fixes (own 9.0 fixes from Aditya's rate-aware-gpu-lb: +gpumap block, +gpushm)
+
+- For a PE-to-device mapping change, tabulate per GPU host size which lines tell the old and new rules apart before crediting a run:
+  - On a 4-GPU host every run with 3+ processes has D = 1 and computes what base computed.
+  - Clamping with P >= 2 and D >= 2 needs 6+ GPUs; V % P != 0 with D >= 2 needs 5+.
+  - A 2-GPU host never gives a 2-process D = 2 run.
+- A fix whose old failure is an out-of-range `std::vector` index is detected only by undefined behaviour. Report the runtime's value (slot, pool size) per PE and check it by bus-id group: the slots of a device's n PEs are exactly {0..n-1}, and n <= slices. This needs a small public accessor, because the generated proxy code copies `CkDeviceBuffer` and the user never sees `event_idx`.
+- Peer-access observable without timing: `cudaDeviceEnablePeerAccess` on an already enabled pair returns `cudaErrorPeerAccessAlreadyEnabled` (HIP: `hipErrorPeerAccessAlreadyEnabled`); clear it with `hapiGetLastError`. Pair it with a `+gpunopeer` line that expects success. Keep it off +gpushm lines, since `hapiIpcMemLazyEnablePeerAccess` can enable pairs.
+- Job-isolation tests for a renamed shared-memory segment: plant a decoy file under the old name, and under the name without the step, before the run, then check that it survives. This is deterministic and needs one job. Concurrent job steps depend on timing.
+- `hapiLBDeviceMemory`'s `commFree` is 0 exactly when a device has no communication buffer (devicemanager.h:70): a public observable for "this device had a representative".
+- The fallback counter `CkRdmaDeviceTakeCommFallbacks` is per process and taken with exchange. With several concurrent senders, sum every sender's take after its sends, with no per-PE reset.
+- When an author's job script (run.sh) runs lines that the committed Makefile lacks (rr+shm send, 1-process +gpushm), say so: GPU-site `make test` runs later will not include them.
+- Reconverse requires `+pe` divisible by the process count (convcore.cpp:910 at e1eeada), so uneven PEs per process cannot reach HAPI. Uneven processes per host can, through srun -n 3 -N 2.

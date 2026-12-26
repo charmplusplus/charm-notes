@@ -398,3 +398,21 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a snapshot named after a later moment (orderAtSafePoint), list every site that parks the move after the snapshot.
 - For a new abort guarded by "whole array gone", re-read the single-element branch above it for the entries it skips (ownerInc == self.inc): the self-origin is uncovered.
 - A unique-per-creation incarnation (nextInc++) settles "does a completion hit a re-created record" in one grep of `inc =`.
+
+### 2026-12-26, hapi-map-shm-fixes (own 9.0 fixes from Aditya's rate-aware-gpu-lb: +gpumap block, +gpushm)
+
+- For a name or key built from environment variables with "first one set wins": list, for each variable, which
+  ancestor sets it and whether two concurrent launches can share that ancestor. A variable set by an OUTER ancestor
+  (the interactive step's SLURM_STEP_ID) that wins over the innermost launcher's id makes concurrent inner launches
+  collide. Concatenating all set ids is safe when each is set by a common ancestor or by the launcher for all children.
+- For "every process must compute the same X before create/open": read the open call's flags. O_CREAT on the opener
+  turns a mismatch into a silent wait; check which barrier already guarantees the file exists (here CmiBarrier =
+  node barrier + comm_backend::barrier + node barrier, convcore.cpp:1911), then O_CREAT is removable.
+- To state the effect of two jobs sharing a segment name, trace inode by inode: who mapped the file before the remove
+  (keeps the old inode), who opened after (gets the new one), and which table (the opened[] matrix) each side reads.
+  This gave a wrong-data case, not only the hang.
+- Per-device pools: confirm the pool index and the lock are derived from the same per-PE value (my_device_id) at every
+  caller; three greps (reclaim callers, findFreeIpcEvent caller, device_map users) settled it.
+- lcrun's source is readable on the Mac in any reconverse build dir: <build>/_deps/lci-src/lcrun.
+- When IPC handles are opened by rank 0 only, ask which device was current there and which PE later records/queries
+  each event (affinity question; handed to the GPU run).
