@@ -425,3 +425,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a balancer with levels, run a burst of exactly P seeds and a burst of exactly one process's PEs. The first shows whether the levels still reach everyone, the second whether the preference exists. Large bursts and trees hide both.
 - Ask which one-line mutant ("the new level is always empty") passes every new test. Here it passed all of them.
 - For exact counts across processes, use only the first wave, or a property that late reports from other processes cannot break.
+
+### 2026-12-26, charm#4656 round 6 (merge of next with #4648, and a72e7a1f1; head db934082e)
+- When a merge adds a mode-dependent grep (MSGMODE ? text A : text B), check which CI tier runs each side; a side reached only by a full-tier target (test-messages) is never reached by the PR's own CI.
+- For an abort whose text says "at a step or outside one", find the site that sets the flag it reads and the migration kinds that reach it; if the path is shared, the gap is the matrix claim, and one migrateMe mode closes it cheaply.
+- An expect_abort line whose test prints the same text as its skip (an error-checking-only refusal) passes without reaching the code on a production build: check CMK_ERROR_CHECKING in the build the author ran before crediting a local pass.
+- To check that a re-pairing is harmless, read Converse's pairing for idempotence first (reconverse pairedCounters find-before-push).

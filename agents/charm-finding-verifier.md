@@ -394,3 +394,12 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a refusal on uneven hosts, find the exact condition that produces the out-of-range index (local rank >= ratio). It refuses only what already fails.
 - In zsh, `git show $P:path` fails with "bad substitution"; write `"${P}:path"`.
 - A proposed Makefile line kills a mutant only if the PE the test uses is the one the mutant moves. Work out the sender's rank and slot per line.
+
+### 2026-12-26, charm#4656 round 6 (merge of next with #4648, and a72e7a1f1; head db934082e)
+- For an abort text that offers remedies, sort the callers by the input that made the user reach it; a remedy can work for one group and end in a second abort for the other: report it as narrowed.
+- Before accepting "the manual says only X", read the whole bullet at the head commit: the same delta may have added the qualifying sentence.
+- For "state S is more common after PR N", find where S is first created and what PR N changed about it; if it existed before, the finding is pre-existing.
+- When a finding cites a test's setup as its scenario, read the test's entry methods.
+- For a fix on another branch that touches the same abort string, diff that branch against its merge-base for the string and list the copies on the branch under review: a merge that split one text into two leaves the second copy stale without a conflict marker.
+- For a proposed mode added to a test with enum-range predicates, check where the new enumerator sits against every range and early return.
+- A zero-copy pup window exists only for a migration from another process (pup_util.C:390): say "multi-process only".

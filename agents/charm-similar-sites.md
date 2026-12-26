@@ -344,3 +344,11 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - When a stored quantity changes its meaning for some entries (a PE's load becomes a group average for some neighbors), grep every `+=` on the arrays that hold it, not only the assignments: incremental updates keep the old unit.
 - When a diff moves a modulo from the store to the use (`x = (x + 1) % n` becomes `++x` and `x % n`), check the counter's type, how often it now grows, and the sign of `%` after overflow. Compute the time to 2^31 from the change's own benchmark rate (here 3.9 hours). Four of five angles found this one.
 - For a rounded-up average used as a report, work the case of one unit among k members by hand: it hides k-1 idle members.
+
+### 2026-12-26, charm#4656 round 6 (merge of next with #4648, and a72e7a1f1; head db934082e)
+- For a pointer-kind check added to one transport, list every memcpy( in the file and sort by whose pointer it reads; owner-side copies may already be covered by reconverse checkMemory in CmiRegionCreate (every build).
+- Compare the new check's build guard with the sibling layer's (reconverse CMI_REGION_CHECKS follows Charm++ error checking).
+- For a refusal that offers remedies, follow each remedy forward in the same mode.
+- When a merge extends a rule to a mode that was exempt, grep the public header and internals doc for sentences stating the exemption, not only the rule's name.
+- When a diagnostic exists for one mode only (holdText behind heldAsync), check whether the other mode's abort for the same state gives the same explanation.
+- git show <stacked-branch-sha>:<file> | grep -A4 <function> shows whether a wrong remedy is fixed on a stacked branch.

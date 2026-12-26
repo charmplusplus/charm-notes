@@ -421,3 +421,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 - For a reported value that is a function of records and not only of own state, list every writer of each input and check that each ends in the "recheck" flag. The writer inside the check itself is cleared only if the same call always changes state afterwards.
 - For "can a dependent report cascade", write which records enter the reported value. If a neighbor's report never changes what is reported back to it, the cascade depth is 1.
+
+### 2026-12-26, charm#4656 round 6 (merge of next with #4648, and a72e7a1f1; head db934082e)
+- For a flag that refuses calls "during arrival", list the delivery routes that consult the arrival buffer (grep bufferedActiveRgetMsgs: ck.C _processArrayEltMsg and two broadcast sites in ckarray.C) against those that do not (CkDeliver_inline in CkArray::sendMsg, generated ckLocal() for [inline], whole-array destruction): the second list reaches the refusal without the user's pup.
+- For a merge that widens a guarded loop (if (mode) loop -> loop), compare body and position against both parents (git show --cc); if the mode's path is statement-identical, the review reduces to the other parent's change plus any new check.
+- For a device-ops callback added on a send path, three reads settle it: the implementation body (poll or lock?), grep g_mockLock for locks held across callbacks, and the same call's existing callers in reconverse.
+- Read a worktree's contrib/reconverse pin files by copying them out with git show "${PIN}:path" to scratch first.
