@@ -377,3 +377,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Exact-arithmetic models of the strategy (Python, from greedy.h/refine.h) found which inputs separate the fix from single-site mutants; then check each mutant against the built test. Keep only cases whose expected result does not depend on priority_queue tie order (libc++ vs libstdc++).
 - For "the measured value cancels" arguments, look for exact ties in the inputs (equal integer loads, a final max/avg of 1.000): float rounding of t*s/s can tip a tie, so a count bound with a margin is not proof. Drop or rework such rows.
 - `Proc::populate` sets only the background; a fixed-input test with background must call resetLoad(), as LBStatsMsg_1::fill does.
+
+### 2026-12-26, objid moves within a process (charm#4684 and the section 3.7 branch)
+- For a hop-count rule, list each sender class (element's process, home's process, third process; with and without an entry) and write the hop count at each PE. This shows which process count reaches the branch. Here a third process without an entry is required, and a warm-up ping removes the case.
+- When a protocol stops reporting an event, list each later event that relied on the report (death, re-creation, bound insertion, leaving the process) and test each one directly after an unreported event. A reported event in between hides the defect.
+- A spin that orders messages on one PE does not order them against another PE's queue. For "handled there before X here", send a second message behind the first and spin on its flag.
+- `COMMON.md` says other tests never run 3 or more processes. That is out of date: `lbsweep`, `model_load` and `async_arrival` have 3-process lines. The pattern for running one once per CI run is in the `async_arrival` Makefile.

@@ -349,3 +349,12 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-26, charm#4674 round 2
 - For "X is counted as started and finished", list every send site with its destination test and every receive site with its test, and check that both tests are the same function of the same inputs.
 - For a "never returns the sentinel" claim, list every return expression with its range, then look for a self-loop: a destination of this PE where the receive path sends again.
+
+### 2026-12-26, objid moves within a process (charm#4684 and the section 3.7 branch)
+- For "the held message is lost on the base too", follow the base's release paths for the held buffer: `CkLocMgr::updateLocation(idx, e)` ends with an unconditional `notifyListeners`, so a home releases what it holds even when the table write is rejected. A change from hold to forward loses that release.
+- For "send it to the home" remedies, do three cases separately: the sender in another process; a non-home PE of the home's process (same table, so the home reads the same stale entry); the home itself (a self-send). Then ask which message clears the stale entry and whether it can already have been handled.
+- For a test that asserts a location invariant, work the balancer by hand as a table: index, home, each move, "reported?" from the changed condition, and the senders of the next step by process. It settled S1 in about ten lines.
+- A Makefile guard (`ifeq ($(CMK_MEM_CHECKPOINT),1)` in `tests/charm++/Makefile`) can be the reason a test "only runs under a build option" when the test source has no `#if`. Check both before quoting the reason.
+- For "the spins make the order certain", write each PE's queue after the spin ends and find the next message on the spinning PE; if it changes the state the other PE must read, the order is not fixed.
+- When one angle clears "not reachable in the default build" and another reaches it, list every sender of the message type to every PE class (here by-index `updateLocation` to non-home PEs through `requestLocation(idx)`, `requestLocationAtHome` and `bufferedLocationRequests`).
+- The ordering angle read the live worktree (`wt-procmoves`), not the frozen one. Its line numbers matched ff1740b53e, but check `git rev-parse HEAD` of whatever tree an angle cites.

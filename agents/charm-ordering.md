@@ -369,3 +369,16 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-26, charm#4674 round 2
 - For a fix of the form "the write waits for message X in flight", list the user-visible messages whose handling sends X and ask whether one of them can be in flight while X's counter reads balanced. Start the count where the obligation starts (the id reservation), not where the runtime message is sent.
 - For a start/finish counter that gets a new, frequent source, re-read the settle condition as a rate condition: no start during one count round. Then read the warning printed while it waits.
+
+### 2026-12-26, objid moves within a process (charm#4684 and the section 3.7 branch)
+- For a remedy of the form "send it to the authority (the home)", ask what happens when the sender shares the authority's state (same process, same table) and when the sender is the authority (a send to `CkMyPe()`). Both were the gap here.
+- For a rule that protects a shared entry at one PE (life check at the home), list every PE of the process that handles the same message type (`updateLocation(idx, e)` reaches non-home PEs through `requestLocation(idx)`, `requestLocationAtHome` and the global broadcast) and whether each applies the check.
+- When a change turns a hold into a forward, check QD: a held array message is already counted as processed (`ck->process()` precedes `deliver`), a re-sent one is not, so a silent hold becomes a hang at `CkStartQD`.
+- Compare the model's saturating counters with the width of the code's field (`unsigned char array_hops`).
+- To compare a model action with the code, evaluate the action's destination expression for p = Home separately; the model's `dest = p` hold and the code's send to `homePe` differ only there.
+- For a guard built on "own write names this PE" (`isHereOrLanding`), list the arrivals that leave no own write at the destination: every landing from another process. That is the uncovered half (A).
+- For a new retry-by-self-send, look for an existing deferral list in the same file (`deferInsertion` / `resumeDeferredInsertions`) and name the statement at the awaited event that could run it.
+- For a "pending" set erased inside a notify call, list each early return above that call in every caller (`homeNoteLocation` stale return), and each other caller that reaches the erase for a different life.
+- For a once-per-move flag on a record, list every constructor of the record (insertion, landing, `restore`, `resume` with `notify` false) and what the default means in each; read the checkpoint macros (`STREAMING_INFORMHOME`) for the real `notify` value.
+- For a dedupe map keyed by (id, epoch), ask whether the epoch restarts (re-creation at 0) and whether the request it suppresses can have been dropped by the receiver.
+- `scheduler_registered.cpp` at the pin (e1eeada): urgent and thread queues every loop, then a rotating slot table (thread 16, node 1, priority queue 16, progress `backend_poll_freq`). A self-sent Charm message cannot starve a same-process Converse message or the network poll.

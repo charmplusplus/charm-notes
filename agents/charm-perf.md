@@ -276,3 +276,11 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 ### 2026-12-26, charm#4675
 - Before costing a new CkNumPes()-sized array in a TreeLB strategy, check ProcHeap::getProc: its slot 0 is a default processor, so it already gives a PE-id lookup with a fallback. When timings on a shared node disagree in sign between sets, compare the two binaries' disassembly of the changed function (otool -tV -p <symbol>; llvm-objdump --disassemble-symbols did not match Mach-O names here) and check that the decisions (migration sequences) are identical.
+
+### 2026-12-26, objid moves within a process (charm#4684 and the section 3.7 branch)
+- For "one eager notice replaced by corrections on demand", compute the break-even as messages in flight per event. Ask whether the correction is per message or per event. A flag on the record usually turns the first into the second.
+- When corrections depend on one delivery function (`multiHop`), list the delivery paths that bypass it. TRAM `localDeliver` and section-tree leaves do, so a stale entry lasts there.
+- Classify location cases by H = A or not before estimating. With a block map and no displacement, the saving and the cost are both close to zero.
+- `objid_bench -k bounded` inserts every element on its home PE, so the first migration has the home as source. Use `-k unbounded` for home-update questions, and 2 processes for the case where every remote sender is in the home's process.
+- `hashedHomePe` spreads homes over the ranks of a process, not onto rank 0. Read it before claiming a hot home PE.
+- zsh: quote grep's `'--include=*.C'`, or the command fails with "no matches found".

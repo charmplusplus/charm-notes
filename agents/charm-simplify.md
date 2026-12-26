@@ -293,3 +293,10 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 ### 2026-12-26, charm#4675
 - A template split on a feature flag (Proc<N, rateAware>) can collapse to one type when "off" equals "on" at the identity value (speed 1: x*1 and x/1 are exact) and the producer already returns that value when off; here about 100 lines. Left for after 9.0.
+
+### 2026-12-26, objid moves within a process (charm#4684 and the section 3.7 branch)
+- For "stop telling X about Y", split the cases by whether X already shares the state. The subset where it does often needs none of the compensating rules (here, home in the same process).
+- Compare the messages a change saves with the messages its repair rule adds, per kind of sender. A lazy repair can send the same message the change removed.
+- For an exception justified as "costs nothing", check whether the sibling case without it is already accepted as correct; if so, the exception can go.
+- Before proposing "ignore this update", list the readers for which "no location" means "does not exist" (`requestDemandCreation`, `homeKnowsDeleted`).
+- For a null or equality guard in a function called only on delivery, list the callers and check it against the model's invariants; it may be an assert.

@@ -310,3 +310,11 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-26, charm#4675 (TreeLB speed units)
 - For a units fix, grep every place a load becomes an integer (FLOAT_TO_INT_MULT, (int), roundf) and check its range in the new units: TreeLevel.h:607 overflows when loads are multiplied by a measured speed of 10^6-10^8, and on x86 the INT_MIN result hangs the 4-level group step.
 - Grep the "stays if it fits" tests across all balancers (`load *\+ *(obj->|o\.|ptr\(o\)->)(load|getLoad)`) and, per balancer, whether object loads are time x old speed or raw time.
+
+### 2026-12-26, objid moves within a process (charm#4684 and the section 3.7 branch)
+- When an invariant is weakened, grep the tests for code that asserts it (`whichPe|homePe|lastKnown` in `tests/`). Then check which CI job builds each hit: `memckpt_rollback` checks homes only under syncft, so an ordinary local run says nothing.
+- To judge such a test, work its balancer by hand for the CI layout (RotateLB, 2x2). Two rotations are enough to show a move out of the home's process and then one inside the new process.
+- For "hold or create because the entry names this PE", list every branch that treats `whichPe == CkMyPe()` as "here". `isRemote(idx,&onPe)` returns false for both "here" and "unknown", which hides the landing case.
+- For every hold, name the event that releases it, then list what can remove the reason for the hold (sibling moves, sibling dies). `emigrate` and `reclaim` release nothing.
+- For "came by message, so out of date", also ask whether the update can be early: the home and the balancer's announcement both know of a move before the landing.
+- To judge a commit meant for another branch, diff the two trees for the touched files, and grep the target branch for every file name the commit's doc text mentions.
