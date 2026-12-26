@@ -376,3 +376,12 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-26, charm#4609 round 5
 - When a fix corrects a statement at one site (S-F1: "+LBNoSyncResume gives per-PE resume" is false at a rescale step), grep for the same statement in other messages. The device-channel hold warning in cklocation.C printed the same remedy, and only the verifier found it (N1).
 - For a test that checks state at quiescence, ask what the test's own driver does after a step completes. Under the opt-out flag, every element can resume, so Main may start step K+1, whose AtSync reopens the held windows and releases the moves before the check runs. That gives a spurious failure, not a false pass, and it is fixed by gating step K+1 on the check (N2).
+
+### 2026-12-26, S1b round 2 (device regions under +region_messages; delta 9162d4bde..b9518096e)
+- For a "record at the order, read at the departure" fix, ask what the record hangs on; if created lazily (first region/target/counter), build the case where it does not exist at the order; the fallback path is the old bug.
+- To check "is a stale record ever read", list the guards of the one reader and every statement that clears the guard's fields; the record need not be reset if the guard is.
+- For a test whose mutant must fail, read the lower layer's poll condition: reconverse polls the device table only while t_outstanding > 0, so a mock copy issued directly by the test never runs unless the code under test opens a batch; the mutant then fails by absence, not by order.
+- For "test fails without the hold", walk stepHoldCause for the mutant and check stagedDone's short-circuits (po->rec == nullptr for a deleted owner).
+- For a remedy text keyed on a flag computed elsewhere (absent from migratesAtSyncStep), read that function's early returns and what "absent" means there (includes AtSync(0) joiners; empty under +LBAsync).
+- For a constant announced as the single switch of an open design question, list every site that turns a move into the kind the constant is about, not only the reader.
+- The mock device defers every copy to the second poll after issue and keeps issue order per PE (mockPoll swaps due and issued).

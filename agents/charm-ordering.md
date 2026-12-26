@@ -391,3 +391,10 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a new hold that replaces "messages follow the element", ask the 2026-12-14 C5 question again (can arrivals keep the count above zero), including the posted-resume window where a new arrival re-raises the hold.
 - For a gate test "one more pass of the scheduler, then open": write the two messages (the Converse reply and the Charm message behind it) and check whether the final check distinguishes the two orders.
 - Three greps settled reentrancy quickly: thread_local in conv-region-device*.cpp, every onComplete( registrant, every caller of ops->poll().
+
+### 2026-12-26, S1b round 2 (device regions under +region_messages; delta 9162d4bde..b9518096e)
+- For a decision moved from "read at departure" to "recorded at order", list which other predicates on the same path are still live (migratesAtSyncStep stays live and runs first); trace the pair, not the new field alone.
+- For a per-record snapshot written at an event, list the records that do not exist at that event (first region made after the order, a bound partner's first record) and read the fallback for them.
+- For a snapshot named after a later moment (orderAtSafePoint), list every site that parks the move after the snapshot.
+- For a new abort guarded by "whole array gone", re-read the single-element branch above it for the entries it skips (ownerInc == self.inc): the self-origin is uncovered.
+- A unique-per-creation incarnation (nextInc++) settles "does a completion hit a re-created record" in one grep of `inc =`.

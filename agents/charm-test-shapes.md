@@ -398,3 +398,10 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - A test that checks state at quiescence (`CkStartQD` before the step) cannot run with a balancer that calls `CkStartQD` itself (DistributedLB.C:153-156). qd.C:178-183 sends every pending callback at one detection, so the test's callback runs at the balancer's own quiescence, before any move is ordered.
 - Counting duplicate runs: `$(RUN_PROCS)` rows inside an ungated `ifneq ($(RUN_PROCS),)` block run identically in every step that runs the directory. For lbsweep that is four steps per PR (x86 1p and 2p, syncft 1p and 2p). Dropping the prefix turns the 1p duplicates into one-process runs, which is the only shape where sync_resume_check's `checkResume` checks landed moves.
 - Before crediting a restart row with "the restart resets X", check whether the per-step entry point resets X too (DistBaseLB `LoadBalance` zeroes the arrival counts at every step). If it does, the restart-reset mutant is equivalent.
+
+### 2026-12-26, S1b round 2 (device regions under +region_messages; delta 9162d4bde..b9518096e)
+- The reconverse mock is polled only while the PE has runtime device work outstanding (CmiRegionDevicePoll returns at t_outstanding == 0): a mark copy queued by the test is never run when the code under test issues no runtime copy, which makes "waits for the stream" checks deterministic for 0-byte puts and gets (refines the 12-16 note).
+- For state recorded "at the order", list every way the record can be missing when read (made after the order, none at the order) and test the fallback branch.
+- For a counter that drives an abort, pair each increment and decrement with a test: the abort test covers one increment; a "destroy after .done" must-pass test covers the decrements.
+- Bound elements share readiness through CkLocRec::ReadyMigrate, so a partner's blocking AtSync reopens a closed window; an "unjoined + window closed" shape needs a non-bound element.
+- A deleted element's persistent record leaves rec->persistent at its destructor, so code that walks rec->persistent at a balancer's order never sees one.
