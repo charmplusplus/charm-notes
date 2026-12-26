@@ -390,3 +390,11 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - The mock runs all of a PE's streams in one FIFO and lands copies two polls after issue: "waits for work already queued on the stream" is testable by queuing a mock copyAsync into the source just before the transfer; not which stream.
 - For a refusal with early returns, compare each with the manual's and the matrix's wording of the rule.
 - Under message mode the AtSync(0) side of a join rule needs a CentralLB strategy: TreeLB (RotateLB, STEP) aborts on AtSync(0) arrivals (TreeLB.C:523-530).
+
+### 2026-12-26, charm#4609 round 5 (-hold K resume-together test)
+
+- For a "no PE resumes while a move is held" test, max(epoch) over PEs proves the default (together) side. The per-PE side needs a check at each held move's destination: when two counting sites feed different destinations, the minimum stays K as long as either site still works. Read the destinations on the holding PE from `work[i].ckLocal()->getCkLocRec()->lbOrderedTo` and append a per-PE epoch slot to the same reduction.
+- After charm#4609, list the values each mode reads. DistBaseLB's per-destination arrival count (DiffusionLB `arrivalsByRank`, DistributedLB `migrates_expected++`) is read only under `+LBNoSyncResume`, so only no-sync rows can test it, and no-sync rows usually assert only "some PE resumed".
+- A test that checks state at quiescence (`CkStartQD` before the step) cannot run with a balancer that calls `CkStartQD` itself (DistributedLB.C:153-156). qd.C:178-183 sends every pending callback at one detection, so the test's callback runs at the balancer's own quiescence, before any move is ordered.
+- Counting duplicate runs: `$(RUN_PROCS)` rows inside an ungated `ifneq ($(RUN_PROCS),)` block run identically in every step that runs the directory. For lbsweep that is four steps per PR (x86 1p and 2p, syncft 1p and 2p). Dropping the prefix turns the 1p duplicates into one-process runs, which is the only shape where sync_resume_check's `checkResume` checks landed moves.
+- Before crediting a restart row with "the restart resets X", check whether the per-step entry point resets X too (DistBaseLB `LoadBalance` zeroes the arrival counts at every step). If it does, the restart-reset mutant is equivalent.

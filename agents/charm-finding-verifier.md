@@ -372,3 +372,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Rejected 2026-12-26 (S1b C4): "a host source is read after the origin's deletion" is a breach of the manual's whole-array destroy rule (destroy only after .local/.done), not a defect in a legal program; kept as a hardening abort and a doc fix, because a neighbouring manual bullet still promised a copy inside CkPut.
 - Rejected 2026-12-26 (S1b C5): "arrivals can defer a migration indefinitely" when the internals chapter already states it as a limit ("until they pause"). Check the chapter's Holds bullets before keeping such a finding.
 - Settled 2026-12-26 (S1b C1): similar-sites cleared "AtSync(0) joins stay AtSyncStepInFlight across hold deferral"; wrong, because orderedMoveWaiting() excludes lbOrderedAsync. A clearance is a claim too: verify it when another angle reports the opposite.
+
+### 2026-12-26, charm#4609 round 5
+- When a fix corrects a statement at one site (S-F1: "+LBNoSyncResume gives per-PE resume" is false at a rescale step), grep for the same statement in other messages. The device-channel hold warning in cklocation.C printed the same remedy, and only the verifier found it (N1).
+- For a test that checks state at quiescence, ask what the test's own driver does after a step completes. Under the opt-out flag, every element can resume, so Main may start step K+1, whose AtSync reopens the held windows and releases the moves before the check runs. That gives a spurious failure, not a false pass, and it is fixed by gating step K+1 on the check (N2).
