@@ -335,3 +335,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
   - For "a destroy that reached X waited for Y", read the wait predicate's early returns. `stagedDone` returns true once the owner's record is gone, so a destroy started by a deletion does not wait. The claim holds only for a destroy the program started and waited for.
   - For "the hook cannot fire after the signal", trace the hook's only sender back to its event (`requestCounts` from `CkPersistentBeforeMigrate` at a step). Then check that a step without a synchronized resume is stopped by the P4 check rather than passing (the balancer's gather of the sync bit).
   - A counter that a test only prints (`putsCrossed`) gives coverage only when the event happens to occur. Compare it with the author's mutant table to see which configurations never trigger it.
+
+- 2026-12-25, reconverse efa-put-delivery:
+  - **"Can this abort ever fire" in LCI.** Read three places at the pin: `set_internal_ctx`, where the completion is handed to the network; the `exit_handler` assert that ties "done" to it; and whether `LCT_Assert` is compiled into release builds (it has no NDEBUG guard).
+  - **One proposal removes a diagnostic, another adds tests built on it.** Run each wrong-fix variant against the existing tests with the proposed abort. Here, existing small-message tests (persistent's 48 B, put_signal-2proc's 64 B raw put) already killed both narrower-fix variants.
+  - **"Scope X is now redundant".** List every caller of the function that opens the scope, and every provider path to a same-host target. efa hands local peers to shm, and shm completes gdrcopy writes at post.
+  - **Rejected:** "delete the +ipc network-only scope". General reason: a scope that orders an ack behind a write is still needed while any caller of the shared handler, or any provider branch, completes before delivery.

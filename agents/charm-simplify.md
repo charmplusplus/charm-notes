@@ -288,3 +288,5 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a "send at most one notice per message" flag, ask when a message can pass the notifying point twice. If only for a target that no longer exists, the flag serves a program that aborts anyway.
 - After a protocol change, grep the readers of each envelope accessor: `getByPe` lost its last caller while `setByPe` stayed.
 - When a sender function and a receiver function both switch on the same table state, try letting the sender return its own PE for the cases the receiver already handles, and price the extra scheduler pass.
+
+- 2026-12-25, reconverse efa-put-delivery: when a fix changes a backend contract, `git log -S` the old premise's words to list earlier workarounds (#246, #342 here) and propose deleting each. Verify every remaining caller and provider branch first: the verifier rejected deleting the +ipc network-only scope (still needed for CmiIssueRputSignal and shm gdrcopy writes). A counter that a library assert already forces to 0 reduces to "was the line removed": an abort says it in every test (kept).

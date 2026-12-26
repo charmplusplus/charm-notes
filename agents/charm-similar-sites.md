@@ -295,3 +295,5 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - When a check compares a stored raw allocation with `this`, ask whether the base can be at a nonzero offset, and whether the old code asserted it only in checking builds.
 - For "never reused" counters, grep every pup of the counter and check each unpack path separately, including whether its `#if` is ever true: the in-memory recovery path reported here is under `__FAULT__`, and the finding was rejected.
 - `\b` does not work in `git grep -E` on macOS; use `git grep -nw <word>`.
+
+- 2026-12-25, reconverse efa-put-delivery: for a rule about what a completion means, list every caller of the shared completion handler (grep the handler's name), not only the backend call in the diff; CommRputLocalHandler is also CmiIssueRputSignal's handler under a weaker semantic. Grep docs and headers for the old explanation's words ("inject", "local completion", "overtake") to find stale reasons.
