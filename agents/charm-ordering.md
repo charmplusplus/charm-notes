@@ -359,3 +359,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a restore loop that builds objects one at a time, ask what a send from a constructor or pup finds for an object later in the loop, and compare with the base's lookup (queue and deliver, against a table lookup at send time).
 
 - 2026-12-25, reconverse efa-put-delivery: "does the completion come after delivery" has three steps: LCI set_protocol (communicate.cpp), the backend post's flags, then the provider's handling of each flag. Name the branch: efa's device-write branch and shm's gdrcopy branch return before the FI_DELIVERY_COMPLETE test. When a completion moves later, list what callers do right after the call (destroy, deregister, exit), then compare message order before and after. That is how "small persistent send then destroy loses its notice" was found. libfabric sources are at ~/software/libfabric; fi_cq(3) "Target completion semantics" states the guarantee.
+
+### 2026-12-25, reconverse#185 later round (seed balancer)
+- For a load-report protocol, after the crossing cases also check the same-sender reorder: two reports from one PE applied in reverse. A rule "becoming empty is reported at once" makes this the stuck case, since the empty PE has nothing more to report.
+- For a rescale hook that resets paired records on both ends, list the message kinds that can be queued at the rescale point and apply each one after the reset.
+- For two branches that both touch the slot table, count conflicts with `git merge-tree`, then ask whether any function rebuilds the table at run time: a slot added only in the init function is lost at the first rebuild.
+- In the randomized scheduler, "one message per shared source per iteration" moves messages into the pool whether or not they run, so a load signal read from that source reads 0.

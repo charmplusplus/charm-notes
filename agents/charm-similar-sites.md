@@ -297,3 +297,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - `\b` does not work in `git grep -E` on macOS; use `git grep -nw <word>`.
 
 - 2026-12-25, reconverse efa-put-delivery: for a rule about what a completion means, list every caller of the shared completion handler (grep the handler's name), not only the backend call in the diff; CommRputLocalHandler is also CmiIssueRputSignal's handler under a weaker semantic. Grep docs and headers for the old explanation's words ("inject", "local completion", "overtake") to find stale reasons.
+
+### 2026-12-25, reconverse#185 later round (seed balancer)
+- For a family of functions "moved as is", put the base file beside the head's common file and check that each strategy repeats the old early-return branch, counters included.
+- When an init call moves relative to the slot-table build, confirm that nothing between them registers Converse handlers, so the handler numbers stay the same.
+- `git grep -n -E "Cld[A-Z][A-Za-z]*\(" origin/next -- src` lists every charm call into Cld. Reading the loop around each call that consumes the message found `_sendMsgNodeBranchMulti`.

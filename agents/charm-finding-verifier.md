@@ -341,3 +341,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
   - **One proposal removes a diagnostic, another adds tests built on it.** Run each wrong-fix variant against the existing tests with the proposed abort. Here, existing small-message tests (persistent's 48 B, put_signal-2proc's 64 B raw put) already killed both narrower-fix variants.
   - **"Scope X is now redundant".** List every caller of the function that opens the scope, and every provider path to a same-host target. efa hands local peers to shm, and shm completes gdrcopy writes at post.
   - **Rejected:** "delete the +ipc network-only scope". General reason: a scope that orders an ack behind a write is still needed while any caller of the shared handler, or any provider branch, completes before delivery.
+
+### 2026-12-25, reconverse#185 later round (seed balancer)
+- For "a streak bound now lets local work run", read every caller of the bounded function: pollProgress calls it right after the reset, so a stream from the network is not bounded.
+- To get slot positions, model add_list_of_handlers in Python and print the table.
