@@ -345,3 +345,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-25, reconverse#185 later round (seed balancer)
 - For "a streak bound now lets local work run", read every caller of the bounded function: pollProgress calls it right after the reset, so a stream from the network is not bounded.
 - To get slot positions, model add_list_of_handlers in Python and print the table.
+
+### 2026-12-26, charm#4674 round 2
+- For "X is counted as started and finished", list every send site with its destination test and every receive site with its test, and check that both tests are the same function of the same inputs.
+- For a "never returns the sentinel" claim, list every return expression with its range, then look for a self-loop: a destination of this PE where the receive path sends again.

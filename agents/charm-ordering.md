@@ -365,3 +365,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a rescale hook that resets paired records on both ends, list the message kinds that can be queued at the rescale point and apply each one after the reset.
 - For two branches that both touch the slot table, count conflicts with `git merge-tree`, then ask whether any function rebuilds the table at run time: a slot added only in the init function is lost at the first rebuild.
 - In the randomized scheduler, "one message per shared source per iteration" moves messages into the pool whether or not they run, so a load signal read from that source reads 0.
+
+### 2026-12-26, charm#4674 round 2
+- For a fix of the form "the write waits for message X in flight", list the user-visible messages whose handling sends X and ask whether one of them can be in flight while X's counter reads balanced. Start the count where the obligation starts (the id reservation), not where the runtime message is sent.
+- For a start/finish counter that gets a new, frequent source, re-read the settle condition as a rate condition: no start during one count round. Then read the warning printed while it waits.

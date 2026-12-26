@@ -367,3 +367,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Step that would have found it: for every number a new test pins exactly, ask what it is made of. Loads set by the test and object counts are portable; byte counts of messages (envelope and header sizes), pointer-sized fields and anything timed are not. Pin the order or a ratio instead, or compare against a value the same run computes.
 
 - 2026-12-25, reconverse efa-put-delivery: a provider that orders one connection (tcp) can still show "message overtakes write" when the two go on different LCI devices. The put follows the owner's RMR device, the message follows the sender thread's device (initThread). Size each existing test's messages against the protocol limit (Converse header 24 B, so persistent's 48 B messages were injectable). ctest's PASS regex list matches any one, so put the event as a FAIL negative. Before proposing counter-based tests, check whether an abort would already make existing tests fail (verifier preferred the abort here).
+
+### 2026-12-26, charm#4674 round 2
+- To test "X is counted while in flight", first compare the started and finished sums at quiescence: no control over timing is needed, and a missing count on either side shows.
+- To hold one runtime message deterministically, register a wrapper for `_charmHandlerIdx` on the receiving PE with `CmiNumberHandlerEx`, keep that envelope and pass all others to `_processHandler`. Install it after `_initDone`, which registers the handler again.
+- When a fix saves and restores state around a constructor, ask for a test whose constructor runs the scheduler.
