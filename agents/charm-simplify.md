@@ -281,3 +281,10 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 ### 2026-12-25, charm#4653, section commits (rescale)
 - For "has this state changed since I sent it", compare the packed bytes with those sent. It replaces a flag that every writer must clear.
+
+### 2026-12-25, singleton chare ids, stage 1 (charm#3994, 49fac03836..138ba58945)
+- For a checkpoint pup function with a branch on "which kind of restore", list every caller and whether it sizes, packs or unpacks, then check the `#if` around each unpacking caller. Here the only non-disk unpack was under `__FAULT__`, which no build defines, so the branch could go.
+- When a change replaces a table, check that the bulk-delete function it ports still has a caller (`CkDeleteChares` had none). The port had added a parameter and a silent return only for it.
+- For a "send at most one notice per message" flag, ask when a message can pass the notifying point twice. If only for a target that no longer exists, the flag serves a program that aborts anyway.
+- After a protocol change, grep the readers of each envelope accessor: `getByPe` lost its last caller while `setByPe` stayed.
+- When a sender function and a receiver function both switch on the same table state, try letting the sender return its own PE for the cases the receiver already handles, and price the extra scheduler pass.

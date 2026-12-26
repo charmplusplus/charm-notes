@@ -354,3 +354,10 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For state sent ahead of an event that can still be refused, write the sequence refused, changed, then carried out with a different receiver.
 - A test that is expected to be postponed must check the cause in the reply: a postponement for another cause gives the same count.
 - Switch each fix off, one at a time, and run the cases named for it. A case that did not run (lock busy) is neither caught nor missed; report it apart.
+
+### 2026-12-25, singleton chare ids, stage 1 (charm#3994, 49fac03836..138ba58945)
+- For a test of "the runtime learns X after one message", wait for quiescence between the first message and the rest. The reply can overtake the notice.
+- For a "the first constructor takes it" rule, test a class with two parents of that kind: `CBaseT2` runs the `Chare` constructor twice.
+- When a send function uses -1 for "held", check which old or uninitialized handles can hold -1.
+- When a test header says something "must" happen, check that the PASS condition counts it; here one counter was only printed and the nested chare was not counted.
+- Compute a table's capacity bound from its shrink rule. Here it is an exact value once the table is empty, while the test's bound was one that a table that never shrinks also met.

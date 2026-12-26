@@ -264,3 +264,10 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - `ST_RecursivePartition` uses the branching factor only between hosts and between the processes of a host, so a one-process run cannot show any bfactor effect. The root's fan-out for a "flat" request is (hosts - 1) + local PEs, not P - 1.
 - A/B for a factor that is ignored, with one build: `ckNew(-1)` against `ckNew(2)`.
 - `entry->children` is in recvCookie arrival order, local leaves first. Cost each level as local fan-out x (copy + enqueue) + remote sends + latency.
+
+### 2026-12-25, singleton chare ids, stage 1 (charm#3994, 49fac03836..138ba58945)
+- For a new location cache, model the steady-state hit rate against the number of distinct targets. A direct-mapped cache under a cyclic access order falls to 0% at twice its size, and each miss may cost more messages than the design it replaces.
+- For a repair or notice message, ask whether it is sent once per message or once per sender. Cost bursts inside one entry method, messages released from a hold queue, and senders that send only once.
+- For multiplicative (Fibonacci) hashing of an id with packed fields, only the low (64 - shift) bits of the constant act on a field at that shift. Model equal serials across consecutive and strided keys in a few lines of Python; random ids do not show the clustering.
+- Mac function sizes: `objdump -d -r --no-show-raw-insn X.o | c++filt`, then plain awk, skipping RELOC lines. Two sibling worktrees built at base and head with identical `flags.make` and reconverse pin give a direct comparison.
+- Include Anvil's `standard` partition in the `sbatch --test-only` loop: on 2026-12-25 its estimate was the next day, against January 5 for `wholenode`.

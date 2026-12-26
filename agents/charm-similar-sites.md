@@ -288,3 +288,10 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-25, charm#4653, section commits (rescale)
 - When a refusal is narrowed ("sections" to "sections that cannot move"), list everything the old one covered. Here CkDyn's section table and ids, which hold PE numbers, were no longer covered.
 - For a group whose pup counts restarts, look at every other path that unpacks it: a PE that joins a running job is not a restart.
+
+### 2026-12-25, singleton chare ids, stage 1 (charm#3994, 49fac03836..138ba58945)
+- When a table that only grew can now shrink, grep every "write only if non-empty" condition and find the reader that treats the file's existence as meaning. Ask what an earlier, larger write left on disk (stale `Chares_<pe>.dat` after a second checkpoint into one directory).
+- When a "consume once" slot replaces a value that stayed set, list the types with more than one base subobject (`CBaseT2`..`CBaseT9`, `*.ci` lines `chare X : A, B`).
+- When a check compares a stored raw allocation with `this`, ask whether the base can be at a nonzero offset, and whether the old code asserted it only in checking builds.
+- For "never reused" counters, grep every pup of the counter and check each unpack path separately, including whether its `#if` is ever true: the in-memory recovery path reported here is under `__FAULT__`, and the finding was rejected.
+- `\b` does not work in `git grep -E` on macOS; use `git grep -nw <word>`.

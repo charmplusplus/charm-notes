@@ -351,3 +351,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For "A sends state to B ahead of an event that may not happen", list every end of the event (carried out, postponed, refused, superseded, test-only no-op) and ask who clears B's copy at each.
 - If the receiver is chosen by `index % count-of-available`, ask whether the next attempt chooses the same one. The guard of the unpack loop must be "I am the sender's receiver for this step", not only "the sender left".
 - For a map filled by unpacking, ask what a second arrival with the same key does.
+
+### 2026-12-25, singleton chare ids, stage 1 (charm#3994, 49fac03836..138ba58945)
+- For a checkpoint of per-PE tables that messages keep in agreement, list the messages that update one PE's table from another's (here `FillVidMsg` and `DeleteVidMsg` to the home) and ask which counter the write waits on for each (`CountMigrations` covers array migrations and balancer steps only). Then replay the restart with each such message lost: what each side's table says, and which abort or loop the first later event reaches.
+- For a "write the file only if non-empty" condition, ask whether the container can return to empty (base's vectors could not) and whether the reader distinguishes "no file" from "old file".
+- For a test assertion on a counter of forwards or repairs, write the two paths to the PE whose state decides the next step (the direct notice, and the reply through a third PE) and check that one is causally after the other. If not, put quiescence between the first use and the counted uses.
+- For a restore loop that builds objects one at a time, ask what a send from a constructor or pup finds for an object later in the loop, and compare with the base's lookup (queue and deliver, against a table lookup at send time).

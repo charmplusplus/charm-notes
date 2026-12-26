@@ -319,3 +319,11 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-25, charm#4666 (CkMulticast copy constructor bfactor)
 - For "the trees are identical at the CI shapes", read `withinPhyNodeTree` first: the one-process case ignores the factor.
 - For "sets a flag on the obsolete entry", check the guard's value on that entry after the inline call; that corrected O-F2's mechanism.
+
+### 2026-12-25, singleton chare ids, stage 1 (charm#3994, 49fac03836..138ba58945)
+- Rejected SS-2 (similar-sites: in-memory recovery reuses singleton serials through the non-disk unpack branch of `CkPupChareData`). General reason: the only unpacking caller on that path, `recoverProcDataHandler` in ckmemcheckpoint.C, is inside `#if __FAULT__`, which no build defines. The disk restart, the other unpacking caller, always has `_inrestart` set. For a claim about a pup branch, list the callers by size, pack or unpack, check the `#if` around each unpacking one, then check the lines that set and clear the flag against the barriers.
+- For a range or "first constructor takes it" fix, write the constructor order of a two-parent class. Parent1's body runs before Parent2's base constructor, so the state must outlive the first take, and the destructor hook then runs twice.
+- For a "test `obj == nullptr` instead" fix, check whether the class is copyable: a by-value copy's destructor reaches the same hook.
+- For a simplification's "runs only when X", check whether X is the common remote-send case. The table miss in `CkSingletonDest` is every send to another PE.
+- When an in-flight-message finding depends on a "synchronization point" rule, look for an in-tree test with the shape (send, then delete, then the receiver checkpoints), and count the hops the notice must lose to.
+- Check the proposals against each other as well as against the code: here the address-range fix excluded one proposed assert, and the "sender asked" bit excluded deleting the envelope flag.
