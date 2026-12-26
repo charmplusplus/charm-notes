@@ -431,3 +431,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For an abort whose text says "at a step or outside one", find the site that sets the flag it reads and the migration kinds that reach it; if the path is shared, the gap is the matrix claim, and one migrateMe mode closes it cheaply.
 - An expect_abort line whose test prints the same text as its skip (an error-checking-only refusal) passes without reaching the code on a production build: check CMK_ERROR_CHECKING in the build the author ran before crediting a local pass.
 - To check that a re-pairing is harmless, read Converse's pairing for idempotence first (reconverse pairedCounters find-before-push).
+
+### 2026-12-26, fix for charm#4687 (whole-array destroy waits for a migrating element's zero-copy pup gets; own fix before its PR)
+- For a "wait, then call again from the completion" fix, the second early return is reached only with two waiting items (two elements, or two arrays sharing one id).
+- For a deferred destroy at the end of a completion function: list every later statement touching `this`, and every earlier step whose order the docs promise; a mode with a buffered message is the only reliable detector of a reorder (freed reads are silent under glibc).
+- A buffered array message is counted created but not processed, so a QD handshake hangs in any mode that buffers one: poll the runtime's own flag with a self-re-sending entry plus a watchdog.
+- When a test hook keeps work out of the QD count, check whether the test's QD steps would ever fire in a real run, and state which window the hook does not produce.

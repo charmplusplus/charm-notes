@@ -306,3 +306,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For "local first, then remote" with an early return, compute the checks needed to level locally, S / ((n + 1) x batch limit), and compare the total batch limit per check at base and head.
 - Check when a PE reports relative to when it starts work: a report made before the take leaves neighbors with an old value for one whole grain.
 - For a balancer that compares rounded averages, tabulate the largest load at which the sender stays silent for neighbor records of 0, 1 and 2.
+
+### 2026-12-26, fix for charm#4687 (whole-array destroy waits for a migrating element's zero-copy pup gets; own fix before its PR)
+- For a fix that defers rare work and retries it on an event, cost three things: the always-run check at each site (disassemble), the rescan on each retry (stops at first match? when can non-matching entries come first?), and whether new arrivals can extend the wait without limit.
+- A scan over a usually-empty std::unordered_map costs a load and a branch whatever the bucket count: begin() reads the first-node pointer.
+- Before costing a new loop over managers per arrival, check whether callArrived/callMethodWhileHere already walk managers on the same path.
+- Production-ness of a worktree build: grep CMK_OPTIMIZE include/conv-mach-opt.h; grep CMK_ERROR_CHECKING include/conv-autoconfig.h; under CMK_OPTIMIZE CkAssert/CmiAssert are ((void)0) at the reconverse pin (converse.h:1365).

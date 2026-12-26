@@ -352,3 +352,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - When a merge extends a rule to a mode that was exempt, grep the public header and internals doc for sentences stating the exemption, not only the rule's name.
 - When a diagnostic exists for one mode only (holdText behind heldAsync), check whether the other mode's abort for the same state gives the same explanation.
 - git show <stacked-branch-sha>:<file> | grep -A4 <function> shows whether a wrong remedy is fixed on a stacked branch.
+
+### 2026-12-26, fix for charm#4687 (whole-array destroy waits for a migrating element's zero-copy pup gets; own fix before its PR)
+- List every route into an arriving element: queued messages are only one; also charmxi [inline]/[local] stubs (grep "ckLocal()" src/xlat-i/xi-Entry.C), the local CkDeliver_inline branch of CkArray::sendToPe (inline callbacks, CkDyn, CK_MSG_INLINE), TRAM localDeliver, direct ckDestroy callers (ckDestroyLater handler, CkDynArrayDestroyElement), balancer moves (staticMigrate -> recvMigrate -> emigrate). git grep bufferedActiveRgetMsgs lists the routes that do wait.
+- Compare hold kinds: git grep noteMigrationHold shows which transfers into an element's buffers hold its migration; zero-copy pup gets do not.
+- "Can the next step start while X is still arriving?": find where the arrival is reported to the balancer relative to the completion that ends the arrival, then list step starters that don't need X to run (+LBPeriod timer, CkStartLB); a quiescence-waiting trigger is not one.
+- Production asserts: CkAssert compiles out; check what the production path does with the null pointer.

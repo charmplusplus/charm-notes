@@ -403,3 +403,11 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a fix on another branch that touches the same abort string, diff that branch against its merge-base for the string and list the copies on the branch under review: a merge that split one text into two leaves the second copy stale without a conflict marker.
 - For a proposed mode added to a test with enum-range predicates, check where the new enumerator sits against every range and early return.
 - A zero-copy pup window exists only for a migration from another process (pup_util.C:390): say "multi-process only".
+
+### 2026-12-26, fix for charm#4687 (whole-array destroy waits for a migrating element's zero-copy pup gets; own fix before its PR)
+- When a simplification says a new test hook "copies" an existing one, compare which state each parks (before issue vs after landing), and list the follow-up tests that need the earlier state.
+- For a "flag derived, not observed" claim, run the failure forward: a misleading message is not a false pass.
+- For a proposed test mode, name what the mutant produces (abort, hang, silence); a mode that detects only by never starting its final QD wait needs a watchdog or an explicit abort.
+- For "reentrancy frees the manager", count what else the trigger frees and check whether the runtime tolerates that (InvokeFrame::recDeleted).
+- For "make direct routes see the element as not local", read every internal caller of the lookup: null in sendToPe's local branch means "bound sibling" and demand-creates.
+- A sentence allowing an action "while X is in flight" needs "can the program tell X from the state before it?"; if not, the earlier state's behaviour belongs in the same paragraph.

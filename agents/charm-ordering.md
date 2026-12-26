@@ -427,3 +427,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a merge that widens a guarded loop (if (mode) loop -> loop), compare body and position against both parents (git show --cc); if the mode's path is statement-identical, the review reduces to the other parent's change plus any new check.
 - For a device-ops callback added on a send path, three reads settle it: the implementation body (poll or lock?), grep g_mockLock for locks held across callbacks, and the same call's existing callers in reconverse.
 - Read a worktree's contrib/reconverse pin files by copying them out with git show "${PIN}:path" to scratch first.
+
+### 2026-12-26, fix for charm#4687 (whole-array destroy waits for a migrating element's zero-copy pup gets; own fix before its PR)
+- For a fix of the form "defer X while key K is in a map, retry where K is erased": find the statement that erases K and list everything the same function does after it; user code after the erase is unprotected, and any member read after that code is the reentrancy exposure.
+- For "the manager outlives every operation it issued": list every caller of the element-level delete (git grep "ckDestroy()" -- src) and mark which arrive as array messages (buffered) vs direct calls or Converse messages (not buffered).
+- For "is the deferred action covered by quiescence": find the QdProcess of the counted operation and what travels between it and the deferred action (an uncounted CmiSyncSend); state whether the order rests on a count or on queue order.
+- "As if the message had come later" reduces most of the review to the base: check (a) side effects before the early return, (b) every end of the wait, (c) what the retry's new call site changes.

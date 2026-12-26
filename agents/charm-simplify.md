@@ -323,3 +323,10 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a change that adds a second level (PE, process) beside a flat one, write the general form for one process and for one PE per process. If both reduce to the old behavior, the mode condition can go.
 - For a merge of two neighbor lists with duplicate tests, ask whether the lists can be disjoint by construction.
 - For a "did anything" flag, check whether the entry condition already implies it.
+
+### 2026-12-26, fix for charm#4687 (whole-array destroy waits for a migrating element's zero-copy pup gets; own fix before its PR)
+- When a fix adds a test hook that parks an operation, git grep "TestPark\|ForTest" -- src/ck-core/*.h first; check where each hook parks (at issue: issuing PE; at completion: any PE thread of the process -> release on every PE).
+- For a "wait while X" predicate beside a new lifetime assert, choose the predicate at the granularity of the object that must outlive the operation (the manager, not each array); list every caller of the deleting function and every eraser of the pending set.
+- A flag reset at the top of a re-entered function is dead if every path sets it again or deletes the object.
+- For question (d) on zero-copy pup_buffer: the same function's device path already lands first (bufferedHostMigrateMsgs), and isomalloc's use_rdma defaults to 1 (AMPI heap on the copy).
+- git log --oneline <base> --grep="zero-copy pup\|pup_buffer" -i dates this period's fixes; git log -S"bufferedActiveRgetMsgs" misses most.
