@@ -416,3 +416,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - lcrun's source is readable on the Mac in any reconverse build dir: <build>/_deps/lci-src/lcrun.
 - When IPC handles are opened by rank 0 only, ask which device was current there and which PE later records/queries
   each event (affinity question; handed to the GPU run).
+
+### 2026-12-26, seed-local-first (process-first seed balancer, own change before its PR)
+
+- For a reported value that is a function of records and not only of own state, list every writer of each input and check that each ends in the "recheck" flag. The writer inside the check itself is cleared only if the same call always changes state afterwards.
+- For "can a dependent report cascade", write which records enter the reported value. If a neighbor's report never changes what is reported back to it, the cascade depth is 1.

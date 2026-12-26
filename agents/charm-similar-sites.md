@@ -338,3 +338,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Run the processes-per-host grep alone, `git grep -n -E "NumNodes\(\) */ *\(?C[km]iNumPhysicalNodes"`. Combined with other patterns behind `head`, the src hits were cut off by the examples sorting first.
 - In a worktree of /Users/kale/software/lb-strats/charm there is no contrib/reconverse clone. Read the pin from /Users/kale/software/recharm/charm/contrib/reconverse.
 - For a test said to cover a fix, work out which PE receives and on which device. The 2-GPU Anvil job has D = 1 and cannot show any of the cross-device findings; only the 4-GPU job can.
+
+### 2026-12-26, seed-local-first (process-first seed balancer, own change before its PR)
+
+- When a stored quantity changes its meaning for some entries (a PE's load becomes a group average for some neighbors), grep every `+=` on the arrays that hold it, not only the assignments: incremental updates keep the old unit.
+- When a diff moves a modulo from the store to the use (`x = (x + 1) % n` becomes `++x` and `x % n`), check the counter's type, how often it now grows, and the sign of `%` after overflow. Compute the time to 2^31 from the change's own benchmark rate (here 3.9 hours). Four of five angles found this one.
+- For a rounded-up average used as a report, work the case of one unit among k members by hand: it hides k-1 idle members.

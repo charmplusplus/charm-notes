@@ -419,3 +419,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - The fallback counter `CkRdmaDeviceTakeCommFallbacks` is per process and taken with exchange. With several concurrent senders, sum every sender's take after its sends, with no per-PE reset.
 - When an author's job script (run.sh) runs lines that the committed Makefile lacks (rr+shm send, 1-process +gpushm), say so: GPU-site `make test` runs later will not include them.
 - Reconverse requires `+pe` divisible by the process count (convcore.cpp:910 at e1eeada), so uneven PEs per process cannot reach HAPI. Uneven processes per host can, through srun -n 3 -N 2.
+
+### 2026-12-26, seed-local-first (process-first seed balancer, own change before its PR)
+
+- For a balancer with levels, run a burst of exactly P seeds and a burst of exactly one process's PEs. The first shows whether the levels still reach everyone, the second whether the preference exists. Large bursts and trees hide both.
+- Ask which one-line mutant ("the new level is always empty") passes every new test. Here it passed all of them.
+- For exact counts across processes, use only the first wave, or a property that late reports from other processes cannot break.

@@ -300,3 +300,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - On reconverse, `CpvAccess(v)` is `*Cpv_v` through a `__thread` pointer (converse.h:182 at e1eeada), while `CkMyRank()` is the out-of-line `CmiMyRank()`. Swapping one for the other on a send path costs nothing.
 - In a peer-access loop, check whether the loop variable is a local index or a global device number. Enabling access to a device the process does not drive likely makes that device's primary context exist in the process (device memory and startup time on every node); `nvidia-smi --query-compute-apps` shows it.
 - The HAPI stream division by PEs per device (gpumanager.h:469) is under `#if !CMK_SMP`, dead code on recharm. Do not cost stream counts through it.
+
+### 2026-12-26, seed-local-first (process-first seed balancer, own change before its PR)
+
+- For "local first, then remote" with an early return, compute the checks needed to level locally, S / ((n + 1) x batch limit), and compare the total batch limit per check at base and head.
+- Check when a PE reports relative to when it starts work: a report made before the take leaves neighbors with an old value for one whole grain.
+- For a balancer that compares rounded averages, tabulate the largest load at which the sender stays silent for neighbor records of 0, 1 and 2.

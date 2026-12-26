@@ -317,3 +317,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - `git grep shm_open -- src` finds sibling segments with their own naming rules (ckdevicechannel.C).
 - For "one PE per device does X" roles, check whether rank 0 looping over device_managers with hapiSetDevice (the hapiGpuTraceFinish idiom) removes the role.
 - The only +gpushm-versus-RDMA measurements are in charm_best_practices.md (search "+gpushm"). Cite them in any question (d) on that path.
+
+### 2026-12-26, seed-local-first (process-first seed balancer, own change before its PR)
+
+- For a change that adds a second level (PE, process) beside a flat one, write the general form for one process and for one PE per process. If both reduce to the old behavior, the mode condition can go.
+- For a merge of two neighbor lists with duplicate tests, ask whether the lists can be disjoint by construction.
+- For a "did anything" flag, check whether the entry condition already implies it.
