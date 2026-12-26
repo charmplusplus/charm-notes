@@ -327,3 +327,5 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a simplification's "runs only when X", check whether X is the common remote-send case. The table miss in `CkSingletonDest` is every send to another PE.
 - When an in-flight-message finding depends on a "synchronization point" rule, look for an in-tree test with the shape (send, then delete, then the receiver checkpoints), and count the hops the notice must lose to.
 - Check the proposals against each other as well as against the code: here the address-range fix excluded one proposed assert, and the "sender asked" bit excluded deleting the envelope flag.
+
+- 2026-12-25, charm#4666 (miss): I called the proposed `-rebuild -bf 1` test "looks right" without checking its observable. `CkGetSrcPe(msg)` in an array-section member gives the member's own PE (local delivery re-sends), so the test passed with and without the fix (rescale ran it). When a proposed test rests on an observable, trace that the observable reaches the entry method unchanged before endorsing it.
