@@ -4306,3 +4306,13 @@ two identical binaries: the `make` there compares times to the second. `sleep 2`
 
 2 nodes x 128 one-PE processes abort at start-up (`ibv_alloc_td() failed`, then `Couldn't create QP`).
 `LCI_ATTR_IBV_TD_STRATEGY=none` in the environment makes it run.
+
+## Trees of singleton chares: what keeps memory bounded (2026-12-26)
+
+fib with one chare per call (1 M chares, 1 PE, reconverse, random seed balancer) peaked at 755 MB. LIFO queueing of the
+new chares alone gave 660 MB. Two messages per chare also wait in the queue behind the seeds, and memory stays until they run:
+- plain `ckNew(args)` on `CK_PE_ANY` asks for the chare's id, which comes back in a message; a VidBlock stays until then. If the
+  creator does not use the proxy, write `ckNew(args, (CkChareID*)nullptr, CK_PE_ANY, &opts)`. This also saves about half the
+  creation time.
+- the reply to the parent: make the entry `[expedited]`, so that finished subtrees are freed.
+With all three the peak was 29 MB, for the random and for the neighborhood balancer (which runs the newest seed first by itself).
