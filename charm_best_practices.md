@@ -4289,3 +4289,20 @@ DiffusionLB's debug line reports the cut between processes in bytes, summed from
 - A test that pins a byte count measured on one machine fails on the others (charm#4651: its 2p and syncft CI jobs failed from the first run).
 - Pin what the test controls (loads it sets, object counts), and for byte counts check an order or a ratio within the same run, such as "the cut does not rise from one pass to the next".
 
+
+## `tee /dev/stderr` in a Slurm batch script erases the job's output file (2026-12-25)
+
+When stdout and stderr go to one regular file (`#SBATCH -o run-%j.out`), `cmd | tee /dev/stderr` opens
+that file again and truncates it: 17 minutes of results printed earlier in the job were gone. Use
+`tee -a /dev/stderr`, or store the output in a variable and `echo` it.
+
+## Swapping a source file and rebuilding within one second builds nothing (2026-12-25)
+
+Comparing two versions of a file by `cp old.cpp src/x.cpp; make; cp new.cpp src/x.cpp; make` on the Mac gave
+two identical binaries: the `make` there compares times to the second. `sleep 2` between the builds, and compare the binaries with
+`cksum` before believing that "both versions behave the same".
+
+## LCI on Anvil with 128 processes per node: "Couldn't create QP" (2026-12-25)
+
+2 nodes x 128 one-PE processes abort at start-up (`ibv_alloc_td() failed`, then `Couldn't create QP`).
+`LCI_ATTR_IBV_TD_STRATEGY=none` in the environment makes it run.
