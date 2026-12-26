@@ -4282,3 +4282,10 @@ Runs that replaced processes of a running job (`lci::reconfigure_peers`, then a 
 - **Technique:** make the race likely (all processes spin until the same 200 ms boundary of `gettimeofday`: failures went from 3% to 15%), then record events in a memory-mapped file per process. `FI_LOG_LEVEL=info` changed the timing enough to hide the failure. The mapped file survives a kill and costs little.
 - **Separate the cause from the workaround:** test the one-line library fix with the old code (0 of 44 failed), and the new order with the unfixed library (0 of 100).
 - A passing suite did not show this: at 3% per run, a case run once passes. Repeat a new protocol's core case some 50 to 100 times.
+
+## 2026-12-25: LB communication byte counts differ by platform; do not pin them in tests (lb-strats session)
+
+DiffusionLB's debug line reports the cut between processes in bytes, summed from the message sizes the LB database records. The same lbsweep row printed `cut 3072 bytes` on macOS arm64 and `cut 3584 bytes` on Linux x86_64 CI, in every pass, and every other DiffusionLB row differed by the same 6:7 ratio. The recorded size includes per-message runtime overhead, which is not the same across builds.
+- A test that pins a byte count measured on one machine fails on the others (charm#4651: its 2p and syncft CI jobs failed from the first run).
+- Pin what the test controls (loads it sets, object counts), and for byte counts check an order or a ratio within the same run, such as "the cut does not rise from one pass to the next".
+

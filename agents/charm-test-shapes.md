@@ -361,3 +361,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - When a send function uses -1 for "held", check which old or uninitialized handles can hold -1.
 - When a test header says something "must" happen, check that the PASS condition counts it; here one counter was only printed and the nested chare was not counted.
 - Compute a table's capacity bound from its shrink rule. Here it is an exact value once the table is empty, while the test's bound was one that a table that never shrinks also met.
+
+### Miss, 2026-12-25, charm#4651 (DiffusionLB passes; reviewed by the set 12-25)
+- The 8-process passes row pinned `cut 3072 bytes` in four greps, a count taken on macOS arm64. Linux CI prints 3584 in every pass (ratio 6:7 in every DiffusionLB row: recorded message sizes differ by platform), so the 2p and syncft jobs failed from the first CI run. Fixed in 791c20a32: match any cut, and check that it never rises across passes.
+- Step that would have found it: for every number a new test pins exactly, ask what it is made of. Loads set by the test and object counts are portable; byte counts of messages (envelope and header sizes), pointer-sized fields and anything timed are not. Pin the order or a ratio instead, or compare against a value the same run computes.
