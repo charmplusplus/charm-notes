@@ -472,3 +472,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a re-check added at a resume, list both branches of the function it calls (empty PE: kick epoch; PE with clients: client epochs) and name one narrow mutant per branch; a test whose held PE has no element reaches only one.
 - To get a client into the next step before its PE resumes with no kick: create it on a resumed PE, migrateMe (TreeLB does not count it), AtSync on the held PE, keep other PEs' step elements out until after the held PE's resume; check at QD resumeEpoch() +1 and stepInFlight() true.
 - For a test depending on per-PE resume, check origin/next for a different default (synchronized resume there) and copy the sibling tests' guard; otherwise the merge into next shows as a 900 s timeout.
+
+### 2026-12-26, charm#4684 round 3, independent later round by the recharm session (head fe0402b681)
+- migrateMe is a message the element sends itself; a message released by createLocal is ahead of it in the queue. For a constructor that migrates, list that queue order before crediting a "first lives move" shape.
+- When a per-round count depends on the random queue, sum it over the rounds that share indices; the total can be exact.
+- With a fixed +randomized_seed, an order that needs randomization (here "notice before update": updateLocation is expedited, reclaimRemote is not) may be near-fixed on a given CI shape, so a measured loss rate does not give a pass probability.

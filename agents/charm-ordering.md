@@ -460,3 +460,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - on == (omsRegistering == 0) follows from three writers plus a grep showing LocalBarrierOn/Off have no callers; that settles every claim that a balancer's hold keeps the check off.
 - kick returns before propagateKick while startedAtSync: a PE in a step breaks the kick chain until it fires; 3-process 1-PE rows put the held PE mid-chain; one-process rows don't (rank 0 kicks all ranks directly).
 - List which balancers resume inline and which by a message to their own PE (grep "thisProxy *\[CkMyPe()\]\.\(ResumeClients\|resumeClients\)" src/ck-ldb/*.C): only message resumes leave a window.
+
+### 2026-12-26, charm#4684 round 3, independent later round by the recharm session (head fe0402b681)
+- For "can this abort fire with no event coming": list the writers of the exact table value the predicate tests, then read each writer's function for every return between the write and the send.
+- When a hold is removed for one message kind, re-ask the earlier rounds' "only if the hold stays" items for the kind that keeps it (ZC-WINDOW survived for the [createhere] message).
+- A release done as a queued self-send inside createLocal runs before any tail that returns early (ZC); check which buffer catches it: bufferedActiveRgetMsgs catches only messages whose target object exists.
+- For a flag passed as a default argument, grep every re-entry of the function (resumeDeferredInsertions).

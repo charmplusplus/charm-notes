@@ -448,3 +448,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For restart/rollback/rescale effects, first find whether the path is compiled and whether objects are rebuilt at all.
 - After a deletion that removes a test's premise, check whether the test still fails without the fix for its stated reason.
 - git grep -n <name> -- . ':!<defining files>' settles "no callers" in one command.
+
+### 2026-12-26, charm#4684 round 3, independent later round by the recharm session (head fe0402b681)
+- When a finding was filed "only if X stays" and X is partly removed, re-verify it against what remains rather than marking it moot.
+- A "predates the PR" verdict should say what the PR changes about it (here: same path at base, but the PR makes the timing certain for the held message).
