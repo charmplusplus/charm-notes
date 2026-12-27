@@ -1239,3 +1239,12 @@ that one login) reaches any node and port, including jobs started after the logi
 job, about 0.1 s per request. A port with nothing listening shows up as "connection to proxy closed".
 `ssh -L PORT:NODE:PORT` is what OLCF documents (Vampir page), but it must name the node at login time.
 Use this for CCS (`++server ++server-port N`, always with `++server-auth`), profilers and web interfaces.
+
+## Launch and probe facts from 2026-12-27 (frontier-experiments `tasks/2026-12-27-*`)
+
+- `PMI_MAX_KVS_ENTRIES=524288` works at 1024 processes x 7 PEs (128 nodes, 8 per node; job 6239409) and at 512 x 7
+  (job 6239416), default LCI device count. 65536 had been too small for ChaNGa at 512 x 7.
+- With plain `srun`, `+p N` is the number of PEs per PROCESS and `+pe N` the total: `srun -n2 ./app +p16` starts
+  2 processes with 16 PEs each (32 PEs). A `+p8` in a test Makefile means a total only because `testrun` converts it.
+- `AMD_LOG_LEVEL=1` prints HIP errors but not the return codes of API calls. To see whether a call such as `hipEventRecord`
+  failed, use `AMD_LOG_LEVEL=3` and look for `<call>: Returned hip...` (rocm/6.2.4).
