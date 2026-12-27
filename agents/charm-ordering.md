@@ -474,3 +474,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For one-ack-per-get, walk each transport and check where opMode is rewritten, so the Charm++ completion cannot run twice.
 - For a decrement that replaces a lock, ask what besides the record it must publish (here the landed buffer bytes, so acq_rel).
 - zsh: git show $PIN:src/... applies the :s modifier; write "${PIN}:path".
+
+### 2026-12-26, charm#4684 round 4, independent later round by the recharm session (head 5a5cbe1689)
+- For "approve once" protocols: prove closure by induction over approvals (each ends at U or N), then look for the base case made outside the protocol (explicit insert, sibling-record creation, an update with life 0).
+- For a re-request sent as a self-message: compare the waiter test at the send with the tests at the handler.
+- For "table empty but alive": list the erasers of the shared entry and whether each is followed by a reinstall or a notice.

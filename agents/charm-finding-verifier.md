@@ -469,3 +469,6 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a boundary test row, try at least three mutants (narrow type, cap at max, count set late) on each row; a row no mutant separates from its neighbour is removable.
 - For a proposed unparked test line, state separately what it detects against the base (deterministic) and against the ordering mutant (timing), and check whether its "gets happened" flag is measured or derived.
 - zsh: sed -n "${L},$((L+25))p" fails if L holds two lines; take head -1 first.
+
+### 2026-12-26, charm#4684 round 4, independent later round by the recharm session (head 5a5cbe1689)
+- When a fix replaces a direct call with a queued self-message, re-check every finding the earlier rounds marked "base had this too": the delay can make a once-impossible order possible.

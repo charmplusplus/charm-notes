@@ -485,3 +485,6 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - CMK_USE_CMA is not defined in reconverse: cross-process pup_buffer on one host always uses RDMA gets; +noCMAForZC changes nothing there.
 - For a counter-width fix, work out the base's behaviour at each boundary before crediting a line (one-byte count passes 256 by wraparound).
 - A test that starts its final quiescence only after the last expected event hangs when that event is lost: start the quiescence right after the release and assert the count in its callback.
+
+### 2026-12-26, charm#4684 round 4, independent later round by the recharm session (head 5a5cbe1689)
+- A second sender per index (two requesters racing for one demand creation) found three real defects under +randomized_msgq in 8/8 seeds after three static review rounds had passed the protocol; propose the two-requester shape for any approve-once creation protocol early.
