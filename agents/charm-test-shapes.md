@@ -508,3 +508,5 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-27, charm#4657, independent first round by the recharm session (head 392187cd49)
 - When a PR changes a runtime default, grep the tests for `if (...Collecting...)`-style guards around assertions: those tests keep passing while their checks stop running (section_migrate 28/33).
 - Check .github/ci/plan.py to see whether the job that holds a new guard runs for the file kinds the guard protects (shared=False for ldb-only PRs).
+
+- 2026-12-27, charm#4675 round 2: for an overflow fix, give the base failure per ISA (x86-64 float-to-int gives INT_MIN, arm64 saturates at INT_MAX), so the test fails on both (a hang on x86 CI, a quality check on arm64). Look for the window where each term fits but the sum does not (three groups at speed 442-644: two moves each under 2^31, their sum over it). Turn a quality-only row into an identity check by grepping an exact debug line (`NodeSetLevel: incoming=0 outgoing=5000000000000` under +LBDebug 2), after checking that the value is exact in float and printed once.
