@@ -411,3 +411,12 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For "reentrancy frees the manager", count what else the trigger frees and check whether the runtime tolerates that (InvokeFrame::recDeleted).
 - For "make direct routes see the element as not local", read every internal caller of the lookup: null in sendToPe's local branch means "bound sibling" and demand-creates.
 - A sentence allowing an action "while X is in flight" needs "can the program tell X from the state before it?"; if not, the earlier state's behaviour belongs in the same paragraph.
+
+### 2026-12-26, own fix before its PR: LBDatabase::UnregisterOM releases a deleted location manager's registration (region_pairs hang)
+- For a fix "release at deletion, act at zero", write the count and the per-holder flag on one PE as a table, one row per event (create, doneInserting, fire, destroy, kick, resume).
+- For "mutant passes", decide which PEs are inside a step when the test's destroy arrives (TreeLB resume is a reduction: every PE still in the step).
+- For "fires inline in a destructor", read what the destructor already removed and what it frees after the call; look for an existing deferred form of the same check in the class.
+- Check each proposed local fix against the storage of the state it releases (one boolean per manager shared by bound arrays).
+- When one angle proposes a one-line re-check and another a removal, check whether the line is a subset of the removal; order the two PRs.
+- For "no next step can start before X", ask whether the step starts at quiescence.
+- zsh: write ${H} not $H:src/... inside git grep pipelines.

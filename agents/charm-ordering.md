@@ -433,3 +433,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For "the manager outlives every operation it issued": list every caller of the element-level delete (git grep "ckDestroy()" -- src) and mark which arrive as array messages (buffered) vs direct calls or Converse messages (not buffered).
 - For "is the deferred action covered by quiescence": find the QdProcess of the counted operation and what travels between it and the deferred action (an uncounted CmiSyncSend); state whether the order rests on a count or on queue order.
 - "As if the message had come later" reduces most of the review to the base: check (a) side effects before the early return, (b) every end of the wait, (c) what the retry's new call site changes.
+
+### 2026-12-26, own fix before its PR: LBDatabase::UnregisterOM releases a deleted location manager's registration (region_pairs hang)
+- For a fix that adds a release at deletion: list who performs the re-check (turnOn -> checkBarrier) at the end of the protocol per balancer family (grep RegisteringObjects src/ck-ldb/*.C: CentralLB and DistBaseLB hold an anonymous registration released after the resume; TreeLB holds none); a release moved earlier than the resume removes TreeLB's only re-check.
+- CkSyncBarrier::kick records curKickEpoch before its startedAtSync return; resumeClients never calls checkBarrier: any path where the last registration is released while startedAtSync is set loses a recorded kick on a PE with no clients.
+- For a turnOn() added in a destructor: check the object's own receivers are removed before the call, and that the group-table slot is cleared only in ~IrrGroup.
+- Print a separator between files in multi-file sed -n output.

@@ -312,3 +312,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - A scan over a usually-empty std::unordered_map costs a load and a branch whatever the bucket count: begin() reads the first-node pointer.
 - Before costing a new loop over managers per arrival, check whether callArrived/callMethodWhileHere already walk managers on the same path.
 - Production-ness of a worktree build: grep CMK_OPTIMIZE include/conv-mach-opt.h; grep CMK_ERROR_CHECKING include/conv-autoconfig.h; under CMK_OPTIMIZE CkAssert/CmiAssert are ((void)0) at the reconverse pin (converse.h:1365).
+
+### 2026-12-26, own fix before its PR: LBDatabase::UnregisterOM releases a deleted location manager's registration (region_pairs hang)
+- For a fix confined to a destructor that updates a registration counter: grep the callers, disassemble the head object (newer than source, clean src, CMK_OPTIMIZE 1), follow the rare branch and compare with the existing call; a fire the base never reaches because it hangs is a correct run's work, not added work.
+- CkSyncBarrier::turnOn is inline (cksyncbarrier.h:147): strb #1 at `on` then a tail branch to checkBarrier.

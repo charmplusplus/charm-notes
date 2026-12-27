@@ -358,3 +358,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Compare hold kinds: git grep noteMigrationHold shows which transfers into an element's buffers hold its migration; zero-copy pup gets do not.
 - "Can the next step start while X is still arriving?": find where the arrival is reported to the balancer relative to the completion that ends the arrival, then list step starters that don't need X to run (+LBPeriod timer, CkStartLB); a quiescence-waiting trigger is not one.
 - Production asserts: CkAssert compiles out; check what the production path does with the null pointer.
+
+### 2026-12-26, own fix before its PR: LBDatabase::UnregisterOM releases a deleted location manager's registration (region_pairs hang)
+- For a fix of the form "a deleted holder releases its hold", check whether the holder is shared (per-array isInserting maps onto a per-location-manager flag; bound arrays share one manager; deleteManager deletes it only when managers empty); list each way the flag is set and ask which release survives when one bound array is destroyed and another survives.
+- git grep -n -E "bindTo|beginInserting|doneInserting\(|ckDestroy\(" over src and src/libs, sorting element destroys from array destroys, shows which libraries can reach a destroy path.
+- For any barrier-hold fix, read CkSyncBarrier::kick and checkBarrier together: a kick recorded while off (curKickEpoch) is what a later turnOn recovers.
+- git show origin/classic:<file> | sed -n '/fn(/,/^}/p' checks backport need in one command.

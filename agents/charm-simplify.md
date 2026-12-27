@@ -330,3 +330,10 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - A flag reset at the top of a re-entered function is dead if every path sets it again or deletes the object.
 - For question (d) on zero-copy pup_buffer: the same function's device path already lands first (bufferedHostMigrateMsgs), and isomalloc's use_rdma defaults to 1 (AMPI heap on the copy).
 - git log --oneline <base> --grep="zero-copy pup\|pup_buffer" -i dates this period's fixes; git log -S"bufferedActiveRgetMsgs" misses most.
+
+### 2026-12-26, own fix before its PR: LBDatabase::UnregisterOM releases a deleted location manager's registration (region_pairs hang)
+- For a hold count with a per-holder flag and several reasons to hold, list each reason's begin and end sites and every reader of the resulting state (on); if another flag (startedAtSync) already gates every reader during one reason's window, that reason's only effect is what its release does, and one call can do that.
+- A per-holder boolean shared by two reasons: look for a release meant for one reason arriving while the flag is held for the other.
+- git log -S"|| startedAtSync" -- src/ck-core/cksyncbarrier.C dated the guard and the receivers to the same commit.
+- Grep the internals doc for "turnOn"/"last release" to find what a registration is actually used for.
+- Grep local application clones (ChaNGa, charm4py) before calling a public barrier function unused.

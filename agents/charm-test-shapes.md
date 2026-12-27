@@ -437,3 +437,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a deferred destroy at the end of a completion function: list every later statement touching `this`, and every earlier step whose order the docs promise; a mode with a buffered message is the only reliable detector of a reorder (freed reads are silent under glibc).
 - A buffered array message is counted created but not processed, so a QD handshake hangs in any mode that buffers one: poll the runtime's own flag with a self-re-sending entry plus a watchdog.
 - When a test hook keeps work out of the QD count, check whether the test's QD steps would ever fire in a real run, and state which window the hook does not produce.
+
+### 2026-12-26, own fix before its PR: LBDatabase::UnregisterOM releases a deleted location manager's registration (region_pairs hang)
+- For a fix of the form "decrement under a flag, act at zero", name one mutant per part: a test whose deleted holder is always the last one, or never the last, cannot see the == 0 guard; one whose deleted holder always holds a registration cannot see the flag guard.
+- A dynamically inserting array that never gets a doneInserting keeps every PE's AtSync barrier off with no timer; destroying it one PE at a time (CProxy_CkArray(aid)[pe].ckDestroy(), QD between) puts chosen PEs in "kick recorded while off".
+- CkSyncBarrier::object()->stepInFlight() is a public in-test check that a PE is inside its step.
+- Under TreeLB a deletion inside a step can never fire the barrier (startedAtSync still true): only a creation or beginInserting registration can be the last one released when an element or kick waits.
