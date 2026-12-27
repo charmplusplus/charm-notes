@@ -457,3 +457,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - A by-index answer for a re-created element of the same id loses the epoch compare (0 vs 0) and leaves another process's stale byMessage entry. A second send after the re-creation tests that state.
 - A one-time CcdCallFnAfter watchdog on a PE that later spins cannot fire. Put the watchdog on a PE that never spins, or bound each spin.
 - For "does the N-process line add a shape", list the PE and process of every actor in each case. Here `third` = PE 2 was in process 1 in both 2x2 and 3x2.
+
+### 2026-12-26, own fix before its PR: reconverse seed-count-messages (waiting messages count as load)
+- When a load measure starts to include work that cannot move, test one PE with much of it beside IDLE PEs (3 or more PEs); with 2 PEs nobody can be starved.
+- A busy PE without timing: messages that enqueue themselves again keep the queue length constant, so exact counts can be asserted.
+- After swapping one source of a static library for a mutant, build the test target, not only the library: otherwise the old binary runs and the mutant seems to pass.

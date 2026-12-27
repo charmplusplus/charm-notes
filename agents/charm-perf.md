@@ -316,3 +316,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-26, own fix before its PR: LBDatabase::UnregisterOM releases a deleted location manager's registration (region_pairs hang)
 - For a fix confined to a destructor that updates a registration counter: grep the callers, disassemble the head object (newer than source, clean src, CMK_OPTIMIZE 1), follow the rare branch and compare with the existing call; a fire the base never reaches because it hangs is a correct run's work, not added work.
 - CkSyncBarrier::turnOn is inline (cksyncbarrier.h:147): strb #1 at `on` then a tail branch to checkBarrier.
+
+### 2026-12-26, own fix before its PR: reconverse seed-count-messages (waiting messages count as load)
+- For a rule "N changes, then quiet", ask what the quiet PE reports: a false 0 with work waiting brings work that is sent back, once per N changes. Keeping the last report until really empty avoids it.
+- Review the message count per event AND rerun the benchmark that the change was not meant for: here the loops became 7 times faster and the fib tree 21-25% slower, which no angle predicted.

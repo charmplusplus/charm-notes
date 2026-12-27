@@ -446,3 +446,6 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a guard added after one user-code call site, list every user-code call in that function and the member reads after each; check the wait predicate's exemptions against what that user code may legally do (delete or migrate itself).
 - Source mark vs destination behaviour: write both predicates side by side and ask on which PE each is evaluated.
 - _processArrayEltMsg buffers a message for a pending id before ck->process(), so it stays uncounted-as-processed for QD until delivered.
+
+### 2026-12-26, own fix before its PR: reconverse seed-count-messages (waiting messages count as load)
+- For a value sampled in a scheduler source's take function, write for each scheduler what it can be there: old (only with an empty queue, so always 0), randomized (what the last handler enqueued), registered (about every 9th short message; 7 of 64 table positions reach the seeds before the queue).

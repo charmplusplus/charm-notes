@@ -377,3 +377,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a hold placed in sendToPe, also read recvMsg's redirect after more than one hop: it sends before sendToPe sees the entry.
 - When a new entry copies an existing one's body, grep CkDisableTracing in _ckArrayInit.
 - For "act locally only on our own write" rules, check the insertion path (insertElement -> isRemote(idx,&onPe), findInitialHostPe) as well as the message path.
+
+### 2026-12-26, own fix before its PR: reconverse seed-count-messages (waiting messages count as load)
+- When a load X becomes X + Y but only X can move: list every early return that relied on "the sender keeps some X", and every average that treats the sum as movable.
+- When a function that reports a value gets a second caller, check that both callers write the copy that change detection compares with (0 -> k -> 0 between two samples is otherwise never told).
