@@ -4316,3 +4316,19 @@ new chares alone gave 660 MB. Two messages per chare also wait in the queue behi
   creation time.
 - the reply to the parent: make the entry `[expedited]`, so that finished subtrees are freed.
 With all three the peak was 29 MB, for the random and for the neighborhood balancer (which runs the newest seed first by itself).
+
+## Independent streams of reductions over one array: force the order, or bind a second array (2026-12-27, Kale)
+
+Charm++ matches the contributions to an array's reductions by order: the n-th `contribute` of each element belongs to the n-th
+reduction. If two activities of the same elements (two solvers, or a time step and an output phase) both reduce, and elements reach
+the two `contribute` calls in different orders, values of different reductions are combined. No check finds this in general.
+- First choice: make every element contribute in one fixed order. Often this costs little: an element that is early in the second
+  activity keeps its value until it has contributed to the first.
+- Where that would delay one activity too much, or make one wait for the other: give each activity its own chare array, bound to the first one
+  (`CkArrayOptions opts(n); opts.bindTo(mainArray);`). Its elements hold no data and exist only to contribute. Each array has its
+  own sequence of reductions. An element deposits through its partner, `shadow[thisIndex].ckLocal()->contribute(...)`; bound elements
+  are on the same PE and migrate together, so this is a local call, and the runtime keeps the reduction counts right under migration.
+- Do not write a reduction tree of your own with numbered contributions for this. It has to repeat what the runtime does about
+  migration, or give up combining (Charmonium did the latter: in a simulation of 100,000 PEs the root got 60 to 1,100 messages per step
+  instead of 9).
+- The partner is found with `ckLocal()` only after both arrays have been created on that PE; see the notes on `bindTo` and creation order above.
