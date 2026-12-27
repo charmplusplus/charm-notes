@@ -479,3 +479,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For "approve once" protocols: prove closure by induction over approvals (each ends at U or N), then look for the base case made outside the protocol (explicit insert, sibling-record creation, an update with life 0).
 - For a re-request sent as a self-message: compare the waiter test at the send with the tests at the handler.
 - For "table empty but alive": list the erasers of the shared entry and whether each is followed by a reinstall or a notice.
+
+### 2026-12-26, charm#4698, independent first round by the recharm session (head 9d584324da)
+- For a counter with a per-object flag plus anonymous holders, tabulate per balancer family who holds a count at each point of a step (location managers via begin/end receivers; CentralLB and DistBaseLB anonymously; TreeLB and HybridBaseLB none). The family with no own hold is the only one where a release can reach 0 inside a step.
+- For "can this destructor run inside an iteration", grep the callers of the delete (deleteManager, CkDeleteChares) before reading the iterating loops.

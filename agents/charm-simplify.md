@@ -355,3 +355,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - To decide whether a boundary test row pins anything, work out what the base does at that row and what a width mutant of the new code does in a production build (CkAssert compiled out); a row that passes in both pins nothing.
 - Before raising question (d) on zero-copy pup, read Q148 and Q233 in commperf/.claude/open-questions-history.md; cite the planned measurement and add the new defect count.
 - For a completion that sends to a PE of its own process, compare the file's helper (enqueueNcpyMessage -> CmiPushPE) with CmiSyncSendAndFree (persistent-handle walk, CsdEnqueue self-send).
+
+### 2026-12-26, charm#4698, independent first round by the recharm session (head 9d584324da)
+- For a hold count, git grep who adds each receiver kind; a kind with a single user goes with that user (begin/end receivers with CkLocMgr).
+- List the holds that outlast the one in question per balancer (the anonymous idx-0 hold); where a longer hold always covers it, the shorter one has no effect at its release either.
+- For "release at deletion", compare a per-holder flag shared by several arrays with the per-array state that already exists (CkArray::isInserting).

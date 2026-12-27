@@ -394,3 +394,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Sort candidate tables by scope (process static/Cksv, Ckpv, manager member) and by key (full ObjID, local id, pointer, sequence); ArrayElement::ckGetID() is the full ck::ObjID, CkMigratable::ckGetID() the local id.
 - git grep -n -E "C[ks]?pv(Static)?Declare\(" | grep -E "map|set|Table", plus a grep of file-scope static .*map<, lists the shared tables in two commands.
 - The pup_buffer_step header (AtSync(0) arrivals do not hold the step's end) and the emigrate comment (arrivals the balancer does not count) name the routes by which a resume arrives before the gets land; the manual's Bound Arrays section permits several AtSync users per record.
+
+### 2026-12-26, charm#4698, independent first round by the recharm session (head 9d584324da)
+- For a "deleted holder releases" rule, list the bases that take their own registration through the step (git grep RegisteringObjects -- src/ck-ldb) against the .ci bases (group .* : BaseLB); a limit stated for one base without its own registration applies to every such base (HybridBaseLB here).
+- git grep -n -E -A6 "define +CKLOCMGR_LOOP" lists both copies of the macro (two spaces in the definition); diff their NULL tests whenever a change concerns deleted location managers.

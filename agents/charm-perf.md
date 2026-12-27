@@ -330,3 +330,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - reconverse CmiSyncSend is CmiAlloc + memcpy + CmiSyncSendAndFree (convcore.cpp:1611-1616 at abf07cb): switching to SendAndFree saves one alloc, copy and free and moves the free to the destination PE.
 - Zero-copy get completion route: CommRgetLocalHandler (conv-rdma.cpp:825) -> ncpyDirectAckHandlerFn -> CkRdmaDirectAckHandler (ckrdma.C:354); remote gets complete inside progressDevice's try-lock (comm_backend_lci.cpp:1372), loopback gets inline in CmiIssueRget (conv-rdma.cpp:959-976). A mutex in such a completion delays every PE sharing the device.
 - invokeZCPupHandler and zcPupDone are reconverse code (conv-rdma.cpp:734-756); git grep in the charm superproject finds only the calls.
+
+### 2026-12-26, charm#4698, independent first round by the recharm session (head 9d584324da)
+- For a fix confined to a destructor path, four greps settle the perf angle: callers of the changed function, whether the getter is inline, the condition for the one added send, and whether that send is local; check the send happens only on a transition to 0.
+- Before judging a barrier change at scale, read CkSyncBarrier::propagateKick: kicks between processes form a linear chain (left/right neighbours), an O(processes) critical path any kick-dependent change inherits.

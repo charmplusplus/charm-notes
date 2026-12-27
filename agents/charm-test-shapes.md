@@ -488,3 +488,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 ### 2026-12-26, charm#4684 round 4, independent later round by the recharm session (head 5a5cbe1689)
 - A second sender per index (two requesters racing for one demand creation) found three real defects under +randomized_msgq in 8/8 seeds after three static review rounds had passed the protocol; propose the two-requester shape for any approve-once creation protocol early.
+
+### 2026-12-26, charm#4698, independent first round by the recharm session (head 9d584324da)
+- To test "runs from the scheduler, not inside a deletion", use the group table: during CkArray::ckDestroy -> ~CkLocMgr the array's branch is still in the table (~IrrGroup clears it at delete this); a barrier receiver checking CkLocalBranch(id) == nullptr kills the inline mutant deterministically.
+- On recharm the x86 1p and 2p runs are separate jobs; grep both job logs for `testrun(reconverse).*<test>` to count shapes per job; confirm a test does not run on Windows at PR time by a `build <dir>` group with no `1p <dir>` group.
