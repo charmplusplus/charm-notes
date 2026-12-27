@@ -398,3 +398,10 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-26, charm#4698, independent first round by the recharm session (head 9d584324da)
 - For a "deleted holder releases" rule, list the bases that take their own registration through the step (git grep RegisteringObjects -- src/ck-ldb) against the .ci bases (group .* : BaseLB); a limit stated for one base without its own registration applies to every such base (HybridBaseLB here).
 - git grep -n -E -A6 "define +CKLOCMGR_LOOP" lists both copies of the macro (two spaces in the definition); diff their NULL tests whenever a change concerns deleted location managers.
+
+### 2026-12-26, own fix before its PR: checkpoints skip destroyed groups (memckpt-destroyed-group, Q240)
+- For a rule about destroyed groups, grep the "needs X for restart" aborts in pack loops and check each is gated on present/getObj(); list destroyed classes that are not [migratable] (git grep -n -E "group +[A-Za-z_]" -- '*.ci' | grep -v migratable) and cross with the group-deletion grep; CkIO's ReadAssembler and BufferNodeMap are in-tree cases.
+- charmxi registers a migration constructor only for arrays and [migratable] chares and groups (xi-Chare.C:231, xi-Chare.h:99); a C++ X(CkMigrateMessage*) alone does not register one.
+- For "a deletion is refused at rollback", trace the counter through ~CkMigratable -> CkLocRec::destroy -> reclaim; the bound-array early return skips the count.
+- git grep -n -E "isLocMgr\(\)|isArrMgr\(\)|isReductionMgr\(\)" -- src finds group-table walks that do not name _groupIDTable.
+- To check whether a nodegroup is ever destroyed: grep _destroyingNodeGroup and the nodegroup declarations in src .ci files.

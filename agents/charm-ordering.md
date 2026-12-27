@@ -483,3 +483,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-26, charm#4698, independent first round by the recharm session (head 9d584324da)
 - For a counter with a per-object flag plus anonymous holders, tabulate per balancer family who holds a count at each point of a step (location managers via begin/end receivers; CentralLB and DistBaseLB anonymously; TreeLB and HybridBaseLB none). The family with no own hold is the only one where a release can reach 0 inside a step.
 - For "can this destructor run inside an iteration", grep the callers of the delete (deleteManager, CkDeleteChares) before reading the iterating loops.
+
+### 2026-12-26, own fix before its PR: checkpoints skip destroyed groups (memckpt-destroyed-group, Q240)
+- For a "skip the destroyed entry" fix in a per-PE loop that packs or counts: find the statement that resets the per-PE "since checkpoint" counters and check it is in the same handler as the pack; then a destroy on that PE is either before (skipped) or after (counted), and a mixed cross-PE order reduces to the existing refusal.
+- For a test that orders a broadcast before a check by quiescence and asserts on PE 0 only: ask what a PE that has not handled the broadcast would do later in the same test.
+- "Ids reused": grep the counter (_numGroups) for every writer; for "NULL means destroyed", check that the id table is appended only after the object pointer is set (CkCreateLocalGroup).
+- A NULL-skip fix leaves unguarded lookups by packed id (recoverAll): list which earlier check keeps a destroyed id out of the packed data on each path.

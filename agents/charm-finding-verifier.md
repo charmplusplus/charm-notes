@@ -472,3 +472,11 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 ### 2026-12-26, charm#4684 round 4, independent later round by the recharm session (head 5a5cbe1689)
 - When a fix replaces a direct call with a queued self-message, re-check every finding the earlier rounds marked "base had this too": the delay can make a once-impossible order possible.
+
+### 2026-12-26, own fix before its PR: checkpoints skip destroyed groups (memckpt-destroyed-group, Q240)
+- For "count X where the object dies" fixes, list every caller of the counting function before choosing the site; reclaim has one caller (~CkMigratable), so a count at its top means every bound-element death, including AMPI MPI_Comm_free (ampi.C:10051). Check AMPI's use of bound arrays before widening any refusal in cklocation.C.
+- For "erase from a table instead of testing for NULL", grep whether the loops cache the size and call user virtuals (ckJustMigrated, virtual_pup, destructors); a deletion inside the walk is the case to try.
+- For an "unused variable left behind" pointer, read to the end of the function, then grep every macro call site's argument for the old names.
+- For a "needs a migration constructor" claim, confirm in the .ci that the class lacks [migratable]; a destroyed group's table entry keeps its class index.
+- git grep -n -E "_destroyingNodeGroup *= *true" returning nothing settles "no nodegroup is ever destroyed".
+- Group ids: PE 0 uses _numGroups++, other PEs -((pe<<n)+_numGroups++) (ck.C:1087-1124); check restart and rescale for how each PE's counter is restored.

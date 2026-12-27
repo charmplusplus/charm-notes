@@ -334,3 +334,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-26, charm#4698, independent first round by the recharm session (head 9d584324da)
 - For a fix confined to a destructor path, four greps settle the perf angle: callers of the changed function, whether the getter is inline, the condition for the one added send, and whether that send is local; check the send happens only on a transition to 0.
 - Before judging a barrier change at scale, read CkSyncBarrier::propagateKick: kicks between processes form a linear chain (left/right neighbours), an O(processes) critical path any kick-dependent change inherits.
+
+### 2026-12-26, own fix before its PR: checkpoints skip destroyed groups (memckpt-destroyed-group, Q240)
+- For a change to a macro that loops over the group table, cost it with three greps: git grep -n CKLOCMGR_LOOP HEAD -- src (callers), the callers of each caller (place them off the message path), and _groupIDTable)->(push_back|erase) (whether G only grows).
+- Before judging the cost of a loop with a test added, check whether the shared copy of the macro already had the test.

@@ -360,3 +360,11 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a hold count, git grep who adds each receiver kind; a kind with a single user goes with that user (begin/end receivers with CkLocMgr).
 - List the holds that outlast the one in question per balancer (the anonymous idx-0 hold); where a longer hold always covers it, the shorter one has no effect at its release either.
 - For "release at deletion", compare a per-holder flag shared by several arrays with the per-array state that already exists (CkArray::isInserting).
+
+### 2026-12-26, own fix before its PR: checkpoints skip destroyed groups (memckpt-destroyed-group, Q240)
+- For a fix that adds NULL tests to loops over a table, list the table's writers (git grep "setObj("); making the id list follow both writers makes the state impossible and needs no test in any loop.
+- git log -S"<null test text>" on each existing NULL test dates the bug class (one fix per new loop): evidence for acting at the producer.
+- Before proposing "erase in the destructor", look for a loop that deletes while it iterates; git log -G"Name\(\);" finds when a function lost its last caller.
+- An erase is safe only in a per-PE (Ckpv) table; a per-process (Cksv) table read unlocked by peer ranks keeps its NULL tests.
+- CkIO destroys whole arrays internally (ckio.C:179, :281): rules out a rule against destroying arrays and shows real programs hit the case.
+- For a debug iterator that numbers objects, check that skipping and removing give the same numbering.

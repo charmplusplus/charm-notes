@@ -492,3 +492,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-26, charm#4698, independent first round by the recharm session (head 9d584324da)
 - To test "runs from the scheduler, not inside a deletion", use the group table: during CkArray::ckDestroy -> ~CkLocMgr the array's branch is still in the table (~IrrGroup clears it at delete this); a barrier receiver checking CkLocalBranch(id) == nullptr kills the inline mutant deterministically.
 - On recharm the x86 1p and 2p runs are separate jobs; grep both job logs for `testrun(reconverse).*<test>` to count shapes per job; confirm a test does not run on Windows at PR time by a `build <dir>` group with no `1p <dir>` group.
+
+### 2026-12-26, own fix before its PR: checkpoints skip destroyed groups (memckpt-destroyed-group, Q240)
+- For a fix that skips NULL or removed entries in a table walk, check where the test puts those entries in table order: entries created last cannot kill a "stop at the first NULL" mutant; create the destroyed collection before a live one.
+- A count placed after CkLocMgr::reclaim's "record still in use" early return (cklocation.C:4589-4593) misses element deaths of bound arrays: for any refusal or ledger fed from reclaim, run a whole bound array destroyed while its partner lives.
+- debug-charm.C compiles only with --enable-charmdebug, which no CI job uses: report changes there as "compiled nowhere in CI".
+- AMPI never destroys a whole CkArray (MPI_Comm_free destroys one element per rank), so AMPI does not reach group-table NULL handling.
