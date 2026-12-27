@@ -480,3 +480,11 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a "needs a migration constructor" claim, confirm in the .ci that the class lacks [migratable]; a destroyed group's table entry keeps its class index.
 - git grep -n -E "_destroyingNodeGroup *= *true" returning nothing settles "no nodegroup is ever destroyed".
 - Group ids: PE 0 uses _numGroups++, other PEs -((pe<<n)+_numGroups++) (ck.C:1087-1124); check restart and rescale for how each PE's counter is restored.
+
+### 2026-12-26, #4687 round 5 and zc-pup-count round 2
+- For a "flag plus walk" replacement of a pointer table, list every statement between the walk and the erase of the condition that sets the flag; if user code runs in the walk, ask whether it can set the flag on an element the walk already passed.
+- For "no duplicate with the neighbouring walk", read which fields the parking path has already cleared (lbStepPending, metaLBAheadStopped via clearMetaLBData) and match them against each resume branch of the neighbour.
+- For "not pupped, is it reset on arrival", check both constructors reach the common initializer, and whether the member and its users sit on the same side of the build guard.
+- For a raw CmiAlloc block pushed with CmiPushPE, read which header fields the push reads at the reconverse pin (urgent, messageSize) and where CmiAlloc initializes them.
+- For "the assert's argument must still run in production", check the side effect is in a declaration's initializer, not inside the assert macro.
+- A test that asserts its own precondition at quiescence lets a static check confirm "reaches the case" without tracing the barrier.
