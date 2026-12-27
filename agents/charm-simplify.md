@@ -368,3 +368,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - An erase is safe only in a per-PE (Ckpv) table; a per-process (Cksv) table read unlocked by peer ranks keeps its NULL tests.
 - CkIO destroys whole arrays internally (ckio.C:179, :281): rules out a rule against destroying arrays and shows real programs hit the case.
 - For a debug iterator that numbers objects, check that skipping and removing give the same numbering.
+
+### 2026-12-27, reconverse seed balancer, statuses on a timer (own change, for #185)
+- When a rate limit is added, list each guard whose comment says "would cause each other" or "at every change" and recompute its bound under the limit.
+- For a "did work" return value, check whether a state test at the caller implies the same decision.
+- Compare experiment variants per benchmark, with ranges: "no difference" can hold for the long runs only.

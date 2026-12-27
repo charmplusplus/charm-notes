@@ -489,3 +489,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a test that orders a broadcast before a check by quiescence and asserts on PE 0 only: ask what a PE that has not handled the broadcast would do later in the same test.
 - "Ids reused": grep the counter (_numGroups) for every writer; for "NULL means destroyed", check that the id table is appended only after the object pointer is set (CkCreateLocalGroup).
 - A NULL-skip fix leaves unguarded lookups by packed id (recoverAll): list which earlier check keeps a destroyed id out of the packed data on each path.
+
+### 2026-12-27, reconverse seed balancer, statuses on a timer (own change, for #185)
+- For "report on a timer plus immediate exceptions": list each early return between the load change and the send, then ask what the caller does next. Here it starts a seed, so the next check is one entry method away, not one period.
+- For a stale record, compute what its holder decides with it. An overestimate of PE Q made neighbor N keep its seeds from third PEs; looking only at whether Q is served missed that.
+- When all PEs act on the same clock boundary, values derived from neighbors' reports are computed just before those reports arrive: one extra period of lag.

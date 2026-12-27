@@ -498,3 +498,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - A count placed after CkLocMgr::reclaim's "record still in use" early return (cklocation.C:4589-4593) misses element deaths of bound arrays: for any refusal or ledger fed from reclaim, run a whole bound array destroyed while its partner lives.
 - debug-charm.C compiles only with --enable-charmdebug, which no CI job uses: report changes there as "compiled nowhere in CI".
 - AMPI never destroys a whole CkArray (MPI_Comm_free destroys one element per rank), so AMPI does not reach group-table NULL handling.
+
+### 2026-12-27, reconverse seed balancer, statuses on a timer (own change, for #185)
+- When a clock limits a message count, recheck every "count below N" test: the clock may now keep it below N whatever the tested code does.
+- Test a timer from both ends: a period longer than any run leaves only the immediate events, with exact counts; the smallest period makes every check a new period. Neither depends on machine speed.
+- When a delta only renames options in the tests, the base commit is the "old behaviour" mutant, and its passing suite shows that no test tells the two apart.
+- Miss of the earlier rounds: a test that orders "A sent before B" across one idle round is not valid under +randomized_msgq when both can wait in the same pool. Two rounds make it valid. Repeat such tests with several copies at once (0 of 600 alone, 1% with three copies).
