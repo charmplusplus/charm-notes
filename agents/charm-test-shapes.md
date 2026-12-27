@@ -519,3 +519,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a quiescence count added on a message with no deterministic test: a hook that holds the message, plus the processed-count difference around running it by hand (`CpvAccess(_qd)->getProcessed()`), separates the revert from the fix without a timer.
 
 - 2026-12-27 (charm#4710): for a depth counter keyed on "inside call X", list calls inside X that never return or run a nested scheduler (CkExit runs CsdScheduler(-1)); a message-based removal processed there sees the depth above 0. Deterministic row: ckDestroyLater() then CkExit() on PE 0. With no balancer, LBManager::InvokeLB resumes inline and a one-element PE is handed back by AtSyncWait: a cheap non-loop route; fail fast with a CkStartQD callback, not a timer. (CkExit inside ResumeFromSync on PE 1 hung at the base on reconverse: use PE 0.)
+
+### 2026-12-27, charm#4688, independent first round by the recharm session (head 36bdb7f1b8)
+- Before crediting a vendor-specific path in a HIP run, grep HAPI_HAS_* in hapi_portable.h: a Frontier probe can watch for a call HIP never compiles.
+- Check every per-site visibility variable against machines/*.md (an exported ROCR_VISIBLE_DEVICES does not reach Frontier srun steps); a -dpp style guard turns a lost shape into a FAIL on both trees. Review a Frontier/cluster task's TASK.md as part of the PR review when the PR depends on it.
+- On V=8 hosts, uneven runs of PEs per device need p not divisible by D: use 2x6, since 2x3 clamps to one PE per device.

@@ -341,3 +341,6 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 ### 2026-12-27, charm#4657, independent first round by the recharm session (head 392187cd49)
 - An A/B run with one binary, default vs +LBCommOn, isolates the cost of communication recording; most of it is snprintf in LBCommData::compute_key.
+
+### 2026-12-27, charm#4688, independent first round by the recharm session (head 36bdb7f1b8)
+- For a "fallback when a driver call fails": find which device each handle was opened on and which stream uses it. If the PE layout decides the outcome, the fallback is a fixed path for those PEs, not a rare one.

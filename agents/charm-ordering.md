@@ -506,3 +506,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - An abort whose predicate reads a flag set by a message (ResumeClients) and a set changed by a completion (gets) is order-dependent by construction; write both orders and name the one the tests pin.
 
 - 2026-12-27 (charm#4710): compare an abort's predicate with the defect's. Erasing a std::list node other than the one the loop stands on is safe, so "any removal while the loop runs" refuses programs that worked; a per-object count is the exact predicate. Check binding dispatch (charm4py sends resumeFromSync as a message; Charm.jl runs its hook inline) before saying binding code runs inside a runtime loop.
+
+### 2026-12-27, charm#4688, independent first round by the recharm session (head 36bdb7f1b8)
+- For a create-then-attach protocol, write each path's sequence of barrier calls and place the create relative to the first node barrier inside CmiBarrier; that settles "attach before size" without a run.
+- For an abort that replaces a wait, list every remover of the named file (remove, shm_unlink) across launches, not only across the processes of one launch.

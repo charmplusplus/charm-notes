@@ -385,3 +385,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a guard against a scheduler nested in a hook, check whether the base guards the same nesting on the sibling path (callMethodWhileHere reads `managers` after user code); if not, the guard is the only one of its kind.
 - To find whether a resume can reach an element that did not join: CkSyncBarrier::resumeClients calls every client's callback, and addClient's epoch rule decides which arrivals hold the barrier.
 - Read an abort's text against the walk order: an abort that named "migrate from ResumeFromSync" as the remedy fired on exactly that call for a bound record, because a later element's flag was still set.
+
+### 2026-12-27, charm#4688, independent first round by the recharm session (head 36bdb7f1b8)
+- Before refusing an arithmetic case (V < P), check whether a common launch reaches it (per-task binding gives V=1).
+- When a refusal's abort message computes the correct value, propose using that value instead of refusing.
+- For a fix that makes D>1 work, substitute D=1 into each new rule; if all reduce to the base code, one refusal deletes them all; then check whether the shape ever worked at base (D4). (Verifier caveat: check whether the same mechanism also serves a still-supported shape, e.g. block D>=2 without +gpushm keeps device_rep for peer access.)

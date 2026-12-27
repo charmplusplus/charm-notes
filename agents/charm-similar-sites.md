@@ -421,3 +421,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Extends "follow each remedy forward in the same mode": also work it through for bound arrays in the managers' map order; a walk that clears one flag at a time makes a check over the whole record see the later elements' flags.
 
 - 2026-12-27 (charm#4710, rule-with-abort): list every route into the callee the check guards, not only the loop that crashes (`grep -n "ckResumeFromSync(" cklocation.C` gave six). A check on one route makes a refusal depend on message timing; put the count where all routes meet.
+
+### 2026-12-27, charm#4688, independent first round by the recharm session (head 36bdb7f1b8)
+- For a device rule built on hapiGetDeviceCount, work a per-task binding layout with k>1 GPUs per task: visible is per process, while processes-per-host is per host.
+- Reconverse's comment on CmiNodeRankOnPhysicalNode names the bad formula; `git grep -n -E "CmiNodeOf\([^)]*\) *% *proc|% *procsPer"` over tests and examples finds copies.
+- When a segment-name rule changes, grep doc/internals for the name prefix (charm-chan-, charm-hapi-host), not the function name.
