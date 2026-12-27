@@ -454,3 +454,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a per-record flag that a notice carries, list every constructor of the record (createLocal on landing, restore) and grep the flag for pup and in the migrate message's fields. A flag set at creation and read at death is lost by any move in between.
 - When an abort becomes a hold, check whether the held message is already counted as processed for QD (silent loss) and whether a print-only timer exists nearby to copy.
 - For a set that gates a hold and is erased at the start of a retry, read the retry's early returns (!alive, a listener returning false, re-hold, forward) against the flush on its last line.
+
+### 2026-12-26, own fix before its PR: CkSyncBarrier::resumeClients re-checks the barrier (TreeLB lost kick)
+- For a fix that adds an unconditional check at a site, ask at which callers the gate (on) is already true before the code that used to open it (the early release; steps not started by the barrier: CkStartLB); compare the fire position with the base's fire position in each caller.
+- on == (omsRegistering == 0) follows from three writers plus a grep showing LocalBarrierOn/Off have no callers; that settles every claim that a balancer's hold keeps the check off.
+- kick returns before propagateKick while startedAtSync: a PE in a step breaks the kick chain until it fires; 3-process 1-PE rows put the held PE mid-chain; one-process rows don't (rank 0 kicks all ranks directly).
+- List which balancers resume inline and which by a message to their own PE (grep "thisProxy *\[CkMyPe()\]\.\(ResumeClients\|resumeClients\)" src/ck-ldb/*.C): only message resumes leave a window.

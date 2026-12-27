@@ -381,3 +381,10 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-26, own fix before its PR: reconverse seed-count-messages (waiting messages count as load)
 - When a load X becomes X + Y but only X can move: list every early return that relied on "the sender keeps some X", and every average that treats the sum as movable.
 - When a function that reports a value gets a second caller, check that both callers write the copy that change detection compares with (0 -> k -> 0 between two samples is otherwise never told).
+
+### 2026-12-26, own fix before its PR: CkSyncBarrier::resumeClients re-checks the barrier (TreeLB lost kick)
+- For a fix adding a fire attempt at the resume, list every writer of checkBarrier's four inputs (on, startedAtSync, clients/atCount, curKickEpoch) and the check each makes; confirm only reset() clears startedAtSync.
+- For a flag shared by the per-step and insertion registrations, check both directions: a release earlier than the end receiver, and an end-receiver release of a registration the begin receiver did not take (manager created during the step; beginInserting during the step).
+- CkArray's ctor never calls startInserting: grep before assuming a bound array's insertion is protected.
+- git diff --stat origin/classic <base> -- <file> answers "same body on classic?" in one command.
+- zsh: use "${r}:src", not $r:src.

@@ -320,3 +320,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-26, own fix before its PR: reconverse seed-count-messages (waiting messages count as load)
 - For a rule "N changes, then quiet", ask what the quiet PE reports: a false 0 with work waiting brings work that is sent back, once per N changes. Keeping the last report until really empty avoids it.
 - Review the message count per event AND rerun the benchmark that the change was not meant for: here the loops became 7 times faster and the fib tree 21-25% slower, which no angle predicted.
+
+### 2026-12-26, own fix before its PR: CkSyncBarrier::resumeClients re-checks the barrier (TreeLB lost kick)
+- One-line call on a per-step path: disassemble the caller in the head object (newer than source, clean src, CMK_OPTIMIZE 1), read the callee's early-return lengths, then map which early return each balancer family takes.
+- Second fire attempt next to an existing one: if the existing attempt evaluates the same state just before, the added call costs at most one repeated client scan and adds a fire only where the base hung or fired later on an outside event; cost the "fired later" variant as at most one redundant kick per neighbour (reset() clears receivedFrom* flags).

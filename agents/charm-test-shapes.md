@@ -467,3 +467,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a per-record flag read at a death notice, git grep its setters; a single setter in insertElement means migration and restart lose it; then write the move-then-die sequence as a test row.
 - When a fix changes a forwarding rule, recheck older cases that passed only because of the old detour (case 12 here).
 - The randomized scheduler ignores expedited priority, so it produces "notice before update" orders; a _charmHandlerIdx wrapper produces them deterministically.
+
+### 2026-12-26, own fix before its PR: CkSyncBarrier::resumeClients re-checks the barrier (TreeLB lost kick)
+- For a re-check added at a resume, list both branches of the function it calls (empty PE: kick epoch; PE with clients: client epochs) and name one narrow mutant per branch; a test whose held PE has no element reaches only one.
+- To get a client into the next step before its PE resumes with no kick: create it on a resumed PE, migrateMe (TreeLB does not count it), AtSync on the held PE, keep other PEs' step elements out until after the held PE's resume; check at QD resumeEpoch() +1 and stepInFlight() true.
+- For a test depending on per-PE resume, check origin/next for a different default (synchronized resume there) and copy the sibling tests' guard; otherwise the merge into next shows as a 900 s timeout.

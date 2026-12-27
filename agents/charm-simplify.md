@@ -342,3 +342,10 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For state set at a release and cleared when a queued follow-up runs, check whether the follow-up can run inside the releasing handler: if everything the release sends goes through CkDeliver_queue / _skipCldEnqueue to this PE, the window disappears instead of being tracked. List the arrival tails and the GPU scopes around them. (Verifier caveat: user code called inside the handler, such as ckJustMigrated, can still send inline; and running a constructor nested in another element's landing is a behaviour change.)
 - When a fix makes the death notice do the work of an update the home drops, check the local death path: at the home the life is recorded synchronously, so the repair belongs only in reclaimRemote.
 - CkLocRec fields are not migrated (createLocal at the landing): check every new per-record flag against a death after a move.
+
+### 2026-12-26, own fix before its PR: CkSyncBarrier::resumeClients re-checks the barrier (TreeLB lost kick)
+- When a fix adds one call at the single point every path passes through, re-ask any deferred simplification: the new call may already be the code the deletion needed, making it pure; check whether the deferral's stated cost still applies.
+- For a per-holder flag, compare take sites with release sites per caller kind (git grep startInserting vs remoteDoneInserting: bound arrays release without taking; fixed-size ctor calls remoteDoneInserting).
+- For a loop of release callbacks where one release can fire the next step, check what later callbacks in the loop do to holds the fire just took.
+- Grep every public writer of a counted state: uncalled writers bypassing a count can be deleted outright.
+- Read the commit messages first for the author's answer to the previous run's simplification.

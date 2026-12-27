@@ -440,3 +440,11 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For "held until message X runs", list X's early returns that skip the release.
 - For "nothing runs inside handler H" (a proposal to do queued work inline), list the user code H calls and its inline send routes; the claim may hold for queued delivery only.
 - A proposed test-tier filter can silently remove a line from the PR tier (here filter 2 of TESTRUN_PROCS on a directory the PR tier runs only in 1p); check the tier before accepting a "runs twice" fix.
+
+### 2026-12-26, own fix before its PR: CkSyncBarrier::resumeClients re-checks the barrier (TreeLB lost kick)
+- For a finding whose scenario has an insertion and an AtSync in the same window, read the manual's rule and M13 first; whether a rule-abiding program reaches it in causal order or only by an overtake sets the severity.
+- For "this deletion is pure", compare the span of the deleted state with the span of the guard that makes it redundant, statement by statement at both ends; then list steps ending through the same resume but not started by the guarded path (CkStartLB, manual mode).
+- For "a program that never calls X would now hang", check whether it already hangs when the object is created outside the special window.
+- For restart/rollback/rescale effects, first find whether the path is compiled and whether objects are rebuilt at all.
+- After a deletion that removes a test's premise, check whether the test still fails without the fix for its stated reason.
+- git grep -n <name> -- . ':!<defining files>' settles "no callers" in one command.
