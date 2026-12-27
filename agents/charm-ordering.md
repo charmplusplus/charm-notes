@@ -498,3 +498,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-27, charm#4657, independent first round by the recharm session (head 392187cd49)
 - For a flag moved from an initnode to a group constructor, three places settle the ordering: where option parsing writes the same variable (_loadbalancerInit), the last barrier of _initDone, and the restore order in CkRestartMain.
 - For a startup print moved into a mainchare's normal constructor, check the mainchare's migration constructor: CkPupMainChareData uses it at restart, so the print is lost.
+
+### 2026-12-27, #4687 r7 (rule version, branch zc-pup-destroy at 3f96347ffe; own fix before its PR)
+- For a rule whose protection is "the element cannot rejoin until its parked resume", ask which elements have no resume at all (usesAtSync false, unbound): steps migrate them and nothing parks for them. Then check whether the balancer's order is a message or a direct call (CkLocRec::migrateMe is direct; only the ArrayElement migrateMe macro sends ckEmigrateCounted).
+- For "flag X is set only while key K is in map M" used as an early-out, list the writers of X between the clearing walk and the erase of K, including the callees the walk itself runs.
+- grep pup_buffer under src/libs and src/conv-core before clearing AMPI: Isomalloc uses it, so every AMPI rank is in scope of a zero-copy pup rule.
+- An abort whose predicate reads a flag set by a message (ResumeClients) and a set changed by a completion (gets) is order-dependent by construction; write both orders and name the one the tests pin.
