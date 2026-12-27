@@ -136,6 +136,22 @@ two-node ofi job hangs at startup. On this provider, too: (1) reconverse's
 takes about 30 s to end after a `CmiAbort`, against 0.6 s on ibv. Use ibv for
 anything about the network on Anvil.
 
+**With the system libfabric, LCI's ofi backend does reach the network
+(2026-12-26, jobs 23017110 and 23017528).** The paragraph above is about the
+spack module. `/usr` has libfabric 1.13.1 (rpm) with `ofi_rxm`: run
+`module unload libfabric` and build with
+`--with-cmake-args="-DOFI_ROOT=/usr -DLCI_NETWORK_BACKENDS=ofi"`. This is needed
+only for what the ibv backend lacks, such as a rescale that changes the
+processes.
+- `FI_PROVIDER="verbs;ofi_rxm"` is InfiniBand: 57 of 57 two-node rescale runs.
+  Set `FI_MR_CACHE_MAX_COUNT=0` too: with libfabric's registration cache on,
+  pingpong's zero-copy phases abort ("Failed to register memory: Required key
+  not available", 8 of 8 runs); with it off, 3 of 3 pass, and so do 3 of 3 with
+  the cache on and `+nordma`. The rescale runs use no zero-copy transfers and
+  passed without the setting.
+- `FI_PROVIDER="tcp;ofi_rxm"` is TCP: messages of 8 KB and more abort in LCI's
+  writeimm rendezvous (uiuc-hpc/lci#255); `LCI_ATTR_RDV_PROTOCOL=write` avoids it.
+
 `charm/reconverse-linux-x86_64` is an ordinary CMake tree (Unix Makefiles,
 source = `charm/`), so options can be changed in place without a full
 rebuild:
