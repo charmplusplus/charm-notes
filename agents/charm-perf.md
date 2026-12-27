@@ -338,3 +338,6 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-26, own fix before its PR: checkpoints skip destroyed groups (memckpt-destroyed-group, Q240)
 - For a change to a macro that loops over the group table, cost it with three greps: git grep -n CKLOCMGR_LOOP HEAD -- src (callers), the callers of each caller (place them off the message path), and _groupIDTable)->(push_back|erase) (whether G only grows).
 - Before judging the cost of a loop with a test added, check whether the shared copy of the macro already had the test.
+
+### 2026-12-27, charm#4657, independent first round by the recharm session (head 392187cd49)
+- An A/B run with one binary, default vs +LBCommOn, isolates the cost of communication recording; most of it is snprintf in LBCommData::compute_key.

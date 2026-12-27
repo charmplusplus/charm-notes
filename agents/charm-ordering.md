@@ -494,3 +494,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For "report on a timer plus immediate exceptions": list each early return between the load change and the send, then ask what the caller does next. Here it starts a seed, so the next check is one entry method away, not one period.
 - For a stale record, compute what its holder decides with it. An overestimate of PE Q made neighbor N keep its seeds from third PEs; looking only at whether Q is served missed that.
 - When all PEs act on the same clock boundary, values derived from neighbors' reports are computed just before those reports arrive: one extra period of lag.
+
+### 2026-12-27, charm#4657, independent first round by the recharm session (head 392187cd49)
+- For a flag moved from an initnode to a group constructor, three places settle the ordering: where option parsing writes the same variable (_loadbalancerInit), the last barrier of _initDone, and the restore order in CkRestartMain.
+- For a startup print moved into a mainchare's normal constructor, check the mainchare's migration constructor: CkPupMainChareData uses it at restart, so the print is lost.

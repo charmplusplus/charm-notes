@@ -504,3 +504,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Test a timer from both ends: a period longer than any run leaves only the immediate events, with exact counts; the smallest period makes every check a new period. Neither depends on machine speed.
 - When a delta only renames options in the tests, the base commit is the "old behaviour" mutant, and its passing suite shows that no test tells the two apart.
 - Miss of the earlier rounds: a test that orders "A sent before B" across one idle round is not valid under +randomized_msgq when both can wait in the same pool. Two rounds make it valid. Repeat such tests with several copies at once (0 of 600 alone, 1% with three copies).
+
+### 2026-12-27, charm#4657, independent first round by the recharm session (head 392187cd49)
+- When a PR changes a runtime default, grep the tests for `if (...Collecting...)`-style guards around assertions: those tests keep passing while their checks stop running (section_migrate 28/33).
+- Check .github/ci/plan.py to see whether the job that holds a new guard runs for the file kinds the guard protects (shared=False for ldb-only PRs).

@@ -373,3 +373,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - When a rate limit is added, list each guard whose comment says "would cause each other" or "at every change" and recompute its bound under the limit.
 - For a "did work" return value, check whether a state test at the caller implies the same decision.
 - Compare experiment variants per benchmark, with ranges: "no difference" can hold for the long runs only.
+
+### 2026-12-27, charm#4657, independent first round by the recharm session (head 392187cd49)
+- For "only the users of X turn it on", grep the readers of the flag, not only its setters: MetaBalancer read communication counts that nothing turned on after the change. Prefer "the reader turns it on" over a manual rule that fails silently.
+- For a "register in a shared library" special case, read charmc:1750 (no moduleinit added to a shared link); the target's own source can carry one generated from the link list.

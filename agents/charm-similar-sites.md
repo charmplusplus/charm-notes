@@ -405,3 +405,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For "a deletion is refused at rollback", trace the counter through ~CkMigratable -> CkLocRec::destroy -> reclaim; the bound-array early return skips the count.
 - git grep -n -E "isLocMgr\(\)|isArrMgr\(\)|isReductionMgr\(\)" -- src finds group-table walks that do not name _groupIDTable.
 - To check whether a nodegroup is ever destroyed: grep _destroyingNodeGroup and the nodegroup declarations in src .ci files.
+
+### 2026-12-27, charm#4657, independent first round by the recharm session (head 392187cd49)
+- When a recording flag's default changes, list the offline readers (dump files via writeStatsMsgs read back by +LBSim) as well as the live readers.
+- LBRegisterBalancer<T>'s alloc function calls T's migration constructor: anything added to a migration constructor also runs there; grep the callers of getLBAllocFn.
+- Sort modules into buildable (EXCLUDE_FROM_ALL plus a custom target) and never built (no add_library) before counting sites that still follow an old pattern.
