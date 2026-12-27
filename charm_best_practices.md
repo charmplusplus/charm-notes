@@ -4328,6 +4328,8 @@ the two `contribute` calls in different orders, values of different reductions a
   (`CkArrayOptions opts(n); opts.bindTo(mainArray);`). Its elements hold no data and exist only to contribute. Each array has its
   own sequence of reductions. An element deposits through its partner, `shadow[thisIndex].ckLocal()->contribute(...)`; bound elements
   are on the same PE and migrate together, so this is a local call, and the runtime keeps the reduction counts right under migration.
+- Cost of each bound array, measured on reconverse on the Mac (2026-12-27): about 590 bytes and, once, 6,500 instructions per element. Small for tens of
+  elements per PE; with 100,000 per PE it is 59 MB. AMPI does the same for each communicator (`ampi::createNewChildAmpiSync`).
 - Do not write a reduction tree of your own with numbered contributions for this. It has to repeat what the runtime does about
   migration, or give up combining (Charmonium did the latter: in a simulation of 100,000 PEs the root got 60 to 1,100 messages per step
   instead of 9).
