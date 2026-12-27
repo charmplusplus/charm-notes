@@ -419,3 +419,5 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - `_processArrayEltMsg` tests the window only in the branch that finds the element in the object map. A message to a bound sibling that does not exist yet takes `recvMsg` -> `sendToPe(inline)` -> demand creation with no wait; for any rule that relies on "messages wait", check the branch where the object is missing.
 - An insertion during an arrival: pair the listener calls (`ckElementCreated` at the insertion, `ckListenersArrived` in `callArrived`) against the reducer counters (`contributorCreated` and `contributorArriving` both add one to `lcount`).
 - Extends "follow each remedy forward in the same mode": also work it through for bound arrays in the managers' map order; a walk that clears one flag at a time makes a check over the whole record see the later elements' flags.
+
+- 2026-12-27 (charm#4710, rule-with-abort): list every route into the callee the check guards, not only the loop that crashes (`grep -n "ckResumeFromSync(" cklocation.C` gave six). A check on one route makes a refusal depend on message timing; put the count where all routes meet.

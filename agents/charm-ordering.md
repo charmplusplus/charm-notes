@@ -504,3 +504,5 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For "flag X is set only while key K is in map M" used as an early-out, list the writers of X between the clearing walk and the erase of K, including the callees the walk itself runs.
 - grep pup_buffer under src/libs and src/conv-core before clearing AMPI: Isomalloc uses it, so every AMPI rank is in scope of a zero-copy pup rule.
 - An abort whose predicate reads a flag set by a message (ResumeClients) and a set changed by a completion (gets) is order-dependent by construction; write both orders and name the one the tests pin.
+
+- 2026-12-27 (charm#4710): compare an abort's predicate with the defect's. Erasing a std::list node other than the one the loop stands on is safe, so "any removal while the loop runs" refuses programs that worked; a per-object count is the exact predicate. Check binding dispatch (charm4py sends resumeFromSync as a message; Charm.jl runs its hook inline) before saying binding code runs inside a runtime loop.
