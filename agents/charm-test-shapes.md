@@ -462,3 +462,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - When a load measure starts to include work that cannot move, test one PE with much of it beside IDLE PEs (3 or more PEs); with 2 PEs nobody can be starved.
 - A busy PE without timing: messages that enqueue themselves again keep the queue length constant, so exact counts can be asserted.
 - After swapping one source of a static library for a mutant, build the test target, not only the library: otherwise the old binary runs and the mutant seems to pass.
+
+### 2026-12-26, charm#4684 round 2, independent later round by the recharm session (head 1a63d3917f)
+- For a per-record flag read at a death notice, git grep its setters; a single setter in insertElement means migration and restart lose it; then write the move-then-die sequence as a test row.
+- When a fix changes a forwarding rule, recheck older cases that passed only because of the old detour (case 12 here).
+- The randomized scheduler ignores expedited priority, so it produces "notice before update" orders; a _charmHandlerIdx wrapper produces them deterministically.

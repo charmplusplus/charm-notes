@@ -434,3 +434,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - A proposed reorder fix for "released in the wrong order at a landing" must also consider messages already queued behind the migrate message, not just the held ones: they run before a queued retry regardless. Prefer running the held work inside the landing, or making the retry tolerate the state it races with.
 - A loop found "new with the PR" may predate it via another entry path (here: any message reaching t with >= 2 hops for an uncreated bound element). State both, so the fix covers the old path too.
 - A simplification that removes a supported case (turns a working case into an abort) is a behaviour change, not "equivalent"; route it as a design question, and say the rule's checkability by users (under +LBAsync/migrateMe a program cannot know a sibling is in flight).
+
+### 2026-12-26, charm#4684 round 2, independent later round by the recharm session (head 1a63d3917f)
+- For a Makefile gate that depends on CI setting a variable to empty, check whether CI passes it as a make argument (overrides the Makefile) or in the environment (the Makefile overrides it).
+- For "held until message X runs", list X's early returns that skip the release.
+- For "nothing runs inside handler H" (a proposal to do queued work inline), list the user code H calls and its inline send routes; the claim may hold for queued delivery only.
+- A proposed test-tier filter can silently remove a line from the PR tier (here filter 2 of TESTRUN_PROCS on a directory the PR tier runs only in 1p); check the tier before accepting a "runs twice" fix.

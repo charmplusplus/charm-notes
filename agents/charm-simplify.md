@@ -337,3 +337,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - git log -S"|| startedAtSync" -- src/ck-core/cksyncbarrier.C dated the guard and the receivers to the same commit.
 - Grep the internals doc for "turnOn"/"last release" to find what a registration is actually used for.
 - Grep local application clones (ChaNGa, charm4py) before calling a public barrier function unused.
+
+### 2026-12-26, charm#4684 round 2, independent later round by the recharm session (head 1a63d3917f)
+- For state set at a release and cleared when a queued follow-up runs, check whether the follow-up can run inside the releasing handler: if everything the release sends goes through CkDeliver_queue / _skipCldEnqueue to this PE, the window disappears instead of being tracked. List the arrival tails and the GPU scopes around them. (Verifier caveat: user code called inside the handler, such as ckJustMigrated, can still send inline; and running a constructor nested in another element's landing is a behaviour change.)
+- When a fix makes the death notice do the work of an update the home drops, check the local death path: at the home the life is recorded synchronously, so the repair belongs only in reclaimRemote.
+- CkLocRec fields are not migrated (createLocal at the landing): check every new per-record flag against a death after a move.
