@@ -450,3 +450,10 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - When a delta changes a value only one balancer family reads (the move ledger: DistBaseLB under a synchronized step), check +balancer on every line; a test-defined DistBaseLB with a source-step check at QD kills the mutant.
 - A test that loads no balancer cannot test what is reported to one.
 - The periodic timer is re-armed in LBManager::ResumeClients, so under synchronized resume a held report stops every PE's next periodic step, and QD can be reached.
+
+### 2026-12-26, charm#4684, independent first round by the recharm session (held messages and insertions; head 9d5fc12c7c)
+- Treat each clause of a compound guard as a separate mutant and find a test case that reaches each one. Here two of three clauses of `home != CkMyPe() && (remote home || policy != buffer)` were reached by none.
+- handleUnknown forwards a small message with a known id straight to the home and sends no request. A "stale answer to the sender's request" shape needs an index without an id in the sender's process (hashed kind), or +messageBufferingThreshold 0.
+- A by-index answer for a re-created element of the same id loses the epoch compare (0 vs 0) and leaves another process's stale byMessage entry. A second send after the re-creation tests that state.
+- A one-time CcdCallFnAfter watchdog on a PE that later spins cannot fire. Put the watchdog on a PE that never spins, or bound each spin.
+- For "does the N-process line add a shape", list the PE and process of every actor in each case. Here `third` = PE 2 was in process 1 in both 2x2 and 3x2.

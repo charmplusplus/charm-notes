@@ -370,3 +370,10 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For an abort at a shared entry whose message names one route, list every caller; rec->isLBOrderedMigrate() tells a balancer order from a direct call.
 - For a flag the pack sets and the unpack consumes, pair the predicates and list every constructor and re-send of the message type.
 - Checkpoint packers differ in what they wait for: disk waits on CkMigrationCounts, in-memory waits for nothing; check both for rules about migrations in flight.
+
+### 2026-12-26, charm#4684, independent first round by the recharm session (held messages and insertions; head 9d5fc12c7c)
+- For a "who writes the shared table" rule, check both process tables (location and index binding). IndexTable::bind is unconditional, and the PR left the index write in the branch where it removed the location write. Every by-index answer a non-home PE of the home's process gets was bound before it was sent, so that write is a no-op or a revert.
+- For "released at the landing", list every buffer the landing empties and in what order: createLocal's cache->insert -> notifyListeners re-queues held messages first; each re-queued message gets one more hop in recvMsg, so it is redirected to the home except on the home PE; only on the home PE does it reach the bound demand-creation branch in sendToPe.
+- For a hold placed in sendToPe, also read recvMsg's redirect after more than one hop: it sends before sendToPe sees the entry.
+- When a new entry copies an existing one's body, grep CkDisableTracing in _ckArrayInit.
+- For "act locally only on our own write" rules, check the insertion path (insertElement -> isRemote(idx,&onPe), findInitialHostPe) as well as the message path.

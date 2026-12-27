@@ -429,3 +429,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a narrow counter type, work out the exact wrap value (256 wraps correctly, 257 fails): a test must use 257.
 - For a new QD count a test relies on, name which test wait it protects; its mutant fails only by a race.
 - A test that sets a wall-clock LB period is acceptable when the period only starts steps and the checked state is held by the code under test; confirm QD is reachable while the timer is armed.
+
+### 2026-12-26, charm#4684, independent first round by the recharm session (held messages and insertions; head 9d5fc12c7c)
+- A proposed reorder fix for "released in the wrong order at a landing" must also consider messages already queued behind the migrate message, not just the held ones: they run before a queued retry regardless. Prefer running the held work inside the landing, or making the retry tolerate the state it races with.
+- A loop found "new with the PR" may predate it via another entry path (here: any message reaching t with >= 2 hops for an uncreated bound element). State both, so the fix covers the old path too.
+- A simplification that removes a supported case (turns a working case into an abort) is a behaviour change, not "equivalent"; route it as a design question, and say the rule's checkability by users (under +LBAsync/migrateMe a program cannot know a sibling is in flight).
