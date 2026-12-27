@@ -364,3 +364,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - git grep -n -E "bindTo|beginInserting|doneInserting\(|ckDestroy\(" over src and src/libs, sorting element destroys from array destroys, shows which libraries can reach a destroy path.
 - For any barrier-hold fix, read CkSyncBarrier::kick and checkBarrier together: a kick recorded while off (curKickEpoch) is what a later turnOn recovers.
 - git show origin/classic:<file> | sed -n '/fn(/,/^}/p' checks backport need in one command.
+
+### 2026-12-26, fix for charm#4687, round 2 (held arrival report for zero-copy pup arrivals; direct-call aborts)
+- For a "report held until X" rule keyed to how an arrival is counted, list the kinds (counted with wait, async, uncounted -1) and for each the step starters that do not wait for it (timer periodicLB -> InvokeLB, manual CkStartLB).
+- For an abort at a shared entry whose message names one route, list every caller; rec->isLBOrderedMigrate() tells a balancer order from a direct call.
+- For a flag the pack sets and the unpack consumes, pair the predicates and list every constructor and re-send of the message type.
+- Checkpoint packers differ in what they wait for: disk waits on CkMigrationCounts, in-memory waits for nothing; check both for rules about migrations in flight.

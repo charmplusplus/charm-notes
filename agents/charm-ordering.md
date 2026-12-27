@@ -439,3 +439,10 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - CkSyncBarrier::kick records curKickEpoch before its startedAtSync return; resumeClients never calls checkBarrier: any path where the last registration is released while startedAtSync is set loses a recorded kick on a PE with no clients.
 - For a turnOn() added in a destructor: check the object's own receivers are removed before the call, and that the group-table slot is cleared only in ~IrrGroup.
 - Print a separator between files in multi-file sed -n output.
+
+### 2026-12-26, fix for charm#4687, round 2 (held arrival report for zero-copy pup arrivals; direct-call aborts)
+- For "the balancer cannot order X while Y is held": split arrivals by the kind the hold reports (waited, asynchronous, uncounted) and for each name the statement that stops the next step on that PE; a kind with none is the gap; then list step starts that bypass the gate (periodicLB, StartLB).
+- For a new abort described as "direct call only": list every caller up to its roots and mark messages (buffered) vs runtime calls (recvMigrate, takeDeferredMove, checkBufferedMigration, resumeDeferredMigration).
+- For a guard added after one user-code call site, list every user-code call in that function and the member reads after each; check the wait predicate's exemptions against what that user code may legally do (delete or migrate itself).
+- Source mark vs destination behaviour: write both predicates side by side and ask on which PE each is evaluated.
+- _processArrayEltMsg buffers a message for a pending id before ck->process(), so it stays uncounted-as-processed for QD until delivered.

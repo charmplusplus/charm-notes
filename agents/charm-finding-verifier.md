@@ -420,3 +420,12 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - When one angle proposes a one-line re-check and another a removal, check whether the line is a subset of the removal; order the two PRs.
 - For "no next step can start before X", ask whether the step starts at quiescence.
 - zsh: write ${H} not $H:src/... inside git grep pipelines.
+
+### 2026-12-26, fix for charm#4687, round 2 (held arrival report for zero-copy pup arrivals; direct-call aborts)
+- For "the report is held, so no step orders it", list the arrival kinds for which the held report is a no-op (ignoreArrival: kind -1, no ledger entry) and ask whether the balancer still sees the object (RegisterObj in the record ctor).
+- For a source-set flag that predicts a destination action, compare the two predicates term by term, then check the message has no custom pack and every re-send passes the same message.
+- For a new abort at a function's entry, grep every caller chain; sort each caller as a message (waits), needing an earlier pass of the same check, or a runtime-ordered direct call (the finding).
+- For an abort added to a virtual ckDestroy, also list bulk callers (flushLocalRecs, CkLocation::destroyAll, CkDyn) and what excludes each during the window.
+- For a narrow counter type, work out the exact wrap value (256 wraps correctly, 257 fails): a test must use 257.
+- For a new QD count a test relies on, name which test wait it protects; its mutant fails only by a race.
+- A test that sets a wall-clock LB period is acceptable when the period only starts steps and the checked state is held by the code under test; confirm QD is reachable while the timer is armed.

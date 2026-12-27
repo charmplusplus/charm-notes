@@ -443,3 +443,10 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - A dynamically inserting array that never gets a doneInserting keeps every PE's AtSync barrier off with no timer; destroying it one PE at a time (CProxy_CkArray(aid)[pe].ckDestroy(), QD between) puts chosen PEs in "kick recorded while off".
 - CkSyncBarrier::object()->stepInFlight() is a public in-test check that a PE is inside its step.
 - Under TreeLB a deletion inside a step can never fire the barrier (startedAtSync still true): only a creation or beginInserting registration can be the last one released when an element or kick waits.
+
+### 2026-12-26, fix for charm#4687, round 2 (held arrival report for zero-copy pup arrivals; direct-call aborts)
+- For a report held per arrival kind, ask for every kind, including "not counted" (-1), what holds the next step.
+- For an exemption set that guards an abort, run the remedies the abort's text names: they are the only shapes that reach the exemption.
+- When a delta changes a value only one balancer family reads (the move ledger: DistBaseLB under a synchronized step), check +balancer on every line; a test-defined DistBaseLB with a source-step check at QD kills the mutant.
+- A test that loads no balancer cannot test what is reported to one.
+- The periodic timer is re-armed in LBManager::ResumeClients, so under synchronized resume a held report stops every PE's next periodic step, and QD can be reached.
