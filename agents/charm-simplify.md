@@ -349,3 +349,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a loop of release callbacks where one release can fire the next step, check what later callbacks in the loop do to holds the fire just took.
 - Grep every public writer of a counted state: uncalled writers bypassing a count can be deleted outright.
 - Read the commit messages first for the author's answer to the previous run's simplification.
+
+### 2026-12-26, own fix before its PR: each zero-copy pup arrival counts its own gets (zc-pup-count, Q234)
+- When a per-key count moves into the record a completion already shares (destRef), check: set before the first issue (inline completion, parking hooks); after the last decrement only info is read; git grep <map> <base> shows no other readers; old record fields written but never read.
+- To decide whether a boundary test row pins anything, work out what the base does at that row and what a width mutant of the new code does in a production build (CkAssert compiled out); a row that passes in both pins nothing.
+- Before raising question (d) on zero-copy pup, read Q148 and Q233 in commperf/.claude/open-questions-history.md; cite the planned measurement and add the new defect count.
+- For a completion that sends to a PE of its own process, compare the file's helper (enqueueNcpyMessage -> CmiPushPE) with CmiSyncSendAndFree (persistent-handle walk, CsdEnqueue self-send).

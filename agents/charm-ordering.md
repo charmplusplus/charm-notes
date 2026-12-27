@@ -466,3 +466,11 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - When a hold is removed for one message kind, re-ask the earlier rounds' "only if the hold stays" items for the kind that keeps it (ZC-WINDOW survived for the [createhere] message).
 - A release done as a queued self-send inside createLocal runs before any tail that returns early (ZC); check which buffer catches it: bufferedActiveRgetMsgs catches only messages whose target object exists.
 - For a flag passed as a default argument, grep every re-entry of the function (resumeDeferredInsertions).
+
+### 2026-12-26, own fix before its PR: each zero-copy pup arrival counts its own gets (zc-pup-count, Q234)
+- For "a shared record sent by whoever takes the count to 0": list every statement after the decrement in the completion function and in each caller up the chain (CommRgetLocalHandler, putDataHandler, CkRdmaDirectAckHandler); mark which use the record and which only the per-operation info.
+- For "send the original instead of a copy": read the same-process branch of CmiSyncSendAndFreeNoPersistent for anything after the push, and check the own-queue branch is taken only by the owning thread.
+- To find inline completions of CmiIssueRget on reconverse, read its first branch: same node, or len == 0 without copy-based mode; for zero-copy pup only the zero-length case applies.
+- For one-ack-per-get, walk each transport and check where opMode is rewritten, so the Charm++ completion cannot run twice.
+- For a decrement that replaces a lock, ask what besides the record it must publish (here the landed buffer bytes, so acq_rel).
+- zsh: git show $PIN:src/... applies the :s modifier; write "${PIN}:path".

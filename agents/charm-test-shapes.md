@@ -477,3 +477,11 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - migrateMe is a message the element sends itself; a message released by createLocal is ahead of it in the queue. For a constructor that migrates, list that queue order before crediting a "first lives move" shape.
 - When a per-round count depends on the random queue, sum it over the rounds that share indices; the total can be exact.
 - With a fixed +randomized_seed, an order that needs randomization (here "notice before update": updateLocation is expedited, reclaimRemote is not) may be near-fixed on a given CI shape, so a measured loss rate does not give a pass probability.
+
+### 2026-12-26, own fix before its PR: each zero-copy pup arrival counts its own gets (zc-pup-count, Q234)
+- When a test hook parks work, list which function issues the work in parked and in normal runs; an ordering rule inside the normal issue loop cannot be tested by parked tests; check whether any unparked test has more than one operation per batch.
+- On reconverse, LCI submit polls after every get post (comm_backend_lci.cpp:988-990): the realistic inline completion is an earlier get completing inside the issuing loop; for pup_buffer the same-process and zero-length branches of CmiIssueRget are never reached.
+- To steer completions to another PE's thread: destination on rank 1 and +backend_poll_thread 2 (with one LCI device thread 0 is the device poller).
+- CMK_USE_CMA is not defined in reconverse: cross-process pup_buffer on one host always uses RDMA gets; +noCMAForZC changes nothing there.
+- For a counter-width fix, work out the base's behaviour at each boundary before crediting a line (one-byte count passes 256 by wraparound).
+- A test that starts its final quiescence only after the last expected event hangs when that event is lost: start the quiescence right after the release and assert the count in its callback.

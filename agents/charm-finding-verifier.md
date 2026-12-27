@@ -460,3 +460,12 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a negative check ("abort if packed during X"), look for the matching positive check that the triggering event happened inside X; check the delivery default and the store guard.
 - For a poll on a record flag, read where the flag is set and cleared and whether its action happens in the same call as the set.
 - Extract the committed file to a scratch copy named for the round (git show sha:path > r4-file) and grep that, instead of a worktree checked out on a stacked branch.
+
+### 2026-12-26, own fix before its PR: each zero-copy pup arrival counts its own gets (zc-pup-count, Q234)
+- For "is an old defect more reachable after the stacked fix", diff the two functions between the merge base and the head first; if neither changed, look at what changed about when their caller runs.
+- When a fix holds a report until late in a function, check whether the report's consumer acts inline in that call while the table entry still exists (each balancer's Migrated -> ResumeClients goes through a message or a reduction).
+- For a table of one pointer per id, the manual's Bound Arrays paragraph on usesAtSync settles whether several users per record are allowed; the main bound-array user (AMPI: only TCharm sets usesAtSync) explains why an old hang was never reported.
+- For a "store a vector of elements" sketch, find from which statement a direct deletion or migration is allowed and which user hooks run after it; that fixes where the alive test must run, and shows whether an existing iterator (callMethod) does the job without stored pointers.
+- For a boundary test row, try at least three mutants (narrow type, cap at max, count set late) on each row; a row no mutant separates from its neighbour is removable.
+- For a proposed unparked test line, state separately what it detects against the base (deterministic) and against the ordering mutant (timing), and check whether its "gets happened" flag is measured or derived.
+- zsh: sed -n "${L},$((L+25))p" fails if L holds two lines; take head -1 first.

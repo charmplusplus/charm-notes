@@ -388,3 +388,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - CkArray's ctor never calls startInserting: grep before assuming a bound array's insertion is protected.
 - git diff --stat origin/classic <base> -- <file> answers "same body on classic?" in one command.
 - zsh: use "${r}:src", not $r:src.
+
+### 2026-12-26, own fix before its PR: each zero-copy pup arrival counts its own gets (zc-pup-count, Q234)
+- When a change replaces an id-keyed table with a per-arrival record, check every other table in the same function keyed by that id and classify each by its value: a vector of messages covers the whole record; a single CkMigratable* cannot, because bound arrays share the id (grep -n "ElemMap\|CkMigratable\*>" cklocation.h).
+- Sort candidate tables by scope (process static/Cksv, Ckpv, manager member) and by key (full ObjID, local id, pointer, sequence); ArrayElement::ckGetID() is the full ck::ObjID, CkMigratable::ckGetID() the local id.
+- git grep -n -E "C[ks]?pv(Static)?Declare\(" | grep -E "map|set|Table", plus a grep of file-scope static .*map<, lists the shared tables in two commands.
+- The pup_buffer_step header (AtSync(0) arrivals do not hold the step's end) and the emigrate comment (arrivals the balancer does not count) name the routes by which a resume arrives before the gets land; the manual's Bound Arrays section permits several AtSync users per record.
