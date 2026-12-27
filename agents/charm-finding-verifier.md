@@ -452,3 +452,11 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-26, charm#4684 round 3, independent later round by the recharm session (head fe0402b681)
 - When a finding was filed "only if X stays" and X is partly removed, re-verify it against what remains rather than marking it moot.
 - A "predates the PR" verdict should say what the PR changes about it (here: same path at base, but the PR makes the timing certain for the held message).
+
+### 2026-12-26, #4687 fix (zero-copy pup destroy waits), round 4
+- When a fix moves a condition from "window not begun" to "id in the map", list which state can exist on a record while the id is in the map; a keep branch above the holds check settles the deferred-move route and the accounting without tracing the balancer.
+- For "the kept thing is made at the tail", list what else can make it after the erase (a buffered message's entry return) and whether the test has such a message: none means the tail mutant hangs; one means it is hidden.
+- A mutant "caught only by a watchdog" usually means a stalled step that sends no messages: extend an existing quiescence check in the same test to that mode, and the check becomes immediate.
+- For a negative check ("abort if packed during X"), look for the matching positive check that the triggering event happened inside X; check the delivery default and the store guard.
+- For a poll on a record flag, read where the flag is set and cleared and whether its action happens in the same call as the set.
+- Extract the committed file to a scratch copy named for the round (git show sha:path > r4-file) and grep that, instead of a worktree checked out on a stacked branch.
