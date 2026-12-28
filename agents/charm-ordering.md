@@ -514,3 +514,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-27, reduced rescale port for 9.0 (rescale session, static)
 - For a port, compare the two patches, not the two trees: per file, diff the sorted changed lines of the original and of the port. This cut 2,800 lines to about 250.
 - `git merge-base --is-ancestor <commit> <original head>` for each recent base commit shows which ones earlier rounds never saw. For each that changes a rule, grep the port for places that state the old rule (a loop over _groupIDTable without a NULL-object test).
+
+### charm#4656 independent round 1 (2026-12-28)
+- For a balance kept per (origin, target), write the three event orders (apply/report, report/apply, report after erase) against each lifetime state of the region and counter (Live, Destroying, convPending, erased).
+- For any reply addressed by a stored PE and epoch, ask who refreshes them in the new mode.
+- For "the origin replies 0 for a key it has not registered", ask what a copy arriving later does in each mode.

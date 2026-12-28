@@ -528,3 +528,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-27, reduced rescale port for 9.0 (rescale session, static)
 - When a port drops a commit that changed a default, list each process-wide flag the default hid, and compare its value on an old process with that on one that joins (command line, pup, state message).
 - A test registered only when a feature is detected needs a CI assertion that it was detected: `ctest -R` does not fail when one of its patterns matches nothing.
+
+### charm#4656 independent round 1 (2026-12-28)
+- To see whether a PR's full-tier lines ever ran: `gh run list --workflow reconverse-ci.yaml --branch <head> --json event`. On recharm, a push to next runs the full tier.
+- A target that re-runs the suite with a flag added through TESTOPTS repeats every line that already carries that flag. Count the literal-flag lines.
+- `gh run download <nightly> -n ci-results-<job>`, then results.tsv column 6, gives a directory's seconds per platform without a run.
+- For a test that ends at quiescence: if the runtime counts a destroy in QD, a destroy that never completes turns a silent mutant into a watchdog failure.

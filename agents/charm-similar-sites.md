@@ -426,3 +426,10 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a device rule built on hapiGetDeviceCount, work a per-task binding layout with k>1 GPUs per task: visible is per process, while processes-per-host is per host.
 - Reconverse's comment on CmiNodeRankOnPhysicalNode names the bad formula; `git grep -n -E "CmiNodeOf\([^)]*\) *% *proc|% *procsPer"` over tests and examples finds copies.
 - When a segment-name rule changes, grep doc/internals for the name prefix (charm-chan-, charm-hapi-host), not the function name.
+
+### charm#4656 independent round 1 (2026-12-28)
+- For "mode B must match mode A", list every reader of fields that only mode A refreshes (here the origin entry's ownerPe and epoch).
+- Before claiming a reconverse check is lost after a migration, grep which flags CmiCounterMove saves (kStateInTarget).
+- When a release can now be reached from a new context, read CkLocRec::noteMigrationRelease, which posts the resume and never runs it inline.
+- When a hook changes from "then abort" to "then drop", grep the enum comment (charm.h CkArray_IfNotThere_*), the EntryInfo field comment (register.h) and the registrar's header comment, not only the typedef.
+- Context lines inside the diff's own hunks are the cheapest place to find stale comments.

@@ -390,3 +390,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Before refusing an arithmetic case (V < P), check whether a common launch reaches it (per-task binding gives V=1).
 - When a refusal's abort message computes the correct value, propose using that value instead of refusing.
 - For a fix that makes D>1 work, substitute D=1 into each new rule; if all reduce to the base code, one refusal deletes them all; then check whether the shape ever worked at base (D4). (Verifier caveat: check whether the same mechanism also serves a still-supported shape, e.g. block D>=2 without +gpushm keeps device_rep for peer access.)
+
+### charm#4656 independent round 1 (2026-12-28)
+- Before merging two per-mode counts, look for a reset of one of them on a path the other mode reaches (here takeAccess with epoch increments).
+- For a report that "may arrive after the destroy", list who already stops waiting for that sender, and whether the receiver's epoch or PE check already drops it; the tests' own comments may say so.
+- For a count kept apart "so that X stays exact", check whether adding the same amount to the other side of the comparison gives the same inequality and resets at the same time.
+- For question (d) on an operation, grep the bindings (ckdyn_py.cpp, and Charm.jl's CkDyn wrappers such as CkDynGet / `get!`) and the application clones, and count the PR's own fixes in that path.

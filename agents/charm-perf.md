@@ -348,3 +348,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-27, reduced rescale port for 9.0 (rescale session, static)
 - For an opt-in feature compiled into every build, extract an object with `ar x` and list the functions that relocate to the feature's helpers (`objdump -d -r`): these are its callers on ordinary paths.
 - When two sibling accessors get the same change, compare their guards; the unguarded one changes ordinary runs.
+
+### charm#4656 independent round 1 (2026-12-28)
+- Extract base and head copies of the file with `git show` and diff only the hot functions (CkTargetPath::enter/put/get, CkSignal). That isolates the added tests in a few calls.
+- putcost's CmiPut column serves as a control inside each run for base-against-head CkPut comparisons.
+- In handlers that run per message, check for an object id (objIdOf, with its dynamic_cast) built only to read one field.

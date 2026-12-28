@@ -501,3 +501,12 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Rejected V18 (CMK_GPU: `callMethod` keeps `CkDeviceChargeScope(rec)` across a call that frees `rec`): the scope's destructor is `hapiFootprintEnd()` and does not read `rec` (cklocation.C:101-105), and the base has the same shape. General reason: for "a scope object outlives the record it was given", read the destructor before tracing callers; it settles the claim in one line.
 
 - 2026-12-27 (charm#4710): an unqualified CkAbort inside a CkMigratable or ArrayElement member is the class's own, which formats into a 256-byte buffer; count the text. A test that greps only the cell id does not catch a cut-off remedy; grep the remedy too. The owner's scratch logs can settle printed text without a run.
+
+### charm#4656 independent round 1 (2026-12-28)
+- For "no application uses X" about a C++ call, also grep the language bindings for the CkDyn wrapper name (CkDynGet) and the binding's own verb (`get!`).
+- For "field A duplicates field B", three greps settle it: every reader of each, the pup function for both, and where the object is allocated at unpack.
+- For "a report is never needed", list every way the waiting side stops waiting for the sender, and check that each one sets the flag that turns a late message into a drop.
+- For a claim about CI tiers, pair `gh run list --json event` with the workflow step's `if:` line.
+- The Claude shell's grep rejects long alternations with bounded repeats ("exceeds complexity limits"); use /usr/bin/grep.
+- Check two test findings against each other: asserting a printed counter (T7) would add the timing dependence another finding (T5) objects to.
+- O1 (charm#4656): rejected as a defect because the scenario uses a target after its region is destroyed, which the manual forbids. For an ordering finding, check the scenario against the manual's rules first; a breach the runtime tolerates is a doc or abort question, not a defect.
