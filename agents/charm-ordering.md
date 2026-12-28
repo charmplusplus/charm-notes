@@ -519,3 +519,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a balance kept per (origin, target), write the three event orders (apply/report, report/apply, report after erase) against each lifetime state of the region and counter (Live, Destroying, convPending, erased).
 - For any reply addressed by a stored PE and epoch, ask who refreshes them in the new mode.
 - For "the origin replies 0 for a key it has not registered", ask what a copy arriving later does in each mode.
+
+### 2026-12-28, own fix before its PR: CkChannel pup carries direct_issued (charm#4726)
+- For a credit reconciliation of the form "flag + count of listed items after seq S", look for a reply that reports the flag for an item it does not name (free=0 with taken_seq below the occupant): that is the only way an item is debited twice. For each writer of the flag (busy), note which variable carries the item's seq and whether pup keeps it.
+- When a fix carries a list that was cleared before, look for cases where the clearing made a wrong reply come out right; the fix exposes them.
+- Zero-byte payloads: every `bytes > 0` or `landed_unseen > 0` test used to mean "a put is there" is a candidate.
+- `git status --short` in the worktree shows changes the head commit lacks (uncommitted doc edits here).

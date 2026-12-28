@@ -353,3 +353,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Extract base and head copies of the file with `git show` and diff only the hot functions (CkTargetPath::enter/put/get, CkSignal). That isolates the added tests in a few calls.
 - putcost's CmiPut column serves as a control inside each run for base-against-head CkPut comparisons.
 - In handlers that run per message, check for an object id (objIdOf, with its dynamic_cast) built only to read one field.
+
+### 2026-12-28, own fix before its PR: CkChannel pup carries direct_issued (charm#4726)
+- For a change confined to an object's pup: (1) list who calls that pup: grep `PUP::sizer` / `toMem` in the object's file to tell the object's pup from its endpoints' pups, and check CkMigratable::recordLBSizes (cklocation.C:2212), which sizes every element per LB step only under _lb_psizer_on or MetaLB; (2) bound the length of any newly pupped container from the check that fills it (the credit check in CkChannel::put, and its pull-mode exception for zero-byte puts). About 12 tool calls.
+- A new field in a pup stream changes the checkpoint layout: a checkpoint written by a base build does not restart on a head build. Report it as a pointer, not a perf finding.

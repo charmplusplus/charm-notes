@@ -396,3 +396,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a report that "may arrive after the destroy", list who already stops waiting for that sender, and whether the receiver's epoch or PE check already drops it; the tests' own comments may say so.
 - For a count kept apart "so that X stays exact", check whether adding the same amount to the other side of the comparison gives the same inequality and resets at the same time.
 - For question (d) on an operation, grep the bindings (ckdyn_py.cpp, and Charm.jl's CkDyn wrappers such as CkDynGet / `get!`) and the application clones, and count the PR's own fixes in that path.
+
+### 2026-12-28, own fix before its PR: CkChannel pup carries direct_issued (charm#4726)
+- When a reply field has a primary value with fallbacks keyed on a byte count, list the writers of each candidate field together with the flag that guards the reply (busy && !have_last). If one field is set at every site that sets the flag and cleared where the flag is cleared, the fallbacks go (here one line: `if (busy && !have_last && landed_seq > m->taken_seq) m->taken_seq = landed_seq;`). Then test the zero-byte case, where the byte count is 0 but the occupant exists.
+- For a credit-reconciliation fix, trace every order of the reply, the DONE and the closing: DONE before the first reply, between it and the closing, and after the closing or the second reply. Here only the last order hangs.
+- For (d) on a channel or region feature, read the matrix rows (doc/internals/feature-combinations.md:84-90): a blank cell in the migrateMe row next to a supported +LBAsync cell shows that a migrateMe-only rule removes nothing.
+- Before raising (d), read the decisions it would reverse: commperf's .claude/open-questions-history.md (Q75, Q257) and its memory note on device channels.
