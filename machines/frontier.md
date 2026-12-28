@@ -1248,3 +1248,15 @@ Use this for CCS (`++server ++server-port N`, always with `++server-auth`), prof
   2 processes with 16 PEs each (32 PEs). A `+p8` in a test Makefile means a total only because `testrun` converts it.
 - `AMD_LOG_LEVEL=1` prints HIP errors but not the return codes of API calls. To see whether a call such as `hipEventRecord`
   failed, use `AMD_LOG_LEVEL=3` and look for `<call>: Returned hip...` (rocm/6.2.4).
+
+## Short waits, compilers and an environment trap (2026-12-28)
+
+- The `debug` QOS (`sbatch -q debug`, or `scontrol update JobId=<id> QOS=debug` for a job that is already pending) starts small
+  and short jobs much sooner than the normal queue: a 2-node job that had waited 4 h in `normal` started 40 minutes after the
+  change, and jobs of 1 to 128 nodes submitted at night started within minutes to half an hour. Limits: one submitted job per user, 2 h
+  walltime.
+- The login environment sets `CPU=x86_64`. A script that reads an optional variable named `CPU` picks it up; run it with
+  `env -u CPU`.
+- gcc-native/14.2 is the newest GNU compiler that loads with PrgEnv-gnu (gcc/15 and gcc/16 did not load). It fails with an
+  internal compiler error on Charm++'s C++20 coroutine test sparse-coro at every optimization level; 13.3.1 compiles it.
+- A job may see 56 CPUs in `SLURM_CPUS_ON_NODE` (the usable cores), not 64 or 128.
