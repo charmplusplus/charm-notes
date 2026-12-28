@@ -525,3 +525,6 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - When a fix carries a list that was cleared before, look for cases where the clearing made a wrong reply come out right; the fix exposes them.
 - Zero-byte payloads: every `bytes > 0` or `landed_unseen > 0` test used to mean "a put is there" is a candidate.
 - `git status --short` in the worktree shows changes the head commit lacks (uncommitted doc edits here).
+
+### 2026-12-28, charm#4728 (remove unused CK_RUNTIME_API / SystemLoad; deletion-only PR)
+- A deletion-only PR: grep the head for each removed identifier and for the names its macros declare; no remaining reference and no instantiation means no ordering change. Check `git rev-parse HEAD` in the worktree before trusting the grep.

@@ -402,3 +402,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a credit-reconciliation fix, trace every order of the reply, the DONE and the closing: DONE before the first reply, between it and the closing, and after the closing or the second reply. Here only the last order hangs.
 - For (d) on a channel or region feature, read the matrix rows (doc/internals/feature-combinations.md:84-90): a blank cell in the migrateMe row next to a supported +LBAsync cell shows that a migrateMe-only rule removes nothing.
 - Before raising (d), read the decisions it would reverse: commperf's .claude/open-questions-history.md (Q75, Q257) and its memory note on device channels.
+
+### 2026-12-28, charm#4728 (remove unused CK_RUNTIME_API / SystemLoad; deletion-only PR)
+- Includes left behind by a deletion: `git log --oneline -S"#include <x.h>" -- <file>` and `-S"<helper>"`. If the include came in the same commit as the deleted code, list the names the header (and the headers only it brings in) declares and grep the file for each. Kept finding here: LBManager.C's ck.h include, added by #3426 for CkActiveLocRec alone (removed in the PR).
+- For (d) on a removed capability, list the places that already provide it in specialized form (tcharm and AMPI call CkLocRec::stopTiming/startTiming directly).

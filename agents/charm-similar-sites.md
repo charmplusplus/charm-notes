@@ -441,3 +441,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a "carried versus reset in pup" fix, list every term of the reconciling formula (free, direct_issued, dones_seen, early credits) and every field the reply builds it from. Ask which term the old reset made zero, and whether that zero cancelled an error in another term: here the empty direct_issued had cancelled replyResolve's wrong taken_seq after a blind ack.
 - Where code tests one field to mean "another field is valid" (landed_unseen > 0 for "landed_seq names the put"), list the writers of both (`grep -n "landed_seq\|landed_unseen"`) and try 0 bytes, SIZE_MAX, and a blind ack that overwrites only one of them.
 - List the entry points that take no migration hold (`grep -n noteMigrationHold`, compared with the callers of requestResolve; attach() here). Through them a sender can migrate between two protocol events that a held put keeps together.
+
+### 2026-12-28, charm#4728 (remove unused CK_RUNTIME_API / SystemLoad; deletion-only PR)
+- For a deletion of unused code, grep every origin/* branch with the defining files excluded (`git grep -l -I -E "<names>" $r -- . ':!<defining files>'`); run it in the background, it took over 120 s. Hits at the class's earlier location (LBDatabase.h before #2530) are moves, not uses.
+- Include the identifiers a macro expands to (`load_entry` from `#define CK_RUNTIME_API SystemLoad load_entry;`) in the pattern.
+- "No in-tree user" is not "unused": grep the local application clones first. LDObjStats (lbdb.h) is used only by ParaTreeT's PrefixLB, LB_MANAGER_VERSION only by ChaNGa. NAMD sources are not on Kale's laptop.
+- Group and nodegroup destructors run only from CkDeleteChares (ck.C), which has no caller; an unset member read only in a group destructor has no scenario (MetaBalancer::rFmodel in its migration constructor).
