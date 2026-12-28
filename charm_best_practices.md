@@ -4334,3 +4334,13 @@ the two `contribute` calls in different orders, values of different reductions a
   migration, or give up combining (Charmonium did the latter: in a simulation of 100,000 PEs the root got 60 to 1,100 messages per step
   instead of 9).
 - The partner is found with `ckLocal()` only after both arrays have been created on that PE; see the notes on `bindTo` and creation order above.
+
+## Distributed tables and stores: a chare array with a few elements per PE, not a group (2026-12-28, Kale)
+
+A distributed hash table, object store, directory or request table (values plus the requests waiting for them) is easy to write as
+a group: one member per PE, with a key's home PE computed from the key. charm4py's Ray object store is built this way (home = the
+PE that created the object, read from the top 32 bits of its id). A group does not survive rescale: it has exactly one member per
+PE, so shrinking or expanding the job leaves keys whose home PE no longer exists, and there is nothing to migrate.
+- Use a chare array with a small overdecomposition factor, about 4 elements per PE, and map each key to an array index, never to
+  a PE number. The elements migrate under rescale and load balancing, and the runtime keeps delivery to them correct.
+- The same holds for nodegroups: their members are tied to processes.
