@@ -524,3 +524,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Before crediting a vendor-specific path in a HIP run, grep HAPI_HAS_* in hapi_portable.h: a Frontier probe can watch for a call HIP never compiles.
 - Check every per-site visibility variable against machines/*.md (an exported ROCR_VISIBLE_DEVICES does not reach Frontier srun steps); a -dpp style guard turns a lost shape into a FAIL on both trees. Review a Frontier/cluster task's TASK.md as part of the PR review when the PR depends on it.
 - On V=8 hosts, uneven runs of PEs per device need p not divisible by D: use 2x6, since 2x3 clamps to one PE per device.
+
+### 2026-12-27, reduced rescale port for 9.0 (rescale session, static)
+- When a port drops a commit that changed a default, list each process-wide flag the default hid, and compare its value on an old process with that on one that joins (command line, pup, state message).
+- A test registered only when a feature is detected needs a CI assertion that it was detected: `ctest -R` does not fail when one of its patterns matches nothing.

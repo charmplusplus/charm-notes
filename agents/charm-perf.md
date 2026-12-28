@@ -344,3 +344,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 ### 2026-12-27, charm#4688, independent first round by the recharm session (head 36bdb7f1b8)
 - For a "fallback when a driver call fails": find which device each handle was opened on and which stream uses it. If the PE layout decides the outcome, the fallback is a fixed path for those PEs, not a rare one.
+
+### 2026-12-27, reduced rescale port for 9.0 (rescale session, static)
+- For an opt-in feature compiled into every build, extract an object with `ar x` and list the functions that relocate to the feature's helpers (`objdump -d -r`): these are its callers on ordinary paths.
+- When two sibling accessors get the same change, compare their guards; the unguarded one changes ordinary runs.

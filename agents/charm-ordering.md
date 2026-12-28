@@ -510,3 +510,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-27, charm#4688, independent first round by the recharm session (head 36bdb7f1b8)
 - For a create-then-attach protocol, write each path's sequence of barrier calls and place the create relative to the first node barrier inside CmiBarrier; that settles "attach before size" without a run.
 - For an abort that replaces a wait, list every remover of the named file (remove, shm_unlink) across launches, not only across the processes of one launch.
+
+### 2026-12-27, reduced rescale port for 9.0 (rescale session, static)
+- For a port, compare the two patches, not the two trees: per file, diff the sorted changed lines of the original and of the port. This cut 2,800 lines to about 250.
+- `git merge-base --is-ancestor <commit> <original head>` for each recent base commit shows which ones earlier rounds never saw. For each that changes a rule, grep the port for places that state the old rule (a loop over _groupIDTable without a NULL-object test).
