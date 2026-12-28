@@ -433,3 +433,6 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - When a release can now be reached from a new context, read CkLocRec::noteMigrationRelease, which posts the resume and never runs it inline.
 - When a hook changes from "then abort" to "then drop", grep the enum comment (charm.h CkArray_IfNotThere_*), the EntryInfo field comment (register.h) and the registrar's header comment, not only the typedef.
 - Context lines inside the diff's own hunks are the cheapest place to find stale comments.
+- (2026-12-28, charm#4723) For "a trace call kept the caller's pointer", start from what the modules store, not from the callers: grep each trace header for pointer members, then list every reader of each; only stored pointers that are dereferenced later matter. Then list the id-pointer callers, including src/xlat-i (charmxi generates some; the SDAG dummy begin returns with its event open).
+- (2026-12-28) Name strings follow the same lifetime rule as ids (UsrEvent::str, EntryInfo::name): compare the manual's lifetime text for each public entry point, including CkDyn wrappers of the same call.
+- (2026-12-28) When auditing trace modules, compare each override's parameter list with trace.h: no module but TraceGpu uses `override`, so a mismatch compiles and silently does nothing.
