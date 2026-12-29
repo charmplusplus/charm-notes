@@ -458,3 +458,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Library-held PE numbers hide in stored callbacks as well as in members: grep `transformBcastToLocalElem` and `CkCallback(...CkMyPe())` kept in members. A pup that recomputes a PE "after a restart" handles restart, not a removal that renumbers PEs (kept processes are not unpacked).
 - Before tracing a restart scenario in a group, check `[migratable]`: charmxi registers the migration constructor only with it, and a checkpoint aborts on a live group without one.
 - Map read sites: `git grep -n -w -E "homePe|procNum"` plus `populateInitial`; check src/libs/ck-libs/CMakeLists.txt that a library is built before reporting it.
+
+## 2026-12-28 charm#4734 round 2 (P77)
+- For "every creation path checks X", grep what charmxi emits (`git grep -n -E "Create|SendAsync" -- src/xlat-i`), not only the runtime wrappers: the generated callback ckNew skipped the wrapper that carried the check. A string-built name ("CkCreate" << node << "Group(") escapes a full-name grep.
+- For a rule that depends on restore order, compare CkRestartMain with ckmemcheckpoint's _handleProcData: they restore chares and mainchares in different orders.

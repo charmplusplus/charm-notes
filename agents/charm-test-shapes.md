@@ -557,3 +557,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - To reach a `pe >= CkNumPes()` guard after a restart: built-in maps recompute when unpacked; only maps that keep a PE table or count in their pup (ReadFileMap, Simple1DFileMap) reach it. ckpt_restart's MapElem ping loop is the cheapest place to add one.
 - A proposed "deterministic" sketch must be checked against which PE reads the value and when; the verifier rejected one that depended on two more messages arriving before other PEs' reads.
 - `gh api repos/<o>/<r>/actions/jobs/<id>/logs` plus the `##[group]Run` line numbers map each row to its job step.
+
+## 2026-12-28 charm#4734 round 2 (P77)
+- Run each documented remedy in every phase where its hook runs: ckJustMigrated runs inside CkRestartMain (resume -> callArrived) while _inrestart is set, so the manual's remedy failed at a restart.
+- Grep every mode value a test program defines against its Makefile rows (grouppup was defined and never run).
