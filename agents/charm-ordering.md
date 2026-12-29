@@ -553,3 +553,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 - For "is X visible to the rescale vote", list each `QdCreate`/`QdProcess` pair with the process and the context of each half. Only network completions run inside `ConverseCleanup`; a decrement in a handler or a Ccd callback cannot give a false balance there.
 - For the end of a protocol step, ask which acknowledgement its completion does not wait for; that one races with the next broadcast.
+
+## 2026-12-29, charm#4726 round 3 (CkChannel attach() hold)
+- For a hold or check keyed on "the running element" (`CkActiveObj`), list the places the manual tells an application to make the call and check each for a `CkCallstackPush`: ckJustMigrated runs from `callMethodWhileHere`, which pushes nothing, so the running object there is the location manager's group (null `myRec`). `CkPostCurrentObject()` returns the element the runtime opened a `CkPersistentScope` for.
+- For "request X is covered by operation Y's hold", ask whether Y's end is caused by X's answer (a queued put is issued from the answer: yes) or by another message (a staged put's DONE follows its announce, not the answer: no).
+- A test that relies on an urgent message being handled before a normal one holds under scheduler_old.cpp and not under scheduler_randomized.cpp, which drains the urgent queue into the same random pool.

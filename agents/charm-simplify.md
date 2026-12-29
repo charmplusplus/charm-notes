@@ -418,3 +418,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 - When a test needs an elaborate setup, split the claim into links and see which link already has a test. Here hapitest covers GPU callback to quiescence count, so a host `QdCreate`/`QdProcess` pair covers count to vote, and the test runs in CI.
 - When a block is added to a Makefile, read the comment line directly above it: the block can separate a comment from its target.
+
+## 2026-12-29, charm#4726 round 3 (CkChannel attach() hold)
+- For a hold added at one caller of a request function, list every caller; for each, find the hold already covering its request and where that hold ends, and compare that with when the answer arrives. Code that already handles the other order (here `dones_seen`) shows where a covering hold ends first. Here this turned an attach-only hold into one take in the request function, with fewer lines.
+- When a commit removes the only producer of a state, grep the consumers of the combined condition and prove the invariant from each field's writers; three tests for a put queued behind staged ones were left dead this way.

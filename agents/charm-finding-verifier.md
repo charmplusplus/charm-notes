@@ -550,3 +550,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Before accepting a fix that reads a command-line option earlier than its owner, check whether the read removes it from argv (`CmiGetArg*` do).
 - For a finding "data is dropped at a join", compare with the disk-checkpoint rule in the manual: a join restores with `IS_CHECKPOINT`, so the rule may cover it.
 - For a proposed CI compile step, compare the test's link line with the build target of the job.
+
+## 2026-12-29, charm#4726 round 3 (CkChannel attach() hold)
+- For "the hold is taken when the element is the running object", check each hook the manual names as the place to make the call, and when the manual sentence was added (`git diff <base>..<head> -- doc/charm++/manual.rst`): the same delta added the hold and the sentence naming ckJustMigrated.
+- For an invariant "A implies B == 0" behind a dead-code removal, besides listing the writers, try the boundary values of the guards that set the related field (a closing with epoch 0).
+- Check findings against each other: one finding's scenario can be disabled at the head by another (attach in ckJustMigrated took no hold at all, so the never-answered case pinned nothing there until that is fixed).
+- The worktree's `contrib/reconverse` may not hold the pinned commit; `git -C <main clone>/contrib/reconverse show "${PIN}:path"` reads it.

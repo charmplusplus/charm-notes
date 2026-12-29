@@ -476,3 +476,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - When a change refuses one shared-memory segment, look for the others: `git grep -nE "shm_open|getppid\(|SLURM_STEP_ID"`. Here `+gpushm` was refused and CkChannel's per-host segment was not, so a channel between a process that joined and its neighbour hung.
 - A process that joins shares no launch-derived name with the job (Slurm step, PMIx namespace, lcrun directory, parent pid), and it passes startup checks of the form `CmiNumNodes() > 1` because it starts as a job of one. Check every such name and check.
 - A count of zero objects does not reset their transport: list the `once_flag`s, `*_init_done` flags and file-scope pointers beside the counted table.
+
+## 2026-12-29, charm#4726 round 3 (CkChannel attach() hold)
+- For a hold released "on every answer", list the ways a request gets no answer: an array message with the buffer policy to a deleted element (ckcallback.C, then bufferForLocation), a message to a destroyed array, a request queued inside an object that is deleted before it answers.
+- When retire() or a destructor gains the release of one kind of hold, list every hold the object takes (`grep -n noteMigrationHold`) and check whether each one's release is reached through a table entry that retire() erases (here the copy's token): releases by element id survive the copy's end, releases by token do not.

@@ -575,3 +575,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - A test element with device state needs a rebuild on a non-migration unpack, or every checkpoint line of the test fails in a GPU build.
 - Before crediting a GPU balancer or memory test, find who sets `gpuPupSize`; without it the memory contract does nothing.
 - For a "refuse or batch" planner, check an unavailable PE as the source of moves.
+
+## 2026-12-29, charm#4726 round 3 (CkChannel attach() hold)
+- `getCkLocRec()->migrationHolds` and `pendingMigrateTo` are public: a test can assert that a hold was taken and that a migration was asked and deferred, instead of inferring it from message order.
+- Write one mutant per place that releases a hold (each answer path, retire). Taking the hold before the request makes each mutant fail whatever the answer's timing.
+- reconverse polls the urgent queue before CsdSchedQueue, so an urgent reply can overtake a local `ckEmigrateCounted` queued earlier: check any test that assumes "the move message is queued first".
