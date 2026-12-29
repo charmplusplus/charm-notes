@@ -462,3 +462,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ## 2026-12-28 charm#4734 round 2 (P77)
 - For "every creation path checks X", grep what charmxi emits (`git grep -n -E "Create|SendAsync" -- src/xlat-i`), not only the runtime wrappers: the generated callback ckNew skipped the wrapper that carried the check. A string-built name ("CkCreate" << node << "Group(") escapes a full-name grep.
 - For a rule that depends on restore order, compare CkRestartMain with ckmemcheckpoint's _handleProcData: they restore chares and mainchares in different orders.
+
+## 2026-12-29 reconverse#443
+- For an argv rule, first find which argv each rank parses (`git grep -n CmiCopyArgs`), then compare with classic's ConverseRunPE (rank 0 parsed Cmi_argv in place). List the start modes that return argv to a caller (initret, interop).
+- For every per-PE parser, check whether a second call on the caller's argv still removes its options: once-guards that return early (CmiInitCPUTopology's seen == pass+1) leave them behind.
