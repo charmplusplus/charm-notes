@@ -534,3 +534,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Id-numbering "fails without the fix" claims: recompute the author's reported repeat counts from the old code per PE and per process; a match confirms both the test reading and the report.
 - An abort in a base-class constructor covers only classes derived from it: list sibling bases (IrrGroup, CkReductionMgr, NodeGroup) before accepting "already aborts" (Group::Group vs CkArray::ckNew in the restore).
 - A flag such as `_inrestart` is a window: quote where it is set and cleared and which restore steps lie inside.
+
+## 2026-12-28 reconverse#185 round 3
+- For a "layer above does not check X at the rescale point" claim, read the layer's whole pointCheck vote and map v[] through the kinds array (a PAIR takes two longs); the QD created/processed pair covered every pending CK_PE_ANY creation and removed the Charm++ half of the finding (the angle had cited finishOrder by line range).
+- A merged view without touching a shared clone: `git clone --no-checkout <clone> m`, fetch the two refs, detach, merge.
+- Default path of a binding: read the user-facing class's __new__/factory, not the first function that calls the runtime (charm4py Chare() is an array insert; an older seed path is still defined).
+- Rate-limit claims for a diffusion balancer: check whether the recipient's recorded load after one export is still below the level; then the bound is batchMax x neighbors per check.

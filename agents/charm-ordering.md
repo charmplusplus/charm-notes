@@ -540,3 +540,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For an abort check at a vote: for each state of the checked protocol (broadcast in flight, reduction in flight, timer re-poll, writing, callback in flight), name which value sees it (the flag, the QD counts, the reduction counts). A state none sees is the escape.
 - For "skipped when expired" written as `pending.seq != seq`: list every writer of pending.seq (expiry, supersession, refusal) and check each skip also means no action at this step.
 - Check Anvil with `sbatch --test-only` before preparing a job (debug QOS refused at 2 pending jobs; wholenode estimated 10 days out on 12-28).
+
+## 2026-12-28 reconverse#185 round 3
+- For a module-private epoch counter compared across PEs, write its value for each way a process enters the job (first start, survivor pass, newcomer via joinJob) at k = 1 and k = 2; k = 1 can match by coincidence. Compare with the runtime counter the join already synchronises (_Cmi_rescalePass via shareState).
+- When a PR adds a container that holds work, grep every "are the queues empty" predicate of other protocols on the branch it will be merged with (CmiRescaleNonemptyQueues on main via #441), not only its own base; then read the layer above's vote before calling it a loss (Charm's QD pair caught it).
