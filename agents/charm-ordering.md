@@ -544,3 +544,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ## 2026-12-28 reconverse#185 round 3
 - For a module-private epoch counter compared across PEs, write its value for each way a process enters the job (first start, survivor pass, newcomer via joinJob) at k = 1 and k = 2; k = 1 can match by coincidence. Compare with the runtime counter the join already synchronises (_Cmi_rescalePass via shareState).
 - When a PR adds a container that holds work, grep every "are the queues empty" predicate of other protocols on the branch it will be merged with (CmiRescaleNonemptyQueues on main via #441), not only its own base; then read the layer above's vote before calling it a loss (Charm's QD pair caught it).
+
+## Miss, charm#4717 (found by Ritvik 12-29, after rounds 1-3 and the 99a19149e5 check)
+- Defect: an element destroyed before a rescale and inserted again after it (hashed ids, array created empty) loses messages. PEs that knew the old id keep the index bound to it; the dead id is in retiredIds only at the OLD home, so after the rescale the new home's handleUnknownByID holds the message forever.
+- Step that would have found it: for every per-home table (retiredIds, bindings, pending lists), ask what happens to its entries when the home of an index changes at a rescale, and trace a send that uses an entry the new home never saw. Lifecycles across a rescale (destroy before, insert after) are the shape to enumerate.

@@ -466,3 +466,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ## 2026-12-29 reconverse#443
 - For an argv rule, first find which argv each rank parses (`git grep -n CmiCopyArgs`), then compare with classic's ConverseRunPE (rank 0 parsed Cmi_argv in place). List the start modes that return argv to a caller (initret, interop).
 - For every per-PE parser, check whether a second call on the caller's argv still removes its options: once-guards that return early (CmiInitCPUTopology's seen == pass+1) leave them behind.
+
+## Miss, charm#4717 (found by Ritvik 12-29)
+- Defect: a CUSTOM array map that keeps CkNumPes() in a member and recomputes it in pup (as the manual advises for restarts) disagrees after a join: the newcomer unpacks with the new count, staying PEs are not unpacked. Round 3 rule A covered built-in maps (they override rescaleReset) but not user maps that follow the manual's pup advice.
+- Step that would have found it: for each rule about maps, also apply it to a user-written map that follows the manual's own instructions; check whether the runtime gives user maps the same hook (CkArrayMap::rescaleReset) and whether the manual tells users about it.

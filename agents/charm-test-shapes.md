@@ -566,3 +566,6 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a flag-guarded early return, first show which mutants are equivalent per shape: in one process the process level equals the PE's own load, so only a multi-process run tells them apart.
 - "PE X has run a check after message M": send a probe after M from the same sender and wait on X's CcdPROCESSOR_BEGIN_IDLE (the registered scheduler sets idle only after a full sweep).
 - When a flaky row is fixed by an option, check the sibling rows without the option for the same cause; before crediting a CI regex, check whether another job already runs those tests with the same build option.
+
+## Miss, charm#4717 (found by Ritvik 12-29)
+- Two shapes no row had: (1) destroy an element, rescale, insert the same index again, then send from every PE (hashed ids); (2) a custom map with i % n computed in pup, plus a join, with all-to-all sends counted. Random tests that reuse indices across rescales (Ritvik's) found (1) in 6 of 43 runs.
