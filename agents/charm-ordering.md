@@ -548,3 +548,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ## Miss, charm#4717 (found by Ritvik 12-29, after rounds 1-3 and the 99a19149e5 check)
 - Defect: an element destroyed before a rescale and inserted again after it (hashed ids, array created empty) loses messages. PEs that knew the old id keep the index bound to it; the dead id is in retiredIds only at the OLD home, so after the rescale the new home's handleUnknownByID holds the message forever.
 - Step that would have found it: for every per-home table (retiredIds, bindings, pending lists), ask what happens to its entries when the home of an index changes at a rescale, and trace a send that uses an entry the new home never saw. Lifecycles across a rescale (destroy before, insert after) are the shape to enumerate.
+
+### 2026-12-29, rescale in GPU builds
+
+- For "is X visible to the rescale vote", list each `QdCreate`/`QdProcess` pair with the process and the context of each half. Only network completions run inside `ConverseCleanup`; a decrement in a handler or a Ccd callback cannot give a false balance there.
+- For the end of a protocol step, ask which acknowledgement its completion does not wait for; that one races with the next broadcast.

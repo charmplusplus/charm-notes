@@ -413,3 +413,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ## 2026-12-29 reconverse#443
 - When a fix strips options from the caller's argv with a new parser, look for the one irregular line that made the leak (reconverse copied argv for rank 0, classic did not); a write-back at that line covered every option.
 - Grep CmiArgInit before accepting "+help listing" as a reason for a second parse: it has no caller.
+
+### 2026-12-29, rescale in GPU builds
+
+- When a test needs an elaborate setup, split the claim into links and see which link already has a test. Here hapitest covers GPU callback to quiescence count, so a host `QdCreate`/`QdProcess` pair covers count to vote, and the test runs in CI.
+- When a block is added to a Makefile, read the comment line directly above it: the block can separate a comment from its target.

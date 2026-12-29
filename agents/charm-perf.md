@@ -363,3 +363,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 ### 2026-12-28 runs: reconverse#441 (2 rounds), charm#4717 (2 rounds), charm#4726 (round 2)
 - At the LCI pins, allreduce_x and allgather_x are direct, so any allreduce of an O(N) vector costs O(N^2) bytes per process.
+
+### 2026-12-29, rescale in GPU builds
+
+- For "can work in flight postpone a protocol forever": what increments the voted count, which scheduler condition decrements it, and does the voting loop run that condition (`CcdSCHEDLOOP` does not run in `ConverseCleanup`).
+- Multiply the restrictions of a new combination (PEs per process x GPUs per process x disabled transport) to get processes per GPU and the transport of each message.

@@ -569,3 +569,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 ## Miss, charm#4717 (found by Ritvik 12-29)
 - Two shapes no row had: (1) destroy an element, rescale, insert the same index again, then send from every PE (hashed ids); (2) a custom map with i % n computed in pup, plus a join, with all-to-all sends counted. Random tests that reuse indices across rescales (Ritvik's) found (1) in 6 of 43 runs.
+
+### 2026-12-29, rescale in GPU builds
+
+- A test element with device state needs a rebuild on a non-migration unpack, or every checkpoint line of the test fails in a GPU build.
+- Before crediting a GPU balancer or memory test, find who sets `gpuPupSize`; without it the memory contract does nothing.
+- For a "refuse or batch" planner, check an unavailable PE as the source of moves.

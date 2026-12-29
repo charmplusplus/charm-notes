@@ -544,3 +544,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ## 2026-12-29 reconverse#185 round 4
 - For a "send the whole deficit" change in a diffusion balancer, count how many senders can see the same deficit in one check: a per-message cap may have been the only damping.
 - A self-send lands in CsdSchedQueue and counts as load; a test handshake whose last message is a self-send leaves a load report behind it.
+
+### 2026-12-29, rescale in GPU builds
+
+- Before accepting a fix that reads a command-line option earlier than its owner, check whether the read removes it from argv (`CmiGetArg*` do).
+- For a finding "data is dropped at a join", compare with the disk-checkpoint rule in the manual: a join restores with `IS_CHECKPOINT`, so the rule may cover it.
+- For a proposed CI compile step, compare the test's link line with the build target of the job.

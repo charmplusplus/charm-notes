@@ -470,3 +470,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ## Miss, charm#4717 (found by Ritvik 12-29)
 - Defect: a CUSTOM array map that keeps CkNumPes() in a member and recomputes it in pup (as the manual advises for restarts) disagrees after a join: the newcomer unpacks with the new count, staying PEs are not unpacked. Round 3 rule A covered built-in maps (they override rescaleReset) but not user maps that follow the manual's pup advice.
 - Step that would have found it: for each rule about maps, also apply it to a user-written map that follows the manual's own instructions; check whether the runtime gives user maps the same hook (CkArrayMap::rescaleReset) and whether the manual tells users about it.
+
+### 2026-12-29, rescale in GPU builds
+
+- When a change refuses one shared-memory segment, look for the others: `git grep -nE "shm_open|getppid\(|SLURM_STEP_ID"`. Here `+gpushm` was refused and CkChannel's per-host segment was not, so a channel between a process that joined and its neighbour hung.
+- A process that joins shares no launch-derived name with the job (Slurm step, PMIx namespace, lcrun directory, parent pid), and it passes startup checks of the form `CmiNumNodes() > 1` because it starts as a job of one. Check every such name and check.
+- A count of zero objects does not reset their transport: list the `once_flag`s, `*_init_done` flags and file-scope pointers beside the counted table.
