@@ -447,3 +447,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Include the identifiers a macro expands to (`load_entry` from `#define CK_RUNTIME_API SystemLoad load_entry;`) in the pattern.
 - "No in-tree user" is not "unused": grep the local application clones first. LDObjStats (lbdb.h) is used only by ParaTreeT's PrefixLB, LB_MANAGER_VERSION only by ChaNGa. NAMD sources are not on Kale's laptop.
 - Group and nodegroup destructors run only from CkDeleteChares (ck.C), which has no caller; an unset member read only in a group destructor has no scenario (MetaBalancer::rFmodel in its migration constructor).
+
+### 2026-12-28 runs: reconverse#441 (2 rounds), charm#4717 (2 rounds), charm#4726 (round 2)
+- For a rebuild after a reset, grep every write of each field the reset clears.
+- For newcomers that start as a job of one, list the start-up decisions keyed to PE 0 or host rank (CcsInit, affinity, the PMI group that abort reaches).
+- To find library groups that should refuse a rescale, grep member initializers from CkNumPes()/CkMyPe()/CkNodeFirst() and check each for ckRescaleRefusal and [migratable].
+- 2026-12-28 (miss, ckcheckpoint.C, defect from 2003): CkPupPerPlaceData sets numObjects = 1 on unpack on every PE but 0, so after +restart a group created on a PE other than 0 reuses a pre-checkpoint id and silently replaces that group. It was found only when tests of state after a rescale created new objects after the restart. Step that would have found it: tests of state after a restart (or a rescale) also create new groups, nodegroups and arrays from PEs other than 0, and check ids and values, not only the old objects' data.

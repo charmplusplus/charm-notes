@@ -528,3 +528,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 ### 2026-12-28, charm#4728 (remove unused CK_RUNTIME_API / SystemLoad; deletion-only PR)
 - A deletion-only PR: grep the head for each removed identifier and for the names its macros declare; no remaining reference and no instantiation means no ordering change. Check `git rev-parse HEAD` in the worktree before trusting the grep.
+
+### 2026-12-28 runs: reconverse#441 (2 rounds), charm#4717 (2 rounds), charm#4726 (round 2)
+- For a commit made through a third party (a coordinator), compare what the committer validates after the reply with what the third party has already sent to others.
+- For an abort triggered by a socket timeout, ask when the peer sees the close: at process exit, not at the abort call.
+- For "is X in progress across a point", list waits that hold no message and no reduction (a CcdCallFnAfter re-poll), which the vote cannot see; then check the object on a PE that joins (only what its pup carries).
+- 2026-12-28 (miss, charm#4726, two ordering rounds): Ritvik found (review 12-28 19:26Z) that attach() takes no migration hold, so an element can attach, migrate, and attach or put again before the first resolve request is answered. The older request, handled last, makes a copy that has left current, so a later put hangs or corrupts data. It is deterministic: the older request waits at the receiver's previous PE and is forwarded late. Step that would have found it: for every request whose reply updates "current" state, ask whether two requests from one sender can be outstanding, through an operation that takes no hold, and what happens if they are answered out of order. Also list which operations take a migration hold and which do not.

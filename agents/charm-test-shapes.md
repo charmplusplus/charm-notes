@@ -543,3 +543,10 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 ### 2026-12-28, charm#4728 (remove unused CK_RUNTIME_API / SystemLoad; deletion-only PR)
 - Applicability for a deletion: grep the removed names at head and base, and at the reconverse pin through the main clone (`git -C <worktree>/contrib/reconverse` fails in a detached worktree). Also check whether the removed lines held `#if` branches of a build CI never runs (CMK_LBDB_ON=0, conv-mach-nolb.h, is built by no workflow).
+
+### 2026-12-28 runs: reconverse#441 (2 rounds), charm#4717 (2 rounds), charm#4726 (round 2)
+- An empty `actions/runs?head_sha=` list means no run was ever triggered at that commit.
+- Read the tier each make line inside a job forces, not only the job's environment.
+- For binding tests, read every +showcpuaffinity line in the CI log for duplicate PUs.
+- MISS 2026-12-28 (charm#4727, single review): the review did not check the written record against the reader's parser (the Projections AsciiLineParser): the note record lost the space after its length, so a trace with a note no longer opens. Step that would have found it: for a change to a log or file format, check one record against the consumer's reader, or run the reader; a test that greps for the text anywhere in the line passes on an unreadable record.
+- MISS 2026-12-28 (ckcheckpoint.C, defect from 2003): CkPupPerPlaceData sets numObjects = 1 on unpack on every PE but 0, so after +restart a group created on a PE other than 0 reuses a pre-checkpoint id and silently replaces that group. It was found only when tests of state after a rescale created new objects after the restart. Step that would have found it: tests of state after a restart (or a rescale) also create new groups, nodegroups and arrays from PEs other than 0, and check ids and values, not only the old objects' data.

@@ -406,3 +406,6 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-28, charm#4728 (remove unused CK_RUNTIME_API / SystemLoad; deletion-only PR)
 - Includes left behind by a deletion: `git log --oneline -S"#include <x.h>" -- <file>` and `-S"<helper>"`. If the include came in the same commit as the deleted code, list the names the header (and the headers only it brings in) declares and grep the file for each. Kept finding here: LBManager.C's ck.h include, added by #3426 for CkActiveLocRec alone (removed in the PR).
 - For (d) on a removed capability, list the places that already provide it in specialized form (tcharm and AMPI call CkLocRec::stopTiming/startTiming directly).
+
+### 2026-12-28 runs: reconverse#441 (2 rounds), charm#4717 (2 rounds), charm#4726 (round 2)
+- When a reviewer proposes refusing X, grep the settled decisions first (SEQUENCE.md-style records); on 12-28 Q236 item 2 reversed Kale's R28a because the brief did not cite it.

@@ -360,3 +360,6 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 ### 2026-12-28, charm#4728 (remove unused CK_RUNTIME_API / SystemLoad; deletion-only PR)
 - A deletion-only PR: one `git grep -n -E '<removed names>' <base> -- src tests examples benchmarks`; if the only hits are the definitions, the angle is Not applicable.
+
+### 2026-12-28 runs: reconverse#441 (2 rounds), charm#4717 (2 rounds), charm#4726 (round 2)
+- At the LCI pins, allreduce_x and allgather_x are direct, so any allreduce of an O(N) vector costs O(N^2) bytes per process.

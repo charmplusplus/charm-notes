@@ -521,3 +521,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 ### 2026-12-28, charm#4728 (remove unused CK_RUNTIME_API / SystemLoad; deletion-only PR)
 - For "this #include is dead" in static mode: compute the .C file's include closure with and without the header (basenames resolved over src/ plus reconverse include/ from the main clone), take the difference, and intersect its identifiers (comments and strings stripped, all #if ignored, so every build variant is covered at once) with the file's, minus identifiers found anywhere in the remaining closure. Check lost system headers against the libc/STL names the file uses separately, and show that each header included after the removed one compiles in another translation unit without it. Without reconverse headers, CmiLock/CmiUnlock show as false hits (tpm_standalone.h defines empty ones).
+
+### 2026-12-28 runs: reconverse#441 (2 rounds), charm#4717 (2 rounds), charm#4726 (round 2)
+- Check a finding's commit list with `git merge-base --is-ancestor <c> <head>`: six of nine cited commits were from another branch.
+- For "remove feature Y" proposals, grep the base for Y: supersede was already merged.
+- A count that hangs when too low and overwrites when too high: after a guard change, ask which miscounts the old path hid.
