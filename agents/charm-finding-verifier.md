@@ -526,3 +526,11 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Check a finding's commit list with `git merge-base --is-ancestor <c> <head>`: six of nine cited commits were from another branch.
 - For "remove feature Y" proposals, grep the base for Y: supersede was already merged.
 - A count that hangs when too low and overwrites when too high: after a guard change, ask which miscounts the old path hid.
+
+## 2026-12-28 charm#4717 round 3 and charm#4734 round 2
+- "Flag cleared before the user callback": write which message clears it and which sends the callback; if both leave one handler toward different targets there is no causal order; then count scheduler iterations the reader needs and read the scheduler's node-queue rule to rate likelihood.
+- A test meant to isolate a second check site: ask whether another PE's first-site read can still see the event; one abort text from two sites hides which fired.
+- `git cat-file -t <pin>` over sibling worktrees finds a submodule commit the main clone lacks.
+- Id-numbering "fails without the fix" claims: recompute the author's reported repeat counts from the old code per PE and per process; a match confirms both the test reading and the report.
+- An abort in a base-class constructor covers only classes derived from it: list sibling bases (IrrGroup, CkReductionMgr, NodeGroup) before accepting "already aborts" (Group::Group vs CkArray::ckNew in the restore).
+- A flag such as `_inrestart` is a window: quote where it is set and cleared and which restore steps lie inside.

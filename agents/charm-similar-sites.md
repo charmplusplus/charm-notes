@@ -453,3 +453,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For newcomers that start as a job of one, list the start-up decisions keyed to PE 0 or host rank (CcsInit, affinity, the PMI group that abort reaches).
 - To find library groups that should refuse a rescale, grep member initializers from CkNumPes()/CkMyPe()/CkNodeFirst() and check each for ckRescaleRefusal and [migratable].
 - 2026-12-28 (miss, ckcheckpoint.C, defect from 2003): CkPupPerPlaceData sets numObjects = 1 on unpack on every PE but 0, so after +restart a group created on a PE other than 0 reuses a pre-checkpoint id and silently replaces that group. It was found only when tests of state after a rescale created new objects after the restart. Step that would have found it: tests of state after a restart (or a rescale) also create new groups, nodegroups and arrays from PEs other than 0, and check ids and values, not only the old objects' data.
+
+## 2026-12-28 charm#4717 round 3
+- Library-held PE numbers hide in stored callbacks as well as in members: grep `transformBcastToLocalElem` and `CkCallback(...CkMyPe())` kept in members. A pup that recomputes a PE "after a restart" handles restart, not a removal that renumbers PEs (kept processes are not unpacked).
+- Before tracing a restart scenario in a group, check `[migratable]`: charmxi registers the migration constructor only with it, and a checkpoint aborts on a live group without one.
+- Map read sites: `git grep -n -w -E "homePe|procNum"` plus `populateInitial`; check src/libs/ck-libs/CMakeLists.txt that a library is built before reporting it.
