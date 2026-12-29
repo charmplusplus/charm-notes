@@ -1260,3 +1260,14 @@ Use this for CCS (`++server ++server-port N`, always with `++server-auth`), prof
 - gcc-native/14.2 is the newest GNU compiler that loads with PrgEnv-gnu (gcc/15 and gcc/16 did not load). It fails with an
   internal compiler error on Charm++'s C++20 coroutine test sparse-coro at every optimization level; 13.3.1 compiles it.
 - A job may see 56 CPUs in `SLURM_CPUS_ON_NODE` (the usable cores), not 64 or 128.
+
+## A process of a second srun step joining a running job (2026-12-28, jobs 6245254, 6245269)
+
+From the first Frontier runs of rescale (frontier-experiments `tasks/2026-12-28-rescale-90`), 2 nodes, `srun --overlap`:
+
+- With `--network=job_vni` on both steps, a one-process step can join a job that runs on both nodes and exchange data with it.
+- It is not reliable when the steps start at the same moment: 1 of 53 joining steps in each of two jobs exited at once with code
+  255. In the job where the message was kept it was the known `fi_domain` "Function not implemented" (no VNI on the node). The
+  other processes then waited for it until they were killed. Whether starting the joining steps later avoids this was not tested.
+- When the first step runs on one node only, `job_vni` fails every time, for both steps. `job_vni,single_node_vni` was not tried.
+- `tail -5 a b` (old option form with several files) fails here: "option used in invalid context". Write `tail -n 5 a b`.
