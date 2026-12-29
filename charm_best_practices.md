@@ -4344,3 +4344,13 @@ PE, so shrinking or expanding the job leaves keys whose home PE no longer exists
 - Use a chare array with a small overdecomposition factor, about 4 elements per PE, and map each key to an array index, never to
   a PE number. The elements migrate under rescale and load balancing, and the runtime keeps delivery to them correct.
 - The same holds for nodegroups: their members are tied to processes.
+
+## A laptop-side wait for a Slurm job must read the job state alone (2026-12-29, persistentFamily session)
+
+An agent waited for an Anvil job with a loop that ran `ssh anvil 'sacct -j <id> -n -X -o State | head -1' 2>&1` and stopped when
+the first line was no longer PENDING or RUNNING. ssh's stderr was merged into the output, and its first line was a blank line from
+ssh, not the state. The loop never saw COMPLETED: the job finished at 21:35 on 12-27 and the agent noticed 40 hours later.
+- Keep ssh's stderr out of the value you test (`2>/dev/null`, or capture it separately), and strip whitespace from the state.
+- Test for the states you expect to see while waiting, and stop on anything else, empty included: an unexpected value then ends
+  the wait early (cheap) instead of keeping it alive (expensive). Print the value each time, so a stuck loop shows what it read.
+- Give the loop a wall-clock limit (see machines/mac.md on sleep and system sleep), and check the job once by hand when it ends.
