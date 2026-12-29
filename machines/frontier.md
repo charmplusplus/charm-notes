@@ -1274,4 +1274,8 @@ From the first Frontier runs of rescale (frontier-experiments `tasks/2026-12-28-
   `job_vni,single_node_vni` on both steps, Slurm refuses one task on the node they share ("Error configuring interconnect"); with
   `single_node_vni` alone both steps start but cannot communicate ("Network completion failed"). Use `job_vni` alone.
   With 8 processes joining at the moment the job starts, 7 of 160 joining steps failed with the `fi_domain` message.
+- A one-node step gets no VNI from `job_vni` (`SLINGSHOT_VNIS` is unset in it), but it works while a two-node `job_vni` step is open on the
+  same nodes (job 6246043, `tasks/2026-12-29-rescale-90-vni`). One-process starts: 0 of 6 without such a step, 6 of 6 with a second step
+  `srun --overlap --network=job_vni -N 2 -n 2 --ntasks-per-node=1 sleep ...` kept open. But while that step is open, every
+  further two-node step is refused ("Error configuring interconnect", 20 of 20), so do not use it for a job on several nodes.
 - `tail -5 a b` (old option form with several files) fails here: "option used in invalid context". Write `tail -n 5 a b`.
