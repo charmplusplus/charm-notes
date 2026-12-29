@@ -561,3 +561,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ## 2026-12-28 charm#4734 round 2 (P77)
 - Run each documented remedy in every phase where its hook runs: ckJustMigrated runs inside CkRestartMain (resume -> callArrived) while _inrestart is set, so the manual's remedy failed at a restart.
 - Grep every mode value a test program defines against its Makefile rows (grouppup was defined and never run).
+
+## 2026-12-29 reconverse#185 round 4
+- For a flag-guarded early return, first show which mutants are equivalent per shape: in one process the process level equals the PE's own load, so only a multi-process run tells them apart.
+- "PE X has run a check after message M": send a probe after M from the same sender and wait on X's CcdPROCESSOR_BEGIN_IDLE (the registered scheduler sets idle only after a full sweep).
+- When a flaky row is fixed by an option, check the sibling rows without the option for the same cause; before crediting a CI regex, check whether another job already runs those tests with the same build option.

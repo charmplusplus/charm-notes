@@ -540,3 +540,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - A merged view without touching a shared clone: `git clone --no-checkout <clone> m`, fetch the two refs, detach, merge.
 - Default path of a binding: read the user-facing class's __new__/factory, not the first function that calls the runtime (charm4py Chare() is an array insert; an older seed path is still defined).
 - Rate-limit claims for a diffusion balancer: check whether the recipient's recorded load after one export is still below the level; then the bound is batchMax x neighbors per check.
+
+## 2026-12-29 reconverse#185 round 4
+- For a "send the whole deficit" change in a diffusion balancer, count how many senders can see the same deficit in one check: a per-message cap may have been the only damping.
+- A self-send lands in CsdSchedQueue and counts as load; a test handshake whose last message is a self-send leaves a load report behind it.
