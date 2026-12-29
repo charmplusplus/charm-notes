@@ -1278,4 +1278,8 @@ From the first Frontier runs of rescale (frontier-experiments `tasks/2026-12-28-
   same nodes (job 6246043, `tasks/2026-12-29-rescale-90-vni`). One-process starts: 0 of 6 without such a step, 6 of 6 with a second step
   `srun --overlap --network=job_vni -N 2 -n 2 --ntasks-per-node=1 sleep ...` kept open. But while that step is open, every
   further two-node step is refused ("Error configuring interconnect", 20 of 20), so do not use it for a job on several nodes.
+- **Recipe (2026-12-29).** All steps with `srun --overlap --network=job_vni`. Job on two or more nodes: start the joining steps after the
+  job's first output (10 of 10 cases, 80 processes, in job 6246043; starting all at once passed 6 of 6 there and failed in some
+  cases of the earlier jobs, so the delay is a precaution, not a proven cure). Job that starts on one node: keep the `sleep` step
+  above open over all nodes (tested with 1 process and 3 joining).
 - `tail -5 a b` (old option form with several files) fails here: "option used in invalid context". Write `tail -n 5 a b`.
