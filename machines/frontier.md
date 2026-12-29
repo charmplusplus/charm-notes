@@ -1269,5 +1269,9 @@ From the first Frontier runs of rescale (frontier-experiments `tasks/2026-12-28-
 - It is not reliable when the steps start at the same moment: 1 of 53 joining steps in each of two jobs exited at once with code
   255. In the job where the message was kept it was the known `fi_domain` "Function not implemented" (no VNI on the node). The
   other processes then waited for it until they were killed. Whether starting the joining steps later avoids this was not tested.
-- When the first step runs on one node only, `job_vni` fails every time, for both steps. `job_vni,single_node_vni` was not tried.
+- When the first step runs on one node only, `job_vni` fails every time, for both steps.
+- UPDATED 2026-12-29 (jobs 6245606, 6245645, `tasks/2026-12-29-rescale-90-rerun`): `single_node_vni` does not help. With
+  `job_vni,single_node_vni` on both steps, Slurm refuses one task on the node they share ("Error configuring interconnect"); with
+  `single_node_vni` alone both steps start but cannot communicate ("Network completion failed"). Use `job_vni` alone.
+  With 8 processes joining at the moment the job starts, 7 of 160 joining steps failed with the `fi_domain` message.
 - `tail -5 a b` (old option form with several files) fails here: "option used in invalid context". Write `tail -n 5 a b`.
