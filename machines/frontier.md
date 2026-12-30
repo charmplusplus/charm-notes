@@ -1283,3 +1283,11 @@ From the first Frontier runs of rescale (frontier-experiments `tasks/2026-12-28-
   cases of the earlier jobs, so the delay is a precaution, not a proven cure). Job that starts on one node: keep the `sleep` step
   above open over all nodes (tested with 1 process and 3 joining).
 - `tail -5 a b` (old option form with several files) fails here: "option used in invalid context". Write `tail -n 5 a b`.
+
+## Launch stalls again: give the first start 120 s (2026-12-29)
+
+Three jobs that started between 20:30 and 20:33 EST (two of 32 nodes, one of 8, 8 processes per node, programs and libraries on
+Lustre) printed no Reconverse banner in 40 to 60 s and were killed. In one, 187 of 256 processes were in Cray PMI's start-up barrier
+(`control_nets_join: _pmi_smp_barrier failed` after the kill) and the rest had not reported. From 21:35 the same programs started
+in 2 to 5 s on 8, 32 and 128 nodes. Cause not found (slow shared filesystems suspected, as on 2026-12-22). In a job script, let the first
+start have 120 s, keep the per-run limit short after that, and wait an hour before resubmitting; an immediate resubmission failed too.
