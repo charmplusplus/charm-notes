@@ -372,3 +372,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-30, charm#4745
 - For anything added to a pack function, count how often the pack runs per event (sendState: one sizer + one pupState per joiner), then ask whether the added data depends on the destination; if not, pack once and copy.
 - The default array map is one group shared by every array without setMap: a per-manager call into a map that loops over its arrays is O(L^2).
+
+### 2026-12-30, reconverse#445
+- glibc: the trim threshold governs only the main arena; thread arenas trim in heap_trim on frees of 64 KB or more; a top pad >= 64 MB (one heap) stops both partial trims and deletion of empty heaps. Setting any of trim/pad/mmap disables dynamic thresholds, so always set the mmap threshold too.
+- reconverse message allocator by run shape: one process and LCW use std::malloc; LCI multi-process takes messages under 16 MB from the per-PE mempool.

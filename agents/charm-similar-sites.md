@@ -485,3 +485,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - When a pup pass calls user or map code after it has packed state, check whether that code changes the packed state (lazy caches such as CkArrayMap::dynamicIns). The PUP::sizer and PUP::toMem passes then differ, and CkAssert(p.size()==s.size()) is compiled out in production. The sizer pass itself can be the one that changes the state.
 - List map classes with `git grep -n -E "group .*: *CkArrayMap" -- '*.ci'` plus ": public CkArrayMap"; grep every CMake file before calling a library live (liveViz3d is in none).
 - Sort arrays by how CkArrayOptions was built: sized constructors set bounds; setNumInitial and setEnd do not. That decides "is this manager compared".
+
+### 2026-12-30, reconverse#445
+- For "decided from the run size" rules, list launch forms in four places: charm manual.rst ~16030-16645, the reconverse branch of src/scripts/testrun (always +pe <total>), .github/workflows/apps-nightly.yaml, the reconverse README Runtime Options.
+- For any process-wide libc call made by reconverse, check charm memory.C:1086-1100: under -memory isomalloc (ampiCC) the executable defines stubs (mallopt returns 1) that interpose on libreconverse's calls; memory-os-wrapper.C forwards only what is in its dlsym(RTLD_NEXT) list.

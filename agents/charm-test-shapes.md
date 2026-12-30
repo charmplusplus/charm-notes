@@ -586,3 +586,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a sampling check, compare each row's compared-array sizes with the sample cap: if every stale array is no larger than the cap, "sample the first n" is an equivalent variant on every row.
 - For a reset extended to "every X", look at removal-only rows separately: a stale map whose answers agree on every PE, plus the modulo wrap, still creates each index once; only a placement assert tells old from new.
 - Before accepting "no test: needs a map file", grep the tests for the map class (megatest arraymaps writes ./mapfile for Simple1DFileMap and ReadFileMap).
+
+### 2026-12-30, reconverse#445
+- A malloc-threshold change can be tested without timing: compare mallinfo2().hblkhd across one malloc sized between the two thresholds.
+- Only CmiPrintf honours ++quiet; check new default-on startup lines.
