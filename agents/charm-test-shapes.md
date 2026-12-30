@@ -581,3 +581,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Write one mutant per place that releases a hold (each answer path, retire). Taking the hold before the request makes each mutant fail whatever the answer's timing.
 - reconverse polls the urgent queue before CsdSchedQueue, so an urgent reply can overtake a local `ckEmigrateCounted` queued earlier: check any test that assumes "the move message is queued first".
 - 2026-12-30 (rescale-map-check): for a check that compares a sample, compute by hand which objects are in the sample for each common form of the checked function (cyclic `i%P`, block `i*P/N`, constant), for P to P+1. PE 0's elements are the ones a block map moves least, so a sample of PE 0's elements passes a stale block map; the test used a cyclic map and hid it. For "created before the join, used after", compare each built-in class's migration constructor with its normal one: missing `CkpvInitialize` calls crash on a joined PE.
+
+### 2026-12-30, charm#4745
+- For a sampling check, compare each row's compared-array sizes with the sample cap: if every stale array is no larger than the cap, "sample the first n" is an equivalent variant on every row.
+- For a reset extended to "every X", look at removal-only rows separately: a stale map whose answers agree on every PE, plus the modulo wrap, still creates each index once; only a placement assert tells old from new.
+- Before accepting "no test: needs a map file", grep the tests for the map class (megatest arraymaps writes ./mapfile for Simple1DFileMap and ReadFileMap).

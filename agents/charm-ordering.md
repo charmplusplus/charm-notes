@@ -559,3 +559,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For "request X is covered by operation Y's hold", ask whether Y's end is caused by X's answer (a queued put is issued from the answer: yes) or by another message (a staged put's DONE follows its announce, not the answer: no).
 - A test that relies on an urgent message being handled before a normal one holds under scheduler_old.cpp and not under scheduler_randomized.cpp, which drains the urgent queue into the same random pool.
 - 2026-12-30 (rescale-map-check): when an index loop over a runtime vector becomes a range-for and the body calls an application virtual, grep for `push_back` on that vector (`CkCreateLocalGroup` for `_groupIDTable`) and ask whether the virtual can reach it.
+
+### 2026-12-30, charm#4745 and #4742
+- For a hook that runs on PE 0 between the rescale resets and sendState(), ask of each thing it may send whether its effect is also in the packed state. A group-creation broadcast reaches the joiner twice: in the state and from _buffQ after _initDone; _processBocInitMsg has no duplicate test.
+- Trial merge without touching the clone: `GIT_OBJECT_DIRECTORY=<scratch>/obj GIT_ALTERNATE_OBJECT_DIRECTORIES=<clone>/.git/objects git merge-tree --write-tree --name-only A B`.
+- For a lock-free check before a locked recheck, list every non-atomic field the check reads and every writer of it across reuse of the same record; "written before the flag" covers only one publication.

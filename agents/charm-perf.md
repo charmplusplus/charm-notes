@@ -368,3 +368,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 - For "can work in flight postpone a protocol forever": what increments the voted count, which scheduler condition decrements it, and does the voting loop run that condition (`CcdSCHEDLOOP` does not run in `ConverseCleanup`).
 - Multiply the restrictions of a new combination (PEs per process x GPUs per process x disabled transport) to get processes per GPU and the transport of each message.
+
+### 2026-12-30, charm#4745
+- For anything added to a pack function, count how often the pack runs per event (sendState: one sizer + one pupState per joiner), then ask whether the added data depends on the destination; if not, pack once and copy.
+- The default array map is one group shared by every array without setMap: a per-manager call into a map that loops over its arrays is O(L^2).

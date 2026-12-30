@@ -422,3 +422,6 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ## 2026-12-29, charm#4726 round 3 (CkChannel attach() hold)
 - For a hold added at one caller of a request function, list every caller; for each, find the hold already covering its request and where that hold ends, and compare that with when the answer arrives. Code that already handles the other order (here `dones_seen`) shows where a covering hold ends first. Here this turned an attach-only hold into one take in the request function, with fewer lines.
 - When a commit removes the only producer of a state, grep the consumers of the combined condition and prove the invariant from each field's writers; three tests for a put queued behind staged ones were left dead this way.
+
+### 2026-12-30, charm#4745
+- For a check at a join, list the paths that build each object (staying PEs: reset hook; joiner: migration constructor and pup) and which hook each calls; test each remedy in an abort text against every cause that makes the check fire, using in-tree classes.

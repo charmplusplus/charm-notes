@@ -556,3 +556,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For an invariant "A implies B == 0" behind a dead-code removal, besides listing the writers, try the boundary values of the guards that set the related field (a closing with epoch 0).
 - Check findings against each other: one finding's scenario can be disabled at the head by another (attach in ckJustMigrated took no hold at all, so the never-answered case pinned nothing there until that is fixed).
 - The worktree's `contrib/reconverse` may not hold the pinned commit; `git -C <main clone>/contrib/reconverse show "${PIN}:path"` reads it.
+
+### 2026-12-30, charm#4745 and reconverse#185
+- For a proposed rule on a virtual hook, grep the tests for overrides first (shrink.C LoadsMap starts a reduction in rescaleReset, so "sends no messages" was rejected).
+- Read a finding's example class before crediting a proposed remedy (kNeighbor MyMap's member comes from a constructor argument).
+- For "placed in a queue that keeps priorities", follow each destination to its receiving handler: CldHandler keeps the priority, CldNodeHandler drops it.
+- Which clone holds a pin: `git -C <dir> cat-file -t <pin>` on contrib/reconverse and the sibling reconverse checkout.

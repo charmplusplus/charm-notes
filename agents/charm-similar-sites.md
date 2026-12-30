@@ -480,3 +480,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ## 2026-12-29, charm#4726 round 3 (CkChannel attach() hold)
 - For a hold released "on every answer", list the ways a request gets no answer: an array message with the buffer policy to a deleted element (ckcallback.C, then bufferForLocation), a message to a destroyed array, a request queued inside an object that is deleted before it answers.
 - When retire() or a destructor gains the release of one kind of hold, list every hold the object takes (`grep -n noteMigrationHold`) and check whether each one's release is reached through a table entry that retire() erases (here the copy's token): releases by element id survive the copy's end, releases by token do not.
+
+### 2026-12-30, charm#4745 (sizer/packer mismatch)
+- When a pup pass calls user or map code after it has packed state, check whether that code changes the packed state (lazy caches such as CkArrayMap::dynamicIns). The PUP::sizer and PUP::toMem passes then differ, and CkAssert(p.size()==s.size()) is compiled out in production. The sizer pass itself can be the one that changes the state.
+- List map classes with `git grep -n -E "group .*: *CkArrayMap" -- '*.ci'` plus ": public CkArrayMap"; grep every CMake file before calling a library live (liveViz3d is in none).
+- Sort arrays by how CkArrayOptions was built: sized constructors set bounds; setNumInitial and setEnd do not. That decides "is this manager compared".
