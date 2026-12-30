@@ -566,3 +566,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-30, charm#4653 later round
 - An "abort in checkOwner" claim: list every checkOwner call site and follow each caller path separately (CmiPut's local uses contributeLocal, unchecked; only CmiCounterContribute checks). That split the finding by mode and removed the 9.0 case.
 - "Also on recharm" claims: grep the recharm file for the calling function, not for the data structure. Check a proposed fix against the same guard (CmiCounterDestroy also checks the owner).
+
+### 2026-12-30, reconverse#446
+- For "new relative to release X", read the tag's submodule pin (`git ls-tree v9.0.0-beta2 contrib/reconverse`) and grep that commit: the stale-argc hazard already existed at beta2 for ConverseInit's own options.
+- For "merge two write-backs", list every way rank 0 leaves the function and every return of the wrapper (ConverseInitRescalable returns to main when the process left the job).
