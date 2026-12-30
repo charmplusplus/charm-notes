@@ -569,3 +569,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-30, charm#4653 later round
 - For "is X counted at the rescale point", list the vote entries first (pointCheck plus reconverse's kQueued and reduction slots), then classify each in-flight thing: array message, Converse message with qdCreate, CmiPushPE, or state with no message. Only the last class needs its own count.
 - For a pool or free list, ask what each pooled object recorded at creation (ownerPe) and which check reads it after a renumbering.
+
+### 2026-12-30, charm#4747
+- When an [exclusive] entry is replaced by a direct call, read charmxi's generated protocol (xi-Entry.C: trylock, resend, unlock) and check the direct call takes the same __nodelock, that nothing under the lock runs the caller inline, and that no holder sends off-process (progress()).
+- For an "in progress" flag, grep every early return that tests it: a request dropped because the flag is still set is a second symptom of a late clear (a hang, not an abort).
