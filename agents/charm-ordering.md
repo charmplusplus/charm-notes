@@ -565,3 +565,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Trial merge without touching the clone: `GIT_OBJECT_DIRECTORY=<scratch>/obj GIT_ALTERNATE_OBJECT_DIRECTORIES=<clone>/.git/objects git merge-tree --write-tree --name-only A B`.
 - For a lock-free check before a locked recheck, list every non-atomic field the check reads and every writer of it across reuse of the same record; "written before the flag" covers only one publication.
 - 2026-12-30 (charm#4745): when a pup pass calls application or map code (procNum, homePe) besides packing, ask whether that call changes anything packed EARLIER in the same pass: the sizing pass then changes what the packing pass writes. grep for writes to members in the called function (`dynamicIns[...] = true` in a query) and compute such values before the sizer.
+
+### 2026-12-30, charm#4653 later round
+- For "is X counted at the rescale point", list the vote entries first (pointCheck plus reconverse's kQueued and reduction slots), then classify each in-flight thing: array message, Converse message with qdCreate, CmiPushPE, or state with no message. Only the last class needs its own count.
+- For a pool or free list, ask what each pooled object recorded at creation (ownerPe) and which check reads it after a renumbering.

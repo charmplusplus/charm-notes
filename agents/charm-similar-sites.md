@@ -489,3 +489,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-30, reconverse#445
 - For "decided from the run size" rules, list launch forms in four places: charm manual.rst ~16030-16645, the reconverse branch of src/scripts/testrun (always +pe <total>), .github/workflows/apps-nightly.yaml, the reconverse README Runtime Options.
 - For any process-wide libc call made by reconverse, check charm memory.C:1086-1100: under -memory isomalloc (ampiCC) the executable defines stubs (mallopt returns 1) that interpose on libreconverse's calls; memory-os-wrapper.C forwards only what is in its dlsym(RTLD_NEXT) list.
+
+### 2026-12-30, charm#4653 + reconverse#437 (after a merge of a separately reviewed base)
+- When a PR merges a newer base whose version of the same feature was reviewed separately, diff the protocol files between base and head (`git diff <base> <head> -- src/rescale tools/coordinator`): a kept-side merge resolution can silently drop the base's review fixes (here commit-by-ids, the version field, "removal does not use the coordinator").
+- For fixes on a sibling PR still open, compare with the branch tip commit by commit (the head had commit 1 of 4 of #4745).

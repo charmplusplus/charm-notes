@@ -562,3 +562,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Read a finding's example class before crediting a proposed remedy (kNeighbor MyMap's member comes from a constructor argument).
 - For "placed in a queue that keeps priorities", follow each destination to its receiving handler: CldHandler keeps the priority, CldNodeHandler drops it.
 - Which clone holds a pin: `git -C <dir> cat-file -t <pin>` on contrib/reconverse and the sibling reconverse checkout.
+
+### 2026-12-30, charm#4653 later round
+- An "abort in checkOwner" claim: list every checkOwner call site and follow each caller path separately (CmiPut's local uses contributeLocal, unchecked; only CmiCounterContribute checks). That split the finding by mode and removed the 9.0 case.
+- "Also on recharm" claims: grep the recharm file for the calling function, not for the data structure. Check a proposed fix against the same guard (CmiCounterDestroy also checks the owner).
