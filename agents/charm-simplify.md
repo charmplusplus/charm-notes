@@ -425,3 +425,6 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 ### 2026-12-30, charm#4745
 - For a check at a join, list the paths that build each object (staying PEs: reset hook; joiner: migration constructor and pup) and which hook each calls; test each remedy in an abort text against every cause that makes the check fire, using in-tree classes.
+
+## 2026-12-30: a lifecycle hook that empties a runtime pool (msg-rescale-donepool)
+- Before accepting a hook that empties a pool at a protocol point, ask whether the pooled object can live for one use only. For Converse counters: the destroy contract allows a destroy inside the counter's own action (conv-region.h "after the action of the last round has started"), and for an N=1 non-AUTO_REARM counter it completes inline (roundsStarted == roundsArmed, landedOf >= expected, no balance) and returns the index. Then the pool and the hook go together. Look for the pool's measured rationale first (plan docs, the PR that added it); here none was measured.

@@ -570,3 +570,6 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-30, reconverse#446
 - For "new relative to release X", read the tag's submodule pin (`git ls-tree v9.0.0-beta2 contrib/reconverse`) and grep that commit: the stale-argc hazard already existed at beta2 for ConverseInit's own options.
 - For "merge two write-backs", list every way rank 0 leaves the function and every return of the wrapper (ConverseInitRescalable returns to main when the process left the job).
+
+## 2026-12-30: correcting a +counter_table value (msg-rescale-donepool)
+- A "+counter_table N" test proposal is right only if N counts every creator of Converse counters on the PE at the peak, including a region's own counter when it has an action and pooled or withheld indices. Recount before confirming the value; here the proposal's 2 would have aborted with the fix too (peak 3).

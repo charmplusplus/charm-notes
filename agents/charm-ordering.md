@@ -573,3 +573,6 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-30, charm#4747
 - When an [exclusive] entry is replaced by a direct call, read charmxi's generated protocol (xi-Entry.C: trylock, resend, unlock) and check the direct call takes the same __nodelock, that nothing under the lock runs the caller inline, and that no holder sends off-process (progress()).
 - For an "in progress" flag, grep every early return that tests it: a request dropped because the flag is still set is a second symptom of a late clear (a hang, not an abort).
+
+## 2026-12-30: a pool emptied at the rescale point (msg-rescale-donepool)
+- Write the two events that bound "outside the pool" (doneCounter, doneFired), then for each caller of the first find the quiescence count that precedes the next scheduler return (`grep -n -E 'qdIssued|qdCount\(' src/conv-region.cpp`). reconverse's ConverseCleanup vote loop runs only network completions between rounds, and a completion there only pushes a fire message, so state that only a scheduler-run handler changes is fixed from the rescale point's handler to the jump.

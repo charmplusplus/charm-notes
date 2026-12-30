@@ -493,3 +493,6 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-30, charm#4653 + reconverse#437 (after a merge of a separately reviewed base)
 - When a PR merges a newer base whose version of the same feature was reviewed separately, diff the protocol files between base and head (`git diff <base> <head> -- src/rescale tools/coordinator`): a kept-side merge resolution can silently drop the base's review fixes (here commit-by-ids, the version field, "removal does not use the coordinator").
 - For fixes on a sibling PR still open, compare with the branch tip commit by commit (the head had commit 1 of 4 of #4745).
+
+## 2026-12-30: runtime-held Converse objects across a rescale (msg-rescale-donepool)
+- Rule: every Converse object charm holds is counted (CkPersistentLiveCount's live++) or released at the rescale point. Grep `CmiCounterCreate|CmiRegionCreate|CmiTargetMake` over src and pair each hit with its live++; a pool or cache without one is the site. Survivor passes rerun neither `CkPersistentInit` (_initCharm returns early, init.C ~1439) nor reconverse's `CmiRegionPeInit` (converseResumePe), so any object stamped with CmiMyPe() at creation keeps the old number. PE-stamped id allocators: `git grep -n -E "CkMyPe\(\) *<<|_ckRescaleStartNode\(\)"`.
