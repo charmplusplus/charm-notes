@@ -517,3 +517,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - When a table index becomes an id, grep hand-built envelopes: `git grep -n -E "setMsgtype\(ForChareMsg\)|setObjPtr\(" -- src`.
 - For a tag stored in a pointer field, check pointer-tagging sanitizers (HWASan top byte, Intel LAM).
 - For "the job's options are taken over", also list environment reads (`git grep -n -o -E 'getenv\("[A-Za-z_0-9]+"'`) and run-time setters that mirror an option (LBTurnInstrumentOn/Off, LBTurnCommOn, LBTurnPredictorOn), and check each against the state message, the owning group's pup, and whether the flag is per PE or process-global.
+
+## 2026-12-31: a new, earlier refusal (charm#4758)
+- When a new check takes over an existing test's expected message, ask whether the old check can still be reached and whether a test still covers it.
+- For "groups already failed here", check the base class: CkArrayMap and CkDelegateMgr derive from IrrGroup and skip the reduction manager's startup checks.
+- A new test directory runs in CI only if `.github/workflows/reconverse-ci.yaml` TEST_DIRS lists it; tests/charm++/Makefile is not enough.
