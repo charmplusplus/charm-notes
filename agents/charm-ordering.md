@@ -576,3 +576,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 ## 2026-12-30: a pool emptied at the rescale point (msg-rescale-donepool)
 - Write the two events that bound "outside the pool" (doneCounter, doneFired), then for each caller of the first find the quiescence count that precedes the next scheduler return (`grep -n -E 'qdIssued|qdCount\(' src/conv-region.cpp`). reconverse's ConverseCleanup vote loop runs only network completions between rounds, and a completion there only pushes a fire message, so state that only a scheduler-run handler changes is fixed from the rescale point's handler to the jump.
+
+### 2026-12-31, charm#4750
+- When a pooled record becomes freeable, grep every dereference of the record pointer in the layer below and classify each as before or after that record's own decrement; only reads after the decrement on a non-owner thread can be a use-after-free.
+- List every checkOwner (or similar guard) call a new path adds, not only the one the PR set out to fix (CmiCounterDestroy in direct mode).

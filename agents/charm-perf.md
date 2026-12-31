@@ -379,3 +379,6 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 ## 2026-12-30: draining a pool at a protocol point (msg-rescale-donepool)
 - Three reads settle it: does the destroy complete inline (tryCompleteCounter's exits, postDoneOn with a null fn, the scheduleReport guard); does the refill allocate messages (reconverse caches one FireMsg per counter index); is the pool bounded per PE and independent of P (g_counterLimit, 65,536). Compare cap x per-slot cost with the protocol step it precedes. When a broad flag (g_changes) gates it and a narrower one (g_renumbers) sits beside it, cost the difference as one refill per extra point.
+
+### 2026-12-31, charm#4750
+- A pool replaced by create/destroy turns slot reuse from most-recent-first to reconverse's oldest-first free list; block benchmarks cannot show it; test a burst followed by single transfers.
