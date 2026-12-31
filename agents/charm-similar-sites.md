@@ -505,3 +505,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-30, R50 abort-all
 - For "every abnormal end is reported over a socket", the kernel's close covers every process that dies; list the ends where the process does not die (blocked flush, stack trace) and the ends after the "normal" marker (LEAVE) but before the last collective (read the backend's exit()).
 - When a test script drops its own watcher because the runtime now propagates failures, list the failures the runtime does not propagate (non-members, a job that never registered) and whether the harness has a timeout (charm testrun: none).
+
+### 2026-12-31, checkpoint build identity
+- For "refuse before misreading" in a file, write out the writer's and reader's order and list every pup before the check that runs user/binding code or allocates from a length just read (PUP_stl_container_size -> reserve).
+- For a same-build identity, scan #if guards inside ::pup bodies (ck.C, cklocation.C, ckarray.C, ckreduction.C, LBManager.C, CentralLB.C, lbdb.h) to list layout switches; check per-PE registrations (initproc) that make a registration hash depend on PEs per process.
