@@ -596,3 +596,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 ### MISS 2026-12-30 (charm#4747, #4745): cross-build restart
 - A shape to list whenever a .ci entry or a pup() on the checkpoint path changes: a checkpoint written by the base build, restarted by the head build, and the reverse (2 and 3 PEs). CI never runs two builds, so this needs a manual or cluster run. Rescale did it by hand and found both breaks.
+
+## 2026-12-31: a per-transfer resource sized by +counter_table (charm#4750)
+- Derive a `+counter_table` bound from the order of events, not from a run: when the next transfer is issued only from the previous transfer's callback, and the callback runs after the destroy, the per-PE peak is (owners' own counters) + (transfers one round issues), independent of queue order and of `+randomized_msgq`. Confirm with T = peak - 1 aborting every time; where the measured peak is below the bound (gets: fires pushed with CmiPushPE run ahead of queued fetches), say so and keep the bound.
+- List every creation site of the resource (ckpersistent.C: localOf for direct put and get, putMsg, handleGetReply) and check one row reaches each; a single shared destroy point means a leak cannot depend on the path, but a row per creation site is what shows it.
+- "Excluded at the rescale point" is checked by tracing where quiescence detection counts the object as created (qdIssued for a direct local counter with an action; CmiCounterContribute in message mode; for a message-mode get, the request and reply messages before the counter exists) and as processed (fireHandler), against ckrescale.C pointCheck's paired entry when g_changes and reconverse's queued-message check.
+- A `delete` of a heap slot in a counter action is not caught by any CI row; only an ASan build (hunt.yaml) would. Say so rather than add a test.
