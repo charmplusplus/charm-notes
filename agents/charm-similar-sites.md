@@ -509,3 +509,5 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-31, checkpoint build identity
 - For "refuse before misreading" in a file, write out the writer's and reader's order and list every pup before the check that runs user/binding code or allocates from a length just read (PUP_stl_container_size -> reserve).
 - For a same-build identity, scan #if guards inside ::pup bodies (ck.C, cklocation.C, ckarray.C, ckreduction.C, LBManager.C, CentralLB.C, lbdb.h) to list layout switches; check per-PE registrations (initproc) that make a registration hash depend on PEs per process.
+
+- 2026-12-31 (R53, a process takes over another's command line): grep for option values compared with `CkNumPes()`, `CmiNumPes()` or a node number right after parsing, and for `fopen(..., "w")` under a PE 0 guard; the process is PE 0 of a one-process job at that time. The first found `+LBCentPE`, which the author's tests missed.
