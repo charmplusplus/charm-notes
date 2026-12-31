@@ -291,6 +291,17 @@ reconverse is `lcrun -n <procs> env DYLD_LIBRARY_PATH=<build>/lib ./app
 
 ## Project folders
 
+- `~/software/namd` — clone of NAMD (gitlab.com/tcbgUIUC/namd, private), added
+  2026-12-31 for review agents that check whether a runtime change breaks an
+  application. Fetch with `git -C ~/software/namd pull`: a read-only GitLab token
+  (read_repository) is in the macOS keychain (credential.helper osxkeychain), so
+  no prompt. NAMD's source is licensed: read it locally, never quote it in GitHub
+  posts or published documents. Other application sources used by review agents:
+  ChaNGa `~/software/changaCache/changa-master-classic`, paratreet2
+  `~/software/recharm/paratreet2`, Quinoa `~/software/quinoa-charm/quinoa`, SpECTRE
+  `~/software/antigravity/spectre-develop`, charm4py `~/software/charm4py`,
+  Charm.jl `~/software/charmjl/Charm.jl`, htram `~/software/recharm/htram`,
+  graphTyles `~/software/graphTyles`.
 - `~/software/papers/` — the store of OTHERS' papers (Kale, 2026-12-16; split
   2026-12-24), indexed in `INDEX.md` there. The group's papers (any paper with
   Kale or a PPL student or postdoc as an author, and PPL theses) come from
