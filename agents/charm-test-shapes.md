@@ -593,3 +593,6 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 ## 2026-12-30: a pool that must be emptied (msg-rescale-donepool)
 - To make "dropped without destroying" fail deterministically, run with reconverse's `+counter_table N` at the exact per-PE peak of counter indices. Count the peak from every creator, not from the test source: a CkRegion built with a callback makes a Converse counter (ckpersistent.C newCounter from the region path), which a grep for CkCounter in the test misses. `+counter_table` bounds indices ever allocated (`nextCounter`), reused first-in-first-out from `freeCounters`; regions have their own fixed limit. (The angle proposed 2; the verifier counted 3 and recommended 4.)
+
+### MISS 2026-12-30 (charm#4747, #4745): cross-build restart
+- A shape to list whenever a .ci entry or a pup() on the checkpoint path changes: a checkpoint written by the base build, restarted by the head build, and the reverse (2 and 3 PEs). CI never runs two builds, so this needs a manual or cluster run. Rescale did it by hand and found both breaks.
