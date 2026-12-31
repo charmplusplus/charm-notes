@@ -428,3 +428,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 ## 2026-12-30: a lifecycle hook that empties a runtime pool (msg-rescale-donepool)
 - Before accepting a hook that empties a pool at a protocol point, ask whether the pooled object can live for one use only. For Converse counters: the destroy contract allows a destroy inside the counter's own action (conv-region.h "after the action of the last round has started"), and for an N=1 non-AUTO_REARM counter it completes inline (roundsStarted == roundsArmed, landedOf >= expected, no balance) and returns the index. Then the pool and the hook go together. Look for the pool's measured rationale first (plan docs, the PR that added it); here none was measured.
+
+## 2026-12-31: charm#4674 round 3
+- For a function that computes a property from an id, list its calls and ask whether the message, the handle or the table entry at each already holds the property. Here all seven did, and a list saved in checkpoints went with the function.
+- In a staged design, compare interim state with the design of the next stage: state that the next stage computes differently is not preparation for it.
+- For a tombstone that exists for one message order, check whether the late message can take "no entry" as its answer.

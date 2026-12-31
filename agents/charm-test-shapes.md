@@ -602,3 +602,10 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - List every creation site of the resource (ckpersistent.C: localOf for direct put and get, putMsg, handleGetReply) and check one row reaches each; a single shared destroy point means a leak cannot depend on the path, but a row per creation site is what shows it.
 - "Excluded at the rescale point" is checked by tracing where quiescence detection counts the object as created (qdIssued for a direct local counter with an action; CmiCounterContribute in message mode; for a message-mode get, the request and reply messages before the counter exists) and as processed (fireHandler), against ckrescale.C pointCheck's paired entry when g_changes and reconverse's queued-message check.
 - A `delete` of a heap slot in a counter action is not caught by any CI row; only an ASan build (hunt.yaml) would. Say so rather than add a test.
+
+## 2026-12-31: permanent ids across a rescale (charm#4674 round 3)
+- For ids made as base + PE, write per row the bases, the key, P, and the home by the rule and by the obvious wrong rule; a row where both agree tests nothing.
+- A uniqueness test needs a different number of new objects on each PE: with equal counts, some wrong bases still give distinct ids.
+- A mutant that passes shows which condition hides it: "cache not cleared at a rescale" passed while the object's home had also left, because the range test on the handle came first. Vary who leaves (maker, holder, both).
+- A process that joins a rescalable job runs its init calls as PE 0 of a job of one: `CkMyPe() == 0` code in an initproc routine runs there too.
+- A default-constructed proxy is not zeroed in production builds (`CProxy_Chare()` sets it under CMK_ERROR_CHECKING only): do not use one as "no value" in a test.

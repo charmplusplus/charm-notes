@@ -583,3 +583,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 ### 2026-12-31, charm#4653 round 3
 - For a rebuild pass over records that are never freed, ask for each object a record names (array, client, group) whether it can be destroyed while the record stays; grep the pass for ckLocalBranch() without a NULL test.
+
+## 2026-12-31: per-process state extended by each process itself (charm#4674 round 3)
+- Write its value for each way a process enters the job (first start, restart, survivor of a rescale, joiner) for two successive events; then list the other statics set at the same event and check that the joiner's state message carries them (this found two that it did not).
+- When a routine clears state that an in-flight message indexes, find the caller's guard before building the race: the rescale vote requires equal quiescence counts, so no counted notice is in flight there.
