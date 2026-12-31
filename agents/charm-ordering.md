@@ -580,3 +580,6 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-31, charm#4750
 - When a pooled record becomes freeable, grep every dereference of the record pointer in the layer below and classify each as before or after that record's own decrement; only reads after the decrement on a non-owner thread can be a use-after-free.
 - List every checkOwner (or similar guard) call a new path adds, not only the one the PR set out to fix (CmiCounterDestroy in direct mode).
+
+### 2026-12-31, charm#4653 round 3
+- For a rebuild pass over records that are never freed, ask for each object a record names (array, client, group) whether it can be destroyed while the record stays; grep the pass for ckLocalBranch() without a NULL test.

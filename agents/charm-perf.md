@@ -382,3 +382,6 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 ### 2026-12-31, charm#4750
 - A pool replaced by create/destroy turns slot reuse from most-recent-first to reconverse's oldest-first free list; block benchmarks cannot show it; test a burst followed by single transfers.
+
+### 2026-12-31, charm#4653
+- When a struct embedded by value grows, grep `<Type> [a-z_]*;` in headers: CkSectionInfo sits in CkCallback's union and in CkReductionMsg, so its growth reached every reduction message.
