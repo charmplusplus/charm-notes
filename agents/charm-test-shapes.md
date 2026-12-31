@@ -615,3 +615,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a changed operator==, check that tests compare two different representations of the same object, not one value with itself.
 - When all abort rows fail at the sender, look for the receiver-side abort with a different text.
 - For the joining process (PE 0 of a job of one in _initCharm, above), list every CmiMyPe()==0 file write and every option clamped against CkNumPes() on the first pass.
+
+## 2026-12-31, charm#4726 round 4 (CkChannel)
+- When a new abort sits on the path a test was written for, check that the test's own failure paths are still reachable: chanattach's M132 verdicts became unreachable once retire() aborted first, so its comments and failure text were stale.
+- Check that new test rows are in a scheduled run (site lists, release-testing), not only in make test of a directory CI only compiles.

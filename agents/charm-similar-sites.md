@@ -522,3 +522,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - When a new check takes over an existing test's expected message, ask whether the old check can still be reached and whether a test still covers it.
 - For "groups already failed here", check the base class: CkArrayMap and CkDelegateMgr derive from IrrGroup and skip the reduction manager's startup checks.
 - A new test directory runs in CI only if `.github/workflows/reconverse-ci.yaml` TEST_DIRS lists it; tests/charm++/Makefile is not enough.
+
+## 2026-12-31, charm#4726 round 4 (CkChannel)
+- For a hold taken inside a hook, check whether the hook runs before or after the test that honours holds (emigrate tests holds, then calls ckAboutToMigrate).
+- After a fix makes a lookup find the element, follow the result into every function it is passed to: LBDatabase::Send looked the source up again with CkActiveLocRec() and undid it.
+- Element hooks run with no object on the stack on the zero-copy pup arrival route, and libraries such as TRAM call element code directly: two sources of "the running object is not the element".

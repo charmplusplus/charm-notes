@@ -581,3 +581,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ## 2026-12-31 (charm#4674 post-merge; R53)
 - Rejected, general reason: a "clamped on the first pass only" claim (R53 T2, +ringexit stride 0 after a shrink) was rejected because a survivor-pass clamp existed (ckrescale.C:414). Grep the variable across src at head and base before reading use sites.
 - For "truncated on receive" claims about LCI, read the backend's completion-error path; an oversize arrival is an error completion, not a short delivery.
+
+## 2026-12-31, charm#4726 round 4 (CkChannel)
+- For a proposed loosening of a decided rule, list every way the discarded copy's channel can reach the same element again, including the sequential form (clear, then receive again).
+- For an abort keyed on an id, check what else draws from the same counter and when (sender tokens are taken lazily; an unpack takes none, so the first construction after a restart repeats).

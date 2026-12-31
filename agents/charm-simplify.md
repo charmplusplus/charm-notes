@@ -438,3 +438,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For "could this stage skip the home protocol", find who picks the chare's PE after the handle is returned (the seed balancer default fixed the minimum protocol).
 - For a wait added to both the checkpoint and the rescale point, check whether the rescale's quiescence entry already covers it.
 - Before reopening a mechanism, grep the owner's design note for "added after Kale's question" and cite it.
+
+## 2026-12-31, charm#4726 round 4 (CkChannel)
+- For an "idle" rule enforced by an abort, check each term against a signal the program can see; compare when the user-visible completion fires with when the hidden state ends.
+- For a count of outstanding requests, list the guard every caller tests and every writer that clears the guard without an answer; with exactly one such writer the count can become a flag.
+- Before proposing to reverse a decided rule, read its decision brief, and grep real programs (here origin/rate-aware-gpu-lb) for the pattern the rule forbids.

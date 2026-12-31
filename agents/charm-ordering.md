@@ -594,3 +594,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For "tell the sender once, then go direct", the inversion needs only a backlog at the forwarder between the first and the next message from the same sender.
 - For "a new process takes the job's options except list L", grep each option in L's parse site for CmiRegisterHandler on each side of the flag's branch. A handler-count check catches a count difference but misses an order difference.
 - For an argv swap inside ConverseInit, list every saved argv copy (Cmi_argvcopy, Cmi_argv, CmiMyArgv, Cmi_startArgv) and confirm each is taken after the swap.
+
+## 2026-12-31, charm#4726 round 4 (CkChannel)
+- For a new abort keyed on two ids being equal, check how the id is made and whether it repeats across a restart (a per-PE counter starting at 0) or across lives, then read the manual's restart instructions against the check. Found: channel ids repeat after +restart, so the prescribed re-exchange hit the new operator= abort.
+- For an abort whose rule is "wait until X", ask which query or callback tells the program X. A staged put's done callback precedes its lookup's answer, and no query reports it.
