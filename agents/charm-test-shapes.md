@@ -609,3 +609,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - A mutant that passes shows which condition hides it: "cache not cleared at a rescale" passed while the object's home had also left, because the range test on the handle came first. Vary who leaves (maker, holder, both).
 - A process that joins a rescalable job runs its init calls as PE 0 of a job of one: `CkMyPe() == 0` code in an initproc routine runs there too.
 - A default-constructed proxy is not zeroed in production builds (`CProxy_Chare()` sets it under CMK_ERROR_CHECKING only): do not use one as "no value" in a test.
+
+## 2026-12-31 (charm#4674 post-merge; R53)
+- A test that polls an internal counter before its next phase (briefsGone) shows a window the program cannot see. Ask what the runtime decides inside that window: here it was the P73 refusal at the rescale step.
+- For a changed operator==, check that tests compare two different representations of the same object, not one value with itself.
+- When all abort rows fail at the sender, look for the receiver-side abort with a different text.
+- For the joining process (PE 0 of a job of one in _initCharm, above), list every CmiMyPe()==0 file write and every option clamped against CkNumPes() on the first pass.

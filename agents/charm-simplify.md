@@ -433,3 +433,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a function that computes a property from an id, list its calls and ask whether the message, the handle or the table entry at each already holds the property. Here all seven did, and a list saved in checkpoints went with the function.
 - In a staged design, compare interim state with the design of the next stage: state that the next stage computes differently is not preparation for it.
 - For a tombstone that exists for one message order, check whether the late message can take "no entry" as its answer.
+
+## 2026-12-31 (charm#4674 post-merge; R53)
+- For "could this stage skip the home protocol", find who picks the chare's PE after the handle is returned (the seed balancer default fixed the minimum protocol).
+- For a wait added to both the checkpoint and the rescale point, check whether the rescale's quiescence entry already covers it.
+- Before reopening a mechanism, grep the owner's design note for "added after Kale's question" and cite it.

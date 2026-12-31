@@ -511,3 +511,9 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a same-build identity, scan #if guards inside ::pup bodies (ck.C, cklocation.C, ckarray.C, ckreduction.C, LBManager.C, CentralLB.C, lbdb.h) to list layout switches; check per-PE registrations (initproc) that make a registration hash depend on PEs per process.
 
 - 2026-12-31 (R53, a process takes over another's command line): grep for option values compared with `CkNumPes()`, `CmiNumPes()` or a node number right after parsing, and for `fopen(..., "w")` under a PE 0 guard; the process is PE 0 of a one-process job at that time. The first found `+LBCentPE`, which the author's tests missed.
+
+## 2026-12-31 (charm#4674 post-merge; R53)
+- For a reservation counter that checkpoints and rescale points wait on, list every path that ends a creation message without constructing the object (the group-dependency drop reaches NewChareMsg).
+- When a table index becomes an id, grep hand-built envelopes: `git grep -n -E "setMsgtype\(ForChareMsg\)|setObjPtr\(" -- src`.
+- For a tag stored in a pointer field, check pointer-tagging sanitizers (HWASan top byte, Intel LAM).
+- For "the job's options are taken over", also list environment reads (`git grep -n -o -E 'getenv\("[A-Za-z_0-9]+"'`) and run-time setters that mirror an option (LBTurnInstrumentOn/Off, LBTurnCommOn, LBTurnPredictorOn), and check each against the state message, the owning group's pup, and whether the flag is per PE or process-global.

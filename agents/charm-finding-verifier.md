@@ -577,3 +577,7 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ### 2026-12-30, R50 abort-all
 - For "move the call later" proposals, list what the moved code's thread can touch in the new window (a reader thread against `delete gCommBackend`).
 - Before proposing to restore a test kill, check which rows grep text that only the other side prints after the mechanism under test; a bounded wait then kill-and-fail keeps the test's proof.
+
+## 2026-12-31 (charm#4674 post-merge; R53)
+- Rejected, general reason: a "clamped on the first pass only" claim (R53 T2, +ringexit stride 0 after a shrink) was rejected because a survivor-pass clamp existed (ckrescale.C:414). Grep the variable across src at head and base before reading use sites.
+- For "truncated on receive" claims about LCI, read the backend's completion-error path; an oversize arrival is an error completion, not a short delivery.

@@ -385,3 +385,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 ### 2026-12-31, charm#4653
 - When a struct embedded by value grows, grep `<Type> [a-z_]*;` in headers: CkSectionInfo sits in CkCallback's union and in CkReductionMsg, so its growth reached every reduction message.
+
+## 2026-12-31 (charm#4674 post-merge; R53)
+- For a checkpoint change, count openCheckpointFile calls per PE at base and head; one extra file per PE is about 10^5 metadata operations at scale.
+- Before disassembling an object from a sibling worktree, compare its time with the source file's time.
+- Model a direct-mapped index `serial + c*key` on targets spanning adjacent keys: overlap starts at c serials per key.

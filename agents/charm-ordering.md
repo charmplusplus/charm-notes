@@ -587,3 +587,10 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ## 2026-12-31: per-process state extended by each process itself (charm#4674 round 3)
 - Write its value for each way a process enters the job (first start, restart, survivor of a rescale, joiner) for two successive events; then list the other statics set at the same event and check that the joiner's state message carries them (this found two that it did not).
 - When a routine clears state that an in-flight message indexes, find the caller's guard before building the race: the rescale vote requires equal quiescence counts, so no counted notice is in flight there.
+
+## 2026-12-31 (charm#4674 post-merge; R53)
+- For a change that replaces "queue at the sender until ready" (VidBlock) by "self-send and hold at the handler", write where the earlier message sits between the send and the hold (CsdSchedQueue) and which message makes later sends skip the hold (the location notice). Then compare scheduling classes: on reconverse a message whose handler is _charmHandlerIdx runs from the thread queue, which is drained before CsdSchedQueue; a CldEnqueue or self-send goes to CsdSchedQueue.
+- After "X overtakes M1", ask which entry can run between X and M1: only messages queued before M1, or of higher priority. That sets the severity.
+- For "tell the sender once, then go direct", the inversion needs only a backlog at the forwarder between the first and the next message from the same sender.
+- For "a new process takes the job's options except list L", grep each option in L's parse site for CmiRegisterHandler on each side of the flag's branch. A handler-count check catches a count difference but misses an order difference.
+- For an argv swap inside ConverseInit, list every saved argv copy (Cmi_argvcopy, Cmi_argv, CmiMyArgv, Cmi_startArgv) and confirm each is taken after the swap.
