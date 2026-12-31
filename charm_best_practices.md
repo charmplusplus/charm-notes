@@ -4354,3 +4354,24 @@ ssh, not the state. The loop never saw COMPLETED: the job finished at 21:35 on 1
 - Test for the states you expect to see while waiting, and stop on anything else, empty included: an unexpected value then ends
   the wait early (cheap) instead of keeping it alive (expensive). Print the value each time, so a stuck loop shows what it read.
 - Give the loop a wall-clock limit (see machines/mac.md on sleep and system sleep), and check the job once by hand when it ends.
+
+## Adding or removing a runtime entry method breaks older disk checkpoints (2026-12-30, rescale session)
+
+A disk checkpoint stores entry-method numbers (its restart callback, for one). They are given in registration order, so a
+runtime `.ci` file that gains or loses an `entry` renumbers all the later ones. charm#4747 first removed an unused entry of
+`ckcheckpoint.ci`: a checkpoint written by the build before it then ended in a segmentation fault at the restart, and in the
+reverse direction in a misleading abort (P77). CI was green, and a review had passed it, since no test restarts a checkpoint
+of another build. `pupLayout`'s marker does not see this; the same holds for a new `p | x` in the `pup` of a group that every
+program has (`RRMap::pup`, charm#4745, found by Ritvik Rao).
+- Before a release, keep an entry that is no longer sent, with a comment, or change the marker so that old checkpoints are refused.
+- The test takes a minute: build `tests/charm++/ckpt_restart` in both trees, write with one (`-steps 16 -ckpt-at 6 +pe 2`) and
+  restart with the other (`+pe 2` and `+pe 3 +restart log`), in both directions. The two trees must differ in nothing else.
+
+## A test that checks where a balancer puts elements needs fixed loads (2026-12-30, rescale session)
+
+`tests/charm++/rescale/lbrescale` expected elements on a PE after a step; on a busy laptop (12 busy loops) 7 of 120 runs
+failed, since `GreedyRefineCentralLB` saw the measured times. `+LBNoBackground` alone was not enough: the times of the elements
+vary too. Set `usesAutoMeasure = false` and give each element a load with `setObjTime` in `UserSetLBLoad`, and add
+`+LBNoBackground`. `UserSetLBLoad` is called at `AtSync` only: an element without `AtSync` must call `setObjTime` itself before
+every step, or it counts as 0. Afterwards, check that the test still fails with the bug it was written for: fixed loads that are
+too large hid one.
