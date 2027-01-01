@@ -619,3 +619,4 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ## 2026-12-31, charm#4726 round 4 (CkChannel)
 - When a new abort sits on the path a test was written for, check that the test's own failure paths are still reachable: chanattach's M132 verdicts became unreachable once retire() aborted first, so its comments and failure text were stale.
 - Check that new test rows are in a scheduled run (site lists, release-testing), not only in make test of a directory CI only compiles.
+- Lock-free queue tests (reconverse#452): name the queue length at which each fence matters and check that the test reaches it (carry the length through two rounds by hand); ask whether the test passes if the function under test always returns 'nothing'; start growing indices just below 2^31 and 2^32.
