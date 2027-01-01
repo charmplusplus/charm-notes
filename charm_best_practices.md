@@ -4375,3 +4375,12 @@ vary too. Set `usesAutoMeasure = false` and give each element a load with `setOb
 `+LBNoBackground`. `UserSetLBLoad` is called at `AtSync` only: an element without `AtSync` must call `setObjTime` itself before
 every step, or it counts as 0. Afterwards, check that the test still fails with the bug it was written for: fixed loads that are
 too large hid one.
+
+## Linking unchanged sources again can give another executable on Linux (2026-12-31, rescale session)
+
+Do not use a checksum or the linker's build id (`readelf -n`, `NT_GNU_BUILD_ID`) to decide whether two executables were built from
+the same sources. On Anvil the same objects, linked twice by the same command, gave two build ids: XALT's `ld` wrapper adds a note
+with the time and a UUID. charmc also names its generated file `moduleinit<pid>.C`, and that name is in the symbol table. On macOS
+two charmc links gave the same `LC_UUID`. So equal ids mean the same file or a copy; different ids do not mean different sources.
+Since charm#4768 a process that joins a job (`+newcomer`) must therefore be started from the job's executable or a copy of it.
+Spack's gcc writes no build id unless `-Wl,--build-id` is given; Ubuntu's gcc does, so CI cannot show that the flag is missing.
