@@ -531,3 +531,15 @@ separate `srun` steps, over two CPU nodes and the cxi provider, with
 runs, up to 32 processes. Other `--network` settings were not tried.
 `cpu-interactive` (1 hour limit) started within minutes at 01:00 when `cpu`
 gave 13 hours; a `-g` build with `-j32` in the job took 4.5 minutes.
+
+## CPU nodes: pass `+ipc` when a node runs several processes (2026-12-31, reconverse abf07cb1)
+
+Without `+ipc`, host messages between processes of one node go through the network card. The card takes about
+0.3 million messages/s per process in each direction, nearly the same inside a node as between two nodes, and nearly
+the same with 1 or 15 PEs per process or with 4 or 15 devices.
+- 8 processes x 15 workers on one node, 32-byte messages: 2.7 M/s by default, 65 M/s with `+ipc`; one process 34 M/s.
+- A fine-grained molecular dynamics code (64 atoms per cell): 39.6 ms per step by default, 9.8 with `+ipc`.
+- A wrong conclusion this produced: "messages between processes are slow on Delta". Check the option before blaming the machine.
+- Large messages from many PEs can fill the shared pool (a "segment full" notice; the rate then falls about 20x):
+  raise `++ipcpoolsize`. Messages above `++ipccutoff` (32,768 bytes) still use the card.
+- 8 processes x `+lci_ndevices 15` aborted in LCI's memory registration in every run; 4 devices work.
