@@ -4384,3 +4384,18 @@ with the time and a UUID. charmc also names its generated file `moduleinit<pid>.
 two charmc links gave the same `LC_UUID`. So equal ids mean the same file or a copy; different ids do not mean different sources.
 Since charm#4768 a process that joins a job (`+newcomer`) must therefore be started from the job's executable or a copy of it.
 Spack's gcc writes no build id unless `-Wl,--build-id` is given; Ubuntu's gcc does, so CI cannot show that the flag is missing.
+
+## Stop a hung `srun` with SIGTERM, not SIGKILL (2027-01-01, Julia session)
+
+`timeout -s KILL 60 srun ...` kills only the local srun; the processes of the step stay on the nodes and keep the cores busy. Every later
+run in that job then prints nothing, which looks like the same hang again. In one investigation this made an intermittent-looking,
+"all runs of a job or none" failure out of one bad first run, and five jobs were needed to see it. Use `timeout -s TERM -k 10 60 srun ...`,
+then `scancel` the job's remaining numbered steps, and print `pgrep -c -u $USER -x <program>` on each node before the next run. When
+stacks are recorded, compare the process ids between runs: the same id twice means a left-over process.
+
+## The end of an AtSync step also resumes elements that did not join it (2026-12-28, Julia session)
+
+`CkSyncBarrier::resumeClients` resumes every element registered on the PE, including one that has just arrived by `migrateMe` and never
+called `AtSync`. Do not mix `migrateMe` with a running AtSync step: finish all manual moves before the first `AtSync`. Found only with
+`+randomized_msgq` (6 of 42 runs failed; the usual order passed), so run new tests of migration or load balancing under it as well. That
+option ignores priorities, so a test that relies on them fails by design, and with several PEs the seed alone does not repeat a run.
