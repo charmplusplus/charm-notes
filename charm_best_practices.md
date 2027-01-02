@@ -4433,3 +4433,61 @@ compiler removed the code path. The stack is a clue: a frame named `<something> 
 `_Unwind_Resume`, with no exception thrown, is code reached by running past a function's end. Before suspecting the
 runtime for a crash that depends on the optimization level, grep the program's build log for `-Wreturn-type`
 (`no return statement`, `control reaches end of non-void function`); `-Werror=return-type` in a program's build catches it.
+
+## libfabric's CUDA memory monitor can deadlock two PEs of a GPU process (2027-01-02, Delta)
+
+**Workaround:** in GPU runs over libfabric with 2 or more PEs per process, set `FI_MR_CUDA_CACHE_MONITOR_ENABLED=0`
+(libfabric 1.11 and later). On Delta (A40, `tests/charm++/cuda/persistent` `region_device_migrate`, 2 processes x 2 PEs)
+it gave 0 hangs in 100 runs, against 10 in 100 with the monitor turned back on by hand in the same jobs (25847144,
+25847365). It turns off only libfabric's cache of device-memory registrations; reconverse keeps its own cache of device
+registrations, and libfabric's host-memory cache, which LCI relies on, stays on. `FI_MR_CACHE_MONITOR=kdreg2` or
+`userfaultfd` also avoided the hang (20 of 20 each). Do not use `FI_MR_CACHE_MONITOR=disabled`: it passed too, but it
+turns off host-memory caching. A reconverse change that sets `FI_MR_CUDA_CACHE_MONITOR_ENABLED=0` and
+`FI_MR_ROCR_CACHE_MONITOR_ENABLED=0` as defaults (a user's own setting wins) is prepared but not merged as of this date;
+until it is, set the variable in the job script.
+
+**What happens.** On a GPU node with Cray libfabric 2.3.1 and the cxi provider (NCSA Delta), a process with 2 or more
+PEs stops permanently: no error, no output, the run ends at the job's time limit. Two PE threads take two locks in
+opposite orders:
+- one thread is in `cudaFree` or `cudaMalloc`; inside the CUDA driver this calls `munmap`, which libfabric's default
+  host monitor (memhooks) intercepts (`ofi_intercept_munmap`), and that call waits for libfabric's memory-monitor lock;
+- another thread registers device memory (`cxip_map` -> `ofi_mr_cache_search` -> `cuda_mm_subscribe`, or
+  `cuda_mm_valid` on a cache hit); it holds the monitor lock and waits, inside `cuPointerGetAttribute`, for a CUDA
+  driver lock that the first thread holds.
+- Every other thread that calls `munmap` then waits on the monitor lock too; the stacks showed glibc creating a malloc
+  arena (`new_heap`) in `ofi_intercept_munmap`.
+
+No application CUDA call is needed. In 7 stack dumps the first thread was the runtime's own `cudaFree` of a device
+region's buffer when its element was packed for migration, and the second was a region registration on another PE.
+Rates in `region_device_migrate` (2 processes x 2 PEs): 4-6 of 20 runs on A100, 1-3 of 20 on A40. One set of 20 A40 runs
+of the 9.0 build, which has every frame of these stacks, hung 0 times: 20 clean runs do not show a build is free of it.
+
+To recognize it: `thread apply all bt` in gdb on a hung process shows `ofi_intercept_munmap` under `libcuda` in one
+thread and `cuda_mm_subscribe` or `cuda_mm_valid` in another.
+
+Upstream: reported for Cray libfabric with cxi and CUDA as ofiwg/libfabric#9003, closed as stale in 2025 without a fix;
+the CUDA monitor code is unchanged on libfabric main. The ROCr (AMD) version of the same deadlock was fixed in libfabric
+2.8.0; with older libfabric, AMD GPU runs need `FI_MR_ROCR_CACHE_MONITOR_ENABLED=0` (not reproduced on AMD).
+
+## libfabric's shm provider before 2.5 makes LCI segfault on every rendezvous message and region put (2027-01-02, Delta)
+
+**Workaround:** set `LCI_ATTR_RDV_PROTOCOL=write` in the environment and pass `+lci_put_signal_emulate` to the program.
+With both, every case that crashed passed on Delta (`region_device`, `region_device_migrate`, `region_basic`,
+`region_migrate`, pingpong at 64 KB). Or use libfabric 2.5.0 or later. In a CUDA build the tcp provider cannot replace
+shm: tcp has no FI_HMEM (device-memory) support.
+
+**What happens.** With `FI_PROVIDER=shm`, or where libfabric picks shm by itself (a node without a network device, such
+as a single cloud node), LCI segfaults in `progress_read` on every message above LCI's eager limit (8116 bytes; plain
+`pingpong 65536` crashes) and on every region put, host or device memory. All of these use libfabric's write with
+immediate data (`fi_writedata`).
+
+**Why.** The shm provider reports the target side of a write with immediate data with the flag `FI_REMOTE_CQ_DATA`
+alone (no `FI_RMA`, no `FI_REMOTE_WRITE`) and a NULL context. LCI's `fill_status`
+(`src/network/ofi/backend_ofi_inline.hpp`) has no branch for that set of flags, labels the completion a READ with the
+NULL context, and `progress_read` dereferences it. LCI's check there is a debug-only assert, compiled out in release
+builds. libfabric fixed the provider in 5f73ca045 ("prov/shm: fix rx completion flags"), first released in v2.5.0; Cray
+libfabric 2.3.1 on Delta has the bug. Reconverse and the region code are not involved: an LCI-only program doing one
+8-byte put with signal between 2 processes crashes the same way (4 of 4). The earlier "V100/T4 crash" reports (GPULab
+and AWS T4 nodes) are most likely this bug. The prepared reconverse change of the previous entry also detects shm with
+libfabric before 2.5 at startup and turns the workaround on by itself, with a one-line notice; not merged as of this
+date.

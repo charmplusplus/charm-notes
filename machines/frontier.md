@@ -1069,6 +1069,12 @@ Zerocopy on Frontier (same runs): the zerocopy API is 3.6x slower than plain mes
 nodes, and no tested configuration (`+lci_ndevices 2`, userfaultfd, memhooks) changes that, while Anvil (8%)
 and Delta (about parity) do not show the gap. Tracked in charm issue #4270.
 
+GPU runs and the monitor choice (2027-01-02, from Delta; not reproduced here): libfabric before 2.8 has, in its ROCr
+(AMD) memory monitor, the same deadlock as the CUDA one in `charm_best_practices.md` ("libfabric's CUDA memory monitor
+can deadlock two PEs of a GPU process"); 2.8.0 fixed it. The default libfabric here is 2.3.1. On Delta, kdreg2 avoided
+the CUDA version (20 of 20 runs), so the site default probably avoids this one too. A GPU run with 2 or more PEs per
+process that sets another `FI_MR_CACHE_MONITOR` should also set `FI_MR_ROCR_CACHE_MONITOR_ENABLED=0`.
+
 ## GPU binding flags and what each task actually sees (2026-12-15, jobs 6183066, 6183068)
 
 With `SLURM_CPU_BIND=none` (every task's CPU mask is the whole node), `srun -N1 -n8 --gpus-per-task=1 --gpu-bind=closest`

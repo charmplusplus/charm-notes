@@ -101,6 +101,16 @@ Also export, per charm's `tests/reconverse-site-run.sh` case `delta`:
     export FI_PROVIDER=cxi
     export LCI_NETWORK_BACKENDS=ofi
 
+For GPU runs with 2 or more PEs per process, also (2027-01-02):
+
+    export FI_MR_CUDA_CACHE_MONITOR_ENABLED=0
+
+Without it, libfabric 2.3.1's CUDA memory monitor can deadlock two PE threads, one in `cudaFree`/`cudaMalloc` and one
+registering device memory (1-6 hangs in 20 runs of `region_device_migrate`). Keep it until reconverse sets it by default
+(prepared, not merged). Details in `charm_best_practices.md`, "libfabric's CUDA memory monitor can deadlock two PEs of a
+GPU process". Also do not run with `FI_PROVIDER=shm` on this libfabric: LCI segfaults on every message above 8116 bytes
+and every region put; see the entry after that one for the workaround.
+
 ## Build command that works
 
 From a fresh `git clone --recurse-submodules` of charm, on the login node:
