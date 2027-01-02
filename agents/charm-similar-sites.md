@@ -527,3 +527,5 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a hold taken inside a hook, check whether the hook runs before or after the test that honours holds (emigrate tests holds, then calls ckAboutToMigrate).
 - After a fix makes a lookup find the element, follow the result into every function it is passed to: LBDatabase::Send looked the source up again with CkActiveLocRec() and undid it.
 - Element hooks run with no object on the stack on the zero-copy pup arrival route, and libraries such as TRAM call element code directly: two sources of "the running object is not the element".
+
+- 2027-01-01 (charm#4777): for a change that refreshes a stored field from a "fresher" source (here the process location table), list every writer of the field (`git grep` the recording call: three `->Send(` sites on the LB manager) and where each writer's value comes from. Writers fed by another protocol (persistent OpUpdate via takeAccess, device-channel resolution) can be newer than the "fresh" source and never write it, so the refresh makes their records worse. Reduce the scenario to its minimum (one migration plus any earlier table entry).

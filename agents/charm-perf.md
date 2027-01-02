@@ -390,3 +390,5 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For a checkpoint change, count openCheckpointFile calls per PE at base and head; one extra file per PE is about 10^5 metadata operations at scale.
 - Before disassembling an object from a sibling worktree, compare its time with the source file's time.
 - Model a direct-mapped index `serial + c*key` on targets spanning adjacent keys: overlap starts at c serials per key.
+
+- 2027-01-01 (charm#4777): for a new debug print, count lines per step: per PE (P) or per process; reconverse CmiPrintf is fwrite+fflush per line, serialized per process. For work added per PE before a gather, compare with the root's existing serial work over procSize PEs' records.

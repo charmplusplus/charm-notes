@@ -585,3 +585,5 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 ## 2026-12-31, charm#4726 round 4 (CkChannel)
 - For a proposed loosening of a decided rule, list every way the discarded copy's channel can reach the same element again, including the sequential form (clear, then receive again).
 - For an abort keyed on an id, check what else draws from the same counter and when (sender tokens are taken lazily; an unpack takes none, so the first construction after a restart repeats).
+
+- 2027-01-01 (charm#4777): "nothing orders X before Y" in a test: read the test's SDAG loop. A `when` that waits for the peer's next message gives a send-order chain on one PE pair (multiHop's expedited repair is sent before the entry runs, ck.C:1334), which narrows the window even though delivery order is not guaranteed.
