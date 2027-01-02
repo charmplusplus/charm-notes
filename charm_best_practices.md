@@ -4419,3 +4419,17 @@ Reconverse reads `+p` as the number of PEs in each process (`contrib/reconverse/
 `Makefile` row written `+p4` works because `bin/testrun` rewrites `+pN` to `+pe N`, but a job script that launches the
 binary itself with `+p` runs N PEs in every process: an Anvil job meant as 8 processes x 1 PE ran 8 x 8 on 8 cores,
 and 2 x 64 ran 2 x 128, with plausible-looking but oversubscribed timings. In scripts, always pass `+pe <total>`.
+
+## A `-Wreturn-type` warning in a program can be a hang at -O1 and a heap abort at -O3 (2027-01-02)
+
+The AMR miniapp (`miniapps/charm++/amr`) declared `inline bool getOctantRange(...)` with no return statement; no
+caller used the value. Flowing off the end of a non-void function is undefined behaviour, and gcc (11.2 and 13.3 seen)
+from -O1 up marks the end unreachable and emits no `ret`. At -O3 the caller fell through into the next function in
+`.text`, an exception landing pad of another entry method, which freed a pointer from the wrong frame:
+`free(): invalid size` at the first refinement, at every PE count including one, on every charm build back to August.
+At -O1 the same function compiled to an endless loop, which showed up as "does not finish" (charm#4621, Linux CI).
+-O0 and clang on macOS ran correctly. ASan and valgrind reported nothing: there is no memory error in the source, the
+compiler removed the code path. The stack is a clue: a frame named `<something> [clone .cold]` that ends in
+`_Unwind_Resume`, with no exception thrown, is code reached by running past a function's end. Before suspecting the
+runtime for a crash that depends on the optimization level, grep the program's build log for `-Wreturn-type`
+(`no return statement`, `control reaches end of non-void function`); `-Werror=return-type` in a program's build catches it.
