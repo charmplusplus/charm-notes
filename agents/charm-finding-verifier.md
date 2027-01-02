@@ -588,3 +588,5 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 - 2027-01-01 (charm#4777): "nothing orders X before Y" in a test: read the test's SDAG loop. A `when` that waits for the peer's next message gives a send-order chain on one PE pair (multiHop's expedited repair is sent before the entry runs, ck.C:1334), which narrows the window even though delivery order is not guaranteed.
 - 2027-01-01 (reconverse#454): check local _deps/lci-src trees against the pin (`git -C <dir> cat-file -t <pin>` over worktrees) before citing LCI code. For "atexit is broader than fixing one destructor", grep file-scope std::vector/map/unique_ptr statics read by running PE threads; the two fixes were complementary (the handler covers only CmiAbort, the destructor fix covers a user exit()).
+
+- 2027-01-01 (charm#4777 round 2): a "removed completely" check is settled by three cheap tests: `git diff --name-only base head` (files outside the expected set show a leftover helper), the touched file's `#include` lines against base, and whether the key call line appears as an unchanged context line in the base..head diff.
