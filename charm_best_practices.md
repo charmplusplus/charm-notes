@@ -4399,3 +4399,13 @@ stacks are recorded, compare the process ids between runs: the same id twice mea
 called `AtSync`. Do not mix `migrateMe` with a running AtSync step: finish all manual moves before the first `AtSync`. Found only with
 `+randomized_msgq` (6 of 42 runs failed; the usual order passed), so run new tests of migration or load balancing under it as well. That
 option ignores priorities, so a test that relies on them fails by design, and with several PEs the seed alone does not repeat a run.
+
+## A program global named like a runtime global is reset behind your back (2027-01-01, lb-strats session)
+
+A test declared `readonly int quietMode;` in its `.ci` and set it in the main chare's constructor; later, in
+an entry method on PE 0, it read 0. reconverse defines `int quietMode` (convcore.cpp, for `++quiet`), and
+charm's init.C sets it back to 0 after the main chare's constructor returns (to re-enable printing). The link
+did not fail: the program's definition and the runtime's resolved to one symbol, and the runtime's reset won.
+The symptom looked like a readonly that was not broadcast. Before naming a global or a readonly, grep the
+runtime for the name (`grep -rn "\bNAME\b" src/ contrib/reconverse/src contrib/reconverse/include`);
+prefer a name with the program's own prefix.
