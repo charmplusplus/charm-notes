@@ -591,3 +591,5 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 - 2027-01-01 (charm#4777 round 2): a "removed completely" check is settled by three cheap tests: `git diff --name-only base head` (files outside the expected set show a leftover helper), the touched file's `#include` lines against base, and whether the key call line appears as an unchanged context line in the base..head diff.
 - 2027-01-01 (reconverse#454 round 2): for a test added under a directory-wide SKIP_REGULAR_EXPRESSION, check that every variable in the printed SKIP line is set before the start function; an empty word misses the expression. A skip that hides a regression counts as green in ctest: ask what still goes red.
+
+- 2027-01-01 (charm#4778): for "does inline delivery skip X", first find where X lives. The zero-copy send-API transfer is in _processHandler (skipped by inline); the post-API transfer is in the generated _call_ wrapper (not skipped). Treating all zero-copy kinds alike misses cases. Read submodules at the pin with `git -C contrib/reconverse show <pin>:<path>`; the working tree may be elsewhere.
