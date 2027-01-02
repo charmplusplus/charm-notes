@@ -636,3 +636,19 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For per-step state a joiner must receive, build two mutants: no pup at all (hang), and the flag without the callback (the joiner aborts through the invalid-callback check, with a misleading text).
 - A disk checkpoint is written only when no PE has `stepInFlight()` (`CountMigrations`), so an unpack branch that clears step state on restart is an equivalent mutant.
 - A check moved from the owner's handler to the caller needs two rows: caller in its step and owner not (aborts on the caller); owner in its step and caller not (passes; hold the caller PE's own start message with a `_charmHandlerIdx` wrapper). Give each symmetric half of such a check (region and counter) its own rows.
+
+## 2027-01-01, charm#4783 (MPI interop numbering check)
+- To force an interop numbering mismatch: `env LCT_PMI_BACKEND=local` under `mpirun -n 2` (LCT's local backend reports rank 0 of 1, so reconverse runs each rank as a one-process job: CmiNumNodes() is 1 against a communicator size of 2). Add `--bind-to none`, or "Multiple PEs assigned to same core" aborts first (cpuaffinity.cpp). Grep CmiAbort's Reason text: the test's own CkNumNodes()==size check also exits nonzero, so an exit-code row passes with the runtime check deleted.
+
+## 2027-01-02, S1b round 3 (device regions under +region_messages)
+- When commits relocate Makefile rows between tiers or blocks, list the rows of each target at both commits (awk over the target's lines, sort, diff) and check that the PR tier still runs each shape; here the S1b device rows reached only the full tier.
+- For a commit that names the mutant its new row kills, check whether an earlier row already kills it (the PR-tier migrateMe ring killed "zero staged bytes when po->epoch>0"); if so, the new row needs a mutant of its own (here the atSync-branch hold, reached only by timing).
+- A self-sent entry that polls `pendingMigrateTo` gives a timer-free "ordered and held" point for a deterministic hold row.
+- An empty `gh run list` for a branch means its full tier never ran; dispatch the workflow with tier full before the merge.
+- The mock device operations cannot show which stream was waited on, nor a runtime stream on a non-current device; stream-order checks need a real GPU row.
+
+## 2027-01-02, charm#4784 round 3 (quiet steps)
+- For a check compiled only with error checking, read the build line of every scheduled run that lists its rows, not only CI's. CI's -g builds never reach a row's "skipped (no error checking)" branch; release-testing.md's production build (run 6, `--with-production`) only reaches it, so the documented GPU run tested none of M147's checks.
+- When a delta repeats a check family in a second subsystem (regions' checkNotQuiet, then channels' chanCheckNotQuiet), carry the earlier round's "one row per checked call site" finding over to the new sites.
+- For a "call only once X has happened" rule about an asynchronous operation, list every callback the operation delivers to an element (data event, source done, credit) and which of them X does not order. On the channel pull path the source-done callback waits for the receiver's DONE (`done_cbs`, `onDone`).
+- For a rule such as "done must run on PE 0", enumerate the callback kinds (`peField` in ckcallback.C) and give every form the manual allows a must-pass row; rows that use one form only (a main-chare entry) pass a narrower check.

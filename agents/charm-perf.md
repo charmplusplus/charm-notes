@@ -398,3 +398,11 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - A field added to a runtime object is easiest to follow in the disassembly by its offset (`quiet_step` at LBManager+0x4c0 in the Mac build): `grep '#0x4c0'` over a function's disassembly shows each added flag test.
 - When a worktree's source is newer than its objects, check that `git diff --stat <commit> <head> -- src/...` is empty for every reflog commit since the build, and that the object contains the change's new symbols (`nm | c++filt | grep`).
 - For an API where "the program quiesces, then the runtime runs a step", cost it against AtSync as start broadcast + completion reduction - kick chain, plus the quiesce method the manual suggests; quiescence detection is at least two broadcast-and-reduction waves (qd.C phase handlers).
+
+## 2027-01-01, charm#4783 (MPI interop abort through CmiAbort)
+- For an abort rerouted from MPI_Abort or exit() through CmiAbort, count stderr lines per aborting process (CmiAbort prints a reason block and a stack trace). A check that fails on every rank (a numbering mismatch) gives about 10^5 lines at 8000 processes instead of 10^4: bounded and once per run, so not a finding.
+
+## 2027-01-02, S1b round 3 (device regions under +region_messages)
+- For a device transfer given no stream, find the stream its completion event is recorded on. reconverse's native table records on `(GpuStream)NULL`, the legacy default stream, because that translation unit does not define CUDA_API_PER_THREAD_DEFAULT_STREAM (HAPI's does, hapi_impl.cpp). The legacy stream synchronizes with every blocking stream (cudaStreamCreate, which GPUManager uses), so a stream-less put waits for the kernels of all PEs sharing the GPU.
+- Count process-wide mutex acquisitions per transfer (the pinned staging pool: 4 per device transfer) times transfers per step per process; the report proposed a per-PE thread_local free list in front of the pool.
+- Before accepting a struct size growth (CkMigratable 152 -> 160 B), look for a hole the new member fits in (a 1-byte hole at offset 0x53 here); a size change is an ABI change for out-of-tree builds.

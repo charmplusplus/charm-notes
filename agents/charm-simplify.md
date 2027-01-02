@@ -450,3 +450,17 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Before proposing one check inside a shared function in place of checks at the call sites, list every caller, message handlers included. X-F2 (an all-builds check inside `regionStartDestroy`/`counterStartDestroy` in place of a resume hook) was rejected: the `OpDestroy` handler calls them for a destroy forwarded across ranks, so the check would fire for a destroy the program issued before the step.
 - For per-step state, the rescale joiner's state message (`RescaleStateMsg`, `_ckRescaleStateHandler`) carries each field explicitly; state missing from it breaks a rescale that adds PEs at that step. lbrescale rows are no-op rescales and never show it.
 - For question (d) on a feature built for one application, grep that application's clone for the API the feature would enable (`grep -rn -E "CkRegion|CkCounter|CkTarget|CkPut\b" src` in the SpECTRE clone) and read its own comment on why it avoids the existing path.
+
+## 2027-01-01, charm#4783 (MPI interop numbering check)
+- For a check written twice for two modes (CharmLibInit's numbering check and CharmMpiMain's twin), look for a runtime function both modes already pass through: `_interopCheckStart` runs on rank 0 of every process in library mode too (it returned early there). One check there also fires before user code runs. Applied at e7f2faf8b4.
+
+## 2027-01-02, S1b round 3 (device regions under +region_messages)
+- For an exception keyed on where a deferred departure starts (departsAtSafePoint, set only when the order was parked while the window was closed), ask whether a program that keeps the rule can meet the order with its window open. A test that replaces a runtime handler to stay out of that interval (region_safepoint -posted replaces _lbDeferredMoveHandler) marks a timing dependence.
+- A branch behind an earlier abort on the same condition (runCopy's gone-origin branch for a get, behind M123's abort before msgGets.clear) is unreachable: propose a CkAssert and fix the design text that describes it.
+
+## 2027-01-02, charm#4784 round 3 (quiet steps)
+- When a delivery check classifies a runtime entry's messages by content, compare it with the entry's own handler: a duplicate decode, or a branch commented "the handler aborts on it", marks the handler as the place where the kind is known. Put the misuse abort there and exempt the entry by index, after listing the handler's callers (`git grep`) to show it sees the same deliveries.
+- For a misuse check that exists in one mode only, grep the PR's own tests for a mode branch added to keep a passing row running (`callsAfterLanding`), and diff the row at the previous round: a row that changed from pass to abort shows the runtime already handled the case.
+- For a check that depends on the transport (an announce between hosts or for a staged put, a direct copy on one host), ask whether the same program passes on one node and aborts on two.
+- `rescalePe()` returns -1 both for callbacks with no PE field (array element, broadcasts) and for `invalid`: `!= 0` refuses all of them, while `> 0` plus an invalid test refuses only those that name another PE.
+- When `expect_abort` gains a first branch for "skipped", grep the programs' skip messages for copies of the expected text and for tables kept only to build them (`refuseCalls`).

@@ -539,3 +539,18 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - For "what does an element get at AtSync/ResumeFromSync that a new path without them misses", read `lbJoinStep` -> `recordLBSizes` (`UserSetLBLoad`) and `ResumeFromSyncHelper` top to bottom and classify each action by the modes it serves (found: model-based loads were 0 at every quiet step).
 - A check placed in `CkLocRec::invokeEntry` misses the routes in the "every route into an arriving element" note above; name at least the charmxi `inlineCall` (xi-Entry.C), `CkDynDeliverBroadcast` (ckdyn.C) and TRAM `localDeliver` for each such check.
 - For a check placed in a function that both a program call and a message handler reach (`releaseRegion` from the `OpRelease` handler), compare it with the sibling that forwards (`forwardDestroy`) to see on which PE, and at what time, the check runs.
+
+## 2027-01-01, charm#4783 (MPI interop: an abort after startup through CmiAbort)
+- For "after startup, abort through CmiAbort", grep `exit(`, `_exit(`, `abort(`, `quick_exit(` and `MPI_Abort(`, and classify each site by when it runs: before Charm++ starts, while PE threads run, after exit. Library-mode interop ranks stay alive between phases, so a test's check between CharmLibInit and CharmLibExit runs while PE threads run. A routine shared with charmrun and tools (default_skt_abort) is fixed at the runtime's caller, not in the shared routine.
+
+## 2027-01-02, S1b round 3 (device regions under +region_messages)
+- For messages applied at a completion instead of at arrival, list every function that assumes arrived == applied (balances, the erasure at an origin array's destruction, `.done` counters) and check each for the late application: d8d1435c4b erased positive balances at the destruction, and a device put applied later added one back.
+- For a flag or window that gates a migration, ask whether it lives on the element or on the location record. Bound elements share the record, so a partner's ReadyMigrate(true) or AtSyncWait opens a record-level window for an element that closed it.
+- Where two unmerged branches decide the same question (the quiet-step branch's migratesAtSyncStep treats a quiet step as joined; S1b's noteLBOrder reads only AtSyncStepInFlight()), report it against both: the merge will show no textual conflict.
+- After a merge, diff the doc sentences the merge carried (persistent-family.md on `.done` counters and the Gets hold) against the code paths the other side added.
+
+## 2027-01-02, charm#4784 round 3 (quiet steps)
+- For a "these messages are migration traffic" exemption, list every caller of the sending function (`grep -n "requestResolve()"`: four callers, all program calls) and check whether any is reachable from the runtime alone under the rule's promise.
+- For a "program traffic in flight aborts" rule, list three classes: delivery routes (into invokeEntry and around it), program callbacks the runtime sends for outstanding operations (`grep -n -E "\.send\(|cb\.send\(" ckpersistent.C ckdevicechannel.C`, then target-side against source-side completions), and external request sources (CCS handlers, liveViz). Source-side completions (a put's `.done` or `.local`, a channel's source-done after DONE) are what a rule written from the target's side misses.
+- Compare each new API check with its sibling's implicit forms: the region side checks a handle's release on assignment and destruction, so check the channel's destructor and operator= for the same case.
+- A test that sends a callback to a chare "which may run during the step" shows where the usual target (the element itself) would abort; read such comments as evidence against an "unchecked" sentence in the docs.
