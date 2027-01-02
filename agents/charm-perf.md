@@ -393,3 +393,8 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 
 - 2027-01-01 (charm#4777): for a new debug print, count lines per step: per PE (P) or per process; reconverse CmiPrintf is fwrite+fflush per line, serialized per process. For work added per PE before a gather, compare with the root's existing serial work over procSize PEs' records.
 - 2027-01-01 (reconverse#454): for an abort-path change, grep the changed function's callers; if every caller ends in abort() a few lines later, the angle does not apply. Check only the message count per aborting process. An exit()->abort() swap can write core files where none were written (ulimit -c); compare with the existing path (CmiExit(1) already aborts).
+
+## 2027-01-01, quiet steps (branch quiet-step-regions, no PR number yet)
+- A field added to a runtime object is easiest to follow in the disassembly by its offset (`quiet_step` at LBManager+0x4c0 in the Mac build): `grep '#0x4c0'` over a function's disassembly shows each added flag test.
+- When a worktree's source is newer than its objects, check that `git diff --stat <commit> <head> -- src/...` is empty for every reflog commit since the build, and that the object contains the change's new symbols (`nm | c++filt | grep`).
+- For an API where "the program quiesces, then the runtime runs a step", cost it against AtSync as start broadcast + completion reduction - kick chain, plus the quiesce method the manual suggests; quiescence detection is at least two broadcast-and-reduction waves (qd.C phase handlers).
