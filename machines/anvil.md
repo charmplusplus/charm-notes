@@ -569,6 +569,17 @@ time estimated 2 nodes / 1.5 h on `standard` for the same evening and on
 script) was estimated 2 h out on 2026-10-19 and is the fallback when the
 2-node purpose is Linux build and launch checks rather than inter-node traffic.
 
+**Changing a pending job's partition resets its age priority (2027-01-02).**
+`scontrol update jobid=<id> partition=standard,wide` on 10 pending 4-node jobs
+(to let them start on `wide` too) dropped their AGE factor in `sprio` from
+250-430 to 2: their priority fell from 326-508 to 79, below the jobs submitted
+later, and the start estimates did not improve. Reverting resets it again.
+`scontrol top` is denied to users there. Pick the partition at `sbatch` time
+(`sbatch --test-only -p <p> -N <n> -t <t> --wrap=true` compares partitions), and
+leave pending jobs alone. `wide` allows at most 10 submitted jobs per user
+(QOSMaxSubmitJobPerUserLimit); billing on `standard`, `shared` and `wide` is 1
+SU per core-hour, `highmem` 4.
+
 **It does not reliably grant in seconds (2026-09-12).** An earlier revision of
 this file said it did; that is false as a general statement. On 2026-09-12
 `shared` had 22,636 pending jobs and the estimated start for an exclusive
