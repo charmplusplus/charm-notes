@@ -1165,3 +1165,8 @@ Follow-up to the 2026-11-06 entry above. Anvil's XALT preloads `libxalt_init.so`
 ## The default openmpi/4.0.6 module makes reconverse programs hang on two or more nodes (2027-01-01)
 
 `openmpi/4.0.6` (loaded by default) puts libfabric 1.12.0 on `LD_LIBRARY_PATH`. That build has no `ofi_rxm`, and LCI's OFI backend takes the first provider offered, which is `shm`. It works only inside one node: one-node runs pass, and with two nodes every process waits for ever in the barrier of `lci::alloc_endpoint` (stack: `smr_ep_progress`) and nothing is printed. Use `module load openmpi/4.1.6` in the job script: the system libfabric 1.16.1 is found and `verbs;ofi_rxm` is taken. `LCI_LOG_LEVEL=info` prints `Provider name:`. `FI_PROVIDER=^shm` with 1.12.0 is not a way out: it takes `sockets` and crashed. Checked with the same program in jobs 23097750 and 23149586.
+
+## LCI start-up abort at 64+ processes per node (2026-12-25, 2027-01-01)
+
+`ibv_alloc_td() failed` / `Couldn't create QP` at start-up with 64 or more processes per node. Export
+`LCI_ATTR_IBV_TD_STRATEGY=none` in every multi-node LCI job (charm_best_practices.md, 2026-12-25 entry).

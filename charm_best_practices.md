@@ -4306,6 +4306,8 @@ two identical binaries: the `make` there compares times to the second. `sleep 2`
 
 2 nodes x 128 one-PE processes abort at start-up (`ibv_alloc_td() failed`, then `Couldn't create QP`).
 `LCI_ATTR_IBV_TD_STRATEGY=none` in the environment makes it run.
+Seen again 2027-01-01 with 4 nodes x 64 processes x 2 PEs (256 processes): 64 processes per node is already
+enough, and one job was lost to it. Set the variable in every multi-node LCI job script on Anvil.
 
 ## Trees of singleton chares: what keeps memory bounded (2026-12-26)
 
