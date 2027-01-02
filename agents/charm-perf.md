@@ -392,3 +392,4 @@ From charm#4647 (local branch lb-userdata, later draft PR #4647: LB user data al
 - Model a direct-mapped index `serial + c*key` on targets spanning adjacent keys: overlap starts at c serials per key.
 
 - 2027-01-01 (charm#4777): for a new debug print, count lines per step: per PE (P) or per process; reconverse CmiPrintf is fwrite+fflush per line, serialized per process. For work added per PE before a gather, compare with the root's existing serial work over procSize PEs' records.
+- 2027-01-01 (reconverse#454): for an abort-path change, grep the changed function's callers; if every caller ends in abort() a few lines later, the angle does not apply. Check only the message count per aborting process. An exit()->abort() swap can write core files where none were written (ulimit -c); compare with the existing path (CmiExit(1) already aborts).
