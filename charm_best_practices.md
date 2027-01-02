@@ -4411,3 +4411,11 @@ did not fail: the program's definition and the runtime's resolved to one symbol,
 The symptom looked like a readonly that was not broadcast. Before naming a global or a readonly, grep the
 runtime for the name (`grep -rn "\bNAME\b" src/ contrib/reconverse/src contrib/reconverse/include`);
 prefer a name with the program's own prefix.
+
+## On reconverse, `+p N` is PEs per process, not the total (2027-01-02)
+
+Reconverse reads `+p` as the number of PEs in each process (`contrib/reconverse/src/convcore.cpp:1025`,
+`CmiGetArgInt(argv, "+p", &pesPerProcess)`); the total is `+pe`. Classic Charm++ reads `+pN` as the total. A test
+`Makefile` row written `+p4` works because `bin/testrun` rewrites `+pN` to `+pe N`, but a job script that launches the
+binary itself with `+p` runs N PEs in every process: an Anvil job meant as 8 processes x 1 PE ran 8 x 8 on 8 cores,
+and 2 x 64 ran 2 x 128, with plausible-looking but oversubscribed timings. In scripts, always pass `+pe <total>`.
